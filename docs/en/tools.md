@@ -520,9 +520,14 @@ nothing more.
 
 ### edit
 
-`open a folder` takes a program or its `components/local-boards`, to edit the boards of that program. It takes the folder of the
-repository too, and then Chromium saves into the catalog in place. Opened from a file, the editor has no
-server to load from, so there the repository comes first.
+Served by `boards_mcp.py` for a program, the editor shows the boards and modules of `components/local-boards` under
+"Local boards" by itself, and `save` writes one through the server, as a project is written: the list of what changes
+first, the file saved ticked when it lies as the editor read it, then `board_select.py --again`. A file `--again` makes
+that a hand has changed waits for its tick, as the glue of a board written by hand. There is no `open a folder` then.
+
+Without such a server, `open a folder` takes a program or its `components/local-boards`, to edit the boards of that
+program. It takes the folder of the repository too, and then Chromium saves into the catalog in place. Opened from a
+file, the editor has no server to load from, so there the repository comes first.
 
 On the left are the documents of the catalog, next to them the tree of the one open. `card` shows
 the fields of a node with what the schema says of each: what the file writes in plain text, what

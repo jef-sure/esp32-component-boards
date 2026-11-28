@@ -2,6 +2,11 @@
 
 ## 0.2.5 (not released yet)
 
+- The editor served by `boards_mcp.py` for a program shows its boards and modules of `components/local-boards` under
+  "Local boards" by itself, and `save` on the page edit writes one through the server, by the list and the rules a
+  project is written by, `board_select.py --again` after it. Before, the boards had to be opened by `open a folder`,
+  which in the integrated browser of VS Code only reads a folder, so `save` downloaded the file. The button is gone
+  while a server has a program.
 - `boards_dgx_ui.h` and `board_dgx_ui_run()`: the loop of dgx-ui, `dgx_ui_run()` of dgx-ui 0.1.13, on the display and the
   touch of the board, started in their order. Header only: the program names dgx-ui in its manifest, and boards brings
   no dependency for it. dgx-ui has a record in `catalog/libraries/`.

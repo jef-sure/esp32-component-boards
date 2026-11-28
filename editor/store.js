@@ -15,7 +15,8 @@ const NAME = /^[a-z][a-z0-9_]*$/; // as a name of the schema: a board of the pro
 // a name of the page from what a project calls itself: handwritten-clock is handwritten_clock
 const nameOf = (text) => text.toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^[^a-z]+/, '') || 'my_project';
 const REPOSITORY_ONLY = /^(\.git|\.gitignore|\.gitattributes|README.*|LICENSE.*)$/i; // a folder with only these is still empty for a new project
-const LOCAL_BOARD = (name) => `components/local-boards/boards/${name}/board.json`;
+const LOCAL_ROOT = 'components/local-boards';
+const LOCAL_BOARD = (name) => `${LOCAL_ROOT}/boards/${name}/board.json`;
 // the builder of dgx-ui on this page: no dialog and no language of its own, as boards' are, and no line that sends the person
 // to the page of boards; its agent is boards' server, when that gives its tools
 let builderMounted = null; // what the mount of the builder gives, kept out of the reactive state
@@ -384,6 +385,9 @@ const useEditor = Pinia.defineStore('editor', {
                 const presets = await this.agentCall(`project/file?path=${PRESETS}`).catch(() => null);
                 if (saved?.text) this.takeSelection(saved.text, presets?.text);
                 else this.takePresets(presets?.text);
+                // the boards and modules of the program, edited as those of the catalog and saved through the server
+                const local = await this.agentCall('project/local').catch(() => null);
+                if (local) this.takeLocal(local.files);
             }).catch(() => {});
         },
         // The builder of pages of dgx-ui, when the project has dgx-ui: its files and calls come from the server of boards under
@@ -683,6 +687,14 @@ const useEditor = Pinia.defineStore('editor', {
         async openFolder() {
             await this.run(async () => this.take(await host.openFolder()));
         },
+        // The files of components/local-boards the server gave: read with the catalog, or now when it is read already.
+        takeLocal(files) {
+            library.localFiles = files;
+            this.hasLocal = true;
+            if (!this.loaded) return;
+            readTree(files, true);
+            this.stamp++;
+        },
         async openPicked(list) {
             await this.run(async () => this.take(await host.readPicked(list)));
         },
@@ -884,15 +896,9 @@ const useEditor = Pinia.defineStore('editor', {
                 const fresh = new Map(selection.boards.map((entry) => [entry.board, entry]));
                 selection.boards = [...savedBoards.map((entry) => fresh.get(entry.board) ?? entry), ...selection.boards.filter((entry) => !savedBoards.some((had) => had.board === entry.board))];
                 files[SELECTION] = `${JSON.stringify(selection, null, 4)}\n`;
-                const rows = [];
-                if (bridge) {
-                    // the server says what lies there and what board_select.py --again makes after these files
-                    const planned = await this.agentCall('project/plan', { method: 'POST', body: JSON.stringify({ files }) });
-                    if (planned.failed) throw new Error(`board_select.py --again: ${planned.failed}`);
-                    for (const [path, state] of Object.entries({ ...planned.files, ...planned.made })) {
-                        rows.push({ path, text: files[path] ?? null, old: state.state === 'changed' ? await read(path) : null, state: state.state, why: state.why, digest: state.digest, made: path in planned.made, replace: false });
-                    }
-                } else {
+                let rows = [];
+                if (bridge) rows = await this.plannedRows(files, read);
+                else {
                     for (const [path, text] of Object.entries(files)) {
                         const old = await host.readIn(folder, path);
                         // a file of defaults made from its first line is that file
@@ -913,6 +919,29 @@ const useEditor = Pinia.defineStore('editor', {
                     manifestLines: mode === 'update' ? [...(manifest?.includes(COMPONENT_NAME) ? [] : [COMPONENT_LINES(this.installed?.component)]), ...own.filter((item) => !manifest?.includes(item.name)).map(dependencyOf)] : [] };
             });
         },
+        // The list of a write through the server: what lies there, and what board_select.py --again makes after these files.
+        async plannedRows(files, read) {
+            const planned = await this.agentCall('project/plan', { method: 'POST', body: JSON.stringify({ files }) });
+            if (planned.failed) throw new Error(`board_select.py --again: ${planned.failed}`);
+            const rows = [];
+            for (const [path, state] of Object.entries({ ...planned.files, ...planned.made })) {
+                rows.push({ path, text: files[path] ?? null, old: state.state === 'changed' ? await read(path) : null, state: state.state, why: state.why, digest: state.digest, made: path in planned.made, replace: false });
+            }
+            return rows;
+        },
+        // A board or module of the program saved through the server into its components/local-boards, by the rules of a
+        // write of the project: the list first, then the write, and board_select.py --again after it.
+        async planSave(entry) {
+            const read = async (path) => (await this.agentCall(`project/file?path=${encodeURIComponent(path)}`).catch(() => null))?.text ?? null;
+            const path = `${LOCAL_ROOT}/${entry.path}`;
+            const files = { [path]: this.saved };
+            const current = presetCurrent(await read(PRESETS));
+            const rows = await this.plannedRows(files, read);
+            // the file saved is ticked when it lies as the page read it: the edit is the person's own; what --again makes is not
+            for (const row of rows) if (row.path === path && row.state === 'changed' && row.old === entry.text) row.replace = true;
+            this.plan = { folder: null, bridge: true, folderName: this.project.path, mode: 'update', rows, files, current, before: current,
+                boards: [], written: null, allow: this.project.for_ever ? null : 'once', cmakeLines: null, source: null, manifestLines: [], saves: entry.key };
+        },
         // Writes what is new and what was ticked. Nothing else is touched and nothing is removed.
         async writeProject() {
             await this.run(async () => {
@@ -930,6 +959,11 @@ const useEditor = Pinia.defineStore('editor', {
                     }
                     if (plan.allow === 'for ever') this.project.for_ever = true;
                     plan.written = done.written;
+                    const saved = plan.saves && library.entries[plan.saves];
+                    if (saved) {
+                        saved.text = plan.files[`${LOCAL_ROOT}/${saved.path}`];
+                        this.stamp++;
+                    }
                     return;
                 }
                 const chosen = plan.rows.filter((row) => row.state === 'new' || (row.state === 'changes' && row.replace));
@@ -961,6 +995,7 @@ const useEditor = Pinia.defineStore('editor', {
         async save() {
             await this.run(async () => {
                 const entry = this.entry;
+                if (entry.local && this.project?.mode === 'update') return this.planSave(entry);
                 const written = await host.write(entry.path, this.saved, entry.local);
                 entry.text = this.saved;
                 this.stamp++;

@@ -368,8 +368,57 @@ const MarkdownText = {
     },
 };
 
+// The list of a write into the project and its result: of the boards chosen, or of a board of the program saved on edit.
+const ProjectPlan = {
+    setup() {
+        return { store: useEditor() };
+    },
+    template: `
+    <section v-if="store.plan" class="plan">
+        <h3>{{ t(store.plan.mode === 'create' ? 'A new project in' : 'The project') }} {{ store.plan.folderName }}</h3>
+        <table>
+            <tr v-for="row in store.plan.rows" :key="row.path" :class="row.state">
+                <td><code>{{ row.path }}</code><span v-if="row.made" class="hint">&nbsp;· {{ t('made by board_select.py --again') }}</span></td>
+                <td v-if="row.state === 'new'">{{ t('new') }}</td>
+                <td v-else-if="row.state === 'same'">{{ t('the same, left as it is') }}</td>
+                <td v-else-if="row.state === 'kept'">{{ t('it is there, left as it is') }}</td>
+                <td v-else-if="row.state === 'ours'">{{ t('made by the editor or by board_select.py and not changed since: replaced') }}</td>
+                <td v-else-if="row.state === 'refused'" class="no">{{ t('not written: {0}', row.why) }}</td>
+                <td v-else-if="row.state === 'changed'"><label><input type="checkbox" v-model="row.replace"> {{ t('yours, or changed by you: replace it') }}</label></td>
+                <td v-else><label><input type="checkbox" v-model="row.replace"> {{ t('it differs: replace it') }}</label></td>
+            </tr>
+        </table>
+        <details v-for="row in store.plan.rows.filter((item) => (item.state === 'changes' || item.state === 'changed') && item.old !== null)" :key="row.path"><summary>{{ t('{0}: what lies there and what would', row.path) }}</summary>
+            <div class="both"><pre>{{ row.old }}</pre><pre>{{ row.text ?? t('what board_select.py --again makes') }}</pre></div>
+        </details>
+        <fieldset v-if="store.plan.allow && !store.plan.written" class="allow">
+            <legend>{{ t('The server of the model writes into {0}', store.plan.folderName) }}</legend>
+            <label><input type="radio" value="once" v-model="store.plan.allow"> {{ t('this time; ask me again next time') }}</label>
+            <label><input type="radio" value="for ever" v-model="store.plan.allow"> {{ t('for this project from now on') }}</label>
+        </fieldset>
+        <div v-if="store.plan.cmakeLines" class="locked">{{ t('Put these into CMakeLists.txt yourself, the include of project.cmake among them: they read the board.') }}
+            <pre>{{ store.plan.cmakeLines }}</pre></div>
+        <p v-if="!store.plan.saves" class="hint">{{ store.plan.source?.git ? t('The component comes from git at the commit {0}.', store.plan.source.git.slice(0, 7))
+            : store.plan.source?.registry ? t('The component comes from the registry, {0}: it resolves once that version is published.', '^' + store.plan.source.registry)
+            : t('The component comes from git at main: pin a commit in main/idf_component.yml for a build that stays the same.') }}</p>
+        <div v-if="store.plan.manifestLines.length" class="locked">{{ t('Add these to main/idf_component.yml yourself: the file stays as it is.') }}
+            <pre>{{ store.plan.manifestLines.join('\\n') }}</pre></div>
+        <p v-if="!store.plan.written"><button @click="store.writeProject()">{{ t('write') }}</button> <button @click="store.plan = null">{{ t('cancel') }}</button></p>
+        <div v-else>
+            <p class="good">{{ t('{0} file(s) written, nothing else touched.', store.plan.written.length) }}</p>
+            <pre v-if="store.plan.bridge">idf.py build flash monitor</pre>
+            <pre v-else>idf.py reconfigure
+python3 managed_components/jef-sure__boards/tools/board_select.py --again .
+idf.py build flash monitor</pre>
+            <p class="hint">{{ t('idf.py builds {0}; idf.py --preset <board> builds another, and in VS Code ESP-IDF: Select Project Configuration chooses it.', store.plan.current) }}</p>
+            <p v-if="store.plan.before !== store.plan.current" class="locked">{{ t('The current board is {0} now: in VS Code reload the window, Developer: Reload Window, so that the ESP-IDF extension and CMake Tools take it, and open a new terminal of ESP-IDF.', store.plan.current) }}</p>
+        </div>
+    </section>
+    `,
+};
+
 const SelectPage = {
-    components: { KitCard, MarkdownText },
+    components: { KitCard, MarkdownText, ProjectPlan },
     setup() {
         const store = useEditor();
         const fit = computed(() => store.kits.filter((kit) => kit.fits));
@@ -618,46 +667,7 @@ const SelectPage = {
                 </div>
             </form>
             <div class="kits">
-                <section v-if="store.plan" class="plan">
-                    <h3>{{ t(store.plan.mode === 'create' ? 'A new project in' : 'The project') }} {{ store.plan.folderName }}</h3>
-                    <table>
-                        <tr v-for="row in store.plan.rows" :key="row.path" :class="row.state">
-                            <td><code>{{ row.path }}</code><span v-if="row.made" class="hint">&nbsp;· {{ t('made by board_select.py --again') }}</span></td>
-                            <td v-if="row.state === 'new'">{{ t('new') }}</td>
-                            <td v-else-if="row.state === 'same'">{{ t('the same, left as it is') }}</td>
-                            <td v-else-if="row.state === 'kept'">{{ t('it is there, left as it is') }}</td>
-                            <td v-else-if="row.state === 'ours'">{{ t('made by the editor or by board_select.py and not changed since: replaced') }}</td>
-                            <td v-else-if="row.state === 'refused'" class="no">{{ t('not written: {0}', row.why) }}</td>
-                            <td v-else-if="row.state === 'changed'"><label><input type="checkbox" v-model="row.replace"> {{ t('yours, or changed by you: replace it') }}</label></td>
-                            <td v-else><label><input type="checkbox" v-model="row.replace"> {{ t('it differs: replace it') }}</label></td>
-                        </tr>
-                    </table>
-                    <details v-for="row in store.plan.rows.filter((item) => (item.state === 'changes' || item.state === 'changed') && item.old !== null)" :key="row.path"><summary>{{ t('{0}: what lies there and what would', row.path) }}</summary>
-                        <div class="both"><pre>{{ row.old }}</pre><pre>{{ row.text ?? t('what board_select.py --again makes') }}</pre></div>
-                    </details>
-                    <fieldset v-if="store.plan.allow && !store.plan.written" class="allow">
-                        <legend>{{ t('The server of the model writes into {0}', store.plan.folderName) }}</legend>
-                        <label><input type="radio" value="once" v-model="store.plan.allow"> {{ t('this time; ask me again next time') }}</label>
-                        <label><input type="radio" value="for ever" v-model="store.plan.allow"> {{ t('for this project from now on') }}</label>
-                    </fieldset>
-                    <div v-if="store.plan.cmakeLines" class="locked">{{ t('Put these into CMakeLists.txt yourself, the include of project.cmake among them: they read the board.') }}
-                        <pre>{{ store.plan.cmakeLines }}</pre></div>
-                    <p class="hint">{{ store.plan.source?.git ? t('The component comes from git at the commit {0}.', store.plan.source.git.slice(0, 7))
-                        : store.plan.source?.registry ? t('The component comes from the registry, {0}: it resolves once that version is published.', '^' + store.plan.source.registry)
-                        : t('The component comes from git at main: pin a commit in main/idf_component.yml for a build that stays the same.') }}</p>
-                    <div v-if="store.plan.manifestLines.length" class="locked">{{ t('Add these to main/idf_component.yml yourself: the file stays as it is.') }}
-                        <pre>{{ store.plan.manifestLines.join('\\n') }}</pre></div>
-                    <p v-if="!store.plan.written"><button @click="store.writeProject()">{{ t('write') }}</button> <button @click="store.plan = null">{{ t('cancel') }}</button></p>
-                    <div v-else>
-                        <p class="good">{{ t('{0} file(s) written, nothing else touched.', store.plan.written.length) }}</p>
-                        <pre v-if="store.plan.bridge">idf.py build flash monitor</pre>
-                        <pre v-else>idf.py reconfigure
-python3 managed_components/jef-sure__boards/tools/board_select.py --again .
-idf.py build flash monitor</pre>
-                        <p class="hint">{{ t('idf.py builds {0}; idf.py --preset <board> builds another, and in VS Code ESP-IDF: Select Project Configuration chooses it.', store.plan.current) }}</p>
-                        <p v-if="store.plan.before !== store.plan.current" class="locked">{{ t('The current board is {0} now: in VS Code reload the window, Developer: Reload Window, so that the ESP-IDF extension and CMake Tools take it, and open a new terminal of ESP-IDF.', store.plan.current) }}</p>
-                    </div>
-                </section>
+                <project-plan></project-plan>
                 <section v-if="store.chosen.length || store.withoutKit().length" class="chosen">
                     <h3>{{ t('The boards of the project') }}</h3>
                     <p v-for="item in store.withoutKit().filter((item) => !store.isCompanion(item))" :key="item.board">
@@ -708,7 +718,7 @@ idf.py build flash monitor</pre>
 };
 
 const app = createApp({
-    components: { TreeItem, NodeCard, PinMap, NewDocument, SelectPage },
+    components: { TreeItem, NodeCard, PinMap, NewDocument, SelectPage, ProjectPlan },
     setup() {
         const store = useEditor();
         Vue.onMounted(() => store.start());
@@ -732,8 +742,10 @@ const app = createApp({
                 <button :class="{ here: store.page === 'edit' }" @click="store.page = 'edit'">{{ t('edit') }}</button>
                 <button v-if="store.builder" :class="{ here: store.page === 'pages' }" @click="store.page = 'pages'">{{ t('pages') }}</button>
             </span>
-            <button v-if="host.canOpenFolder" :title="t('a program or its local-boards; the repository, to save into the catalog')" @click="store.openFolder()">{{ t('open a folder') }}</button>
-            <label v-else class="button">{{ t('open a folder') }}<input type="file" webkitdirectory hidden @change="store.openPicked($event.target.files)"></label>
+            <template v-if="!store.project?.mode">
+                <button v-if="host.canOpenFolder" :title="t('a program or its local-boards; the repository, to save into the catalog')" @click="store.openFolder()">{{ t('open a folder') }}</button>
+                <label v-else class="button">{{ t('open a folder') }}<input type="file" webkitdirectory hidden @change="store.openPicked($event.target.files)"></label>
+            </template>
             <template v-if="store.entry && store.page === 'edit'">
                 <span class="path">{{ store.entry.path }}</span>
                 <span v-if="store.edited(store.entry)" class="tag open">edited</span>
@@ -775,6 +787,7 @@ const app = createApp({
                 <ul><tree-item v-for="node in store.tree" :key="node.id" :node="node"></tree-item></ul>
             </nav>
             <div class="work" v-if="store.doc">
+                <project-plan></project-plan>
                 <div class="views">
                     <button v-for="view in VIEWS" :key="view" :class="{ here: store.view === view }" @click="store.view = view">{{ view }}</button>
                     <span v-if="store.checks.problems.length" class="count wrong">{{ store.checks.problems.length }} problem(s)</span>

@@ -38,6 +38,7 @@ import project_writer
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PROTOCOL = "2025-06-18"
 NAME = "boards"
+LOCAL_BOARDS = "components/local-boards"  # the boards and modules of a program, in the layout of catalog/
 VERSION = "0.0.1"
 SERVED = ("/editor/", "/catalog/", "/imported/", "/imported-shops/")
 HANDED = "BOARDS_MCP_HANDED"  # set at a handover, so the copy that takes it hands over no further
@@ -300,6 +301,17 @@ def handler_of(desk, token, port, project=None, builder=None):
                     return self.answer(400, {"error": problem})
                 path = project.root / rel
                 return self.answer(200, {"text": path.read_text(errors="replace")}) if path.is_file() else self.answer(404)
+            if address.path == "/agent/project/local":
+                # the data of the boards and modules of the program, for the page to edit them as it edits the catalog's
+                if not self.agent_call():
+                    return self.answer(401)
+                if not project or project.mode() != "update":
+                    return self.answer(200, {"files": {}})
+                local = project.root / LOCAL_BOARDS
+                found = sorted(local.glob("*/*/*.json")) if local.is_dir() else []
+                files = {path.relative_to(local).as_posix(): path.read_text(errors="replace") for path in found
+                         if not project_writer.problem_of(project.root, path.relative_to(project.root).as_posix())}
+                return self.answer(200, {"files": files})
             # the path as it will be read, not as it was sent: /editor/../CLAUDE.md is no file of the page
             clean = posixpath.normpath(urllib.parse.unquote(address.path))
             if not f"{clean}/".startswith(SERVED) and clean not in SKELETON_FILES:

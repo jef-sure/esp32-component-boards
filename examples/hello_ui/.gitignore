@@ -1,0 +1,9 @@
+build/
+sdkconfig
+sdkconfig.*
+!sdkconfig.defaults
+!sdkconfig.defaults.*
+managed_components/
+.boards/
+.cache/
+.vscode/

@@ -1,0 +1,13 @@
+{
+  "dgx-ui": 1,
+  "name": "home",
+  "tree": {
+    "kind": "box",
+    "flags": ["column"],
+    "children": [
+      {"kind": "box", "flags": ["rest"]},
+      {"kind": "label", "id": "clock", "look": "time", "style": "time", "text": "00:00:00", "text_size": 9, "tick_ms": 1000, "on_event": "clock_tick"},
+      {"kind": "box", "flags": ["rest"]}
+    ]
+  }
+}

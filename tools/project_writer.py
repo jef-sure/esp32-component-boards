@@ -138,11 +138,19 @@ def skeleton_files(fill):
     return files
 
 
-def example_files():
-    """examples/hello, which the registry hands out as a new project: the skeleton named hello, with the component from the
-    registry at the version of the manifest. Its README is its own, and its program is the one the skeleton takes."""
-    fill = {"@NAME@": EXAMPLE.name, "@TITLE@": EXAMPLE.name, "@COMPONENT@": component_lines({"registry": manifest_version()}), "@DEPENDENCIES@": ""}
-    return {target: text for target, (source, text) in skeleton_files(fill).items() if target != "README.md" and source != (EXAMPLE / target).resolve()}
+# the examples the registry hands out as a new project: the libraries each takes beside the component, and the files of
+# main/ that are its own, not the skeleton's
+EXAMPLES = {EXAMPLE: {"dependencies": "", "own": ()},
+            EXAMPLE.parent / "hello_ui": {"dependencies": '\n  jef-sure/dgx-ui: "^0.1.13"', "own": ("main/CMakeLists.txt", "main/main.c")}}
+
+
+def example_files(example=EXAMPLE):
+    """An example the registry hands out as a new project: the skeleton named as it, with the component from the registry at
+    the version of the manifest. Its README is its own; hello's program is the one the skeleton takes."""
+    fill = {"@NAME@": example.name, "@TITLE@": example.name, "@COMPONENT@": component_lines({"registry": manifest_version()}),
+            "@DEPENDENCIES@": EXAMPLES[example]["dependencies"]}
+    return {target: text for target, (source, text) in skeleton_files(fill).items()
+            if target != "README.md" and target not in EXAMPLES[example]["own"] and source != (example / target).resolve()}
 
 
 def component_lines(source):

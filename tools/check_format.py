@@ -273,6 +273,21 @@ def goods_wrong():
     return len(wrong)
 
 
+def host_sizes_wrong():
+    """The computer of each board with a pixel display gets its millimetres whole: the symbols are int, and Kconfig drops
+    73.4 with a note only."""
+    import board_select
+
+    wrong = []
+    for path in sorted((ROOT / "catalog" / "boards").glob("*/board.json")):
+        if not boards_gen.primary_shown(boards_gen.read_board(path)):
+            continue
+        text = board_select.host_text(ROOT / "no-local-boards", path.parent.name)[0]
+        wrong += [f"host --as {path.parent.name}: {line}" for line in text.splitlines() if re.match(r"CONFIG_BOARD_HOST_MM_[WH]=(?!\d+$)", line)]
+    print(f"sizes of the computer: {'0 wrong' if not wrong else '; '.join(wrong)}")
+    return len(wrong)
+
+
 def presets_wrong():
     """board_select.py writes for one board what it writes for several, a preset for each in the order named, and leaves a
     CMakePresets.json or a file of defaults of another alone."""
@@ -473,17 +488,19 @@ def snippets_differ():
 
 
 def example_wrong(fix):
-    """examples/hello is what editor/skeleton/ makes for the registry: a project made from it is one board_project.py makes."""
+    """The examples the registry hands out are what editor/skeleton/ makes: a project made from one is one board_project.py makes."""
     off = []
-    for target, text in project_writer.example_files().items():
-        path = project_writer.EXAMPLE / target
-        if path.exists() and path.read_text() == text:
-            continue
-        if fix:
-            path.write_text(text)
-        else:
-            off.append(target)
-    return [f"examples/hello/{target}: not what editor/skeleton/ makes: check_format.py --fix" for target in off]
+    for example in project_writer.EXAMPLES:
+        for target, text in project_writer.example_files(example).items():
+            path = example / target
+            if path.exists() and path.read_text() == text:
+                continue
+            if fix:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
+            else:
+                off.append(f"examples/{example.name}/{target}")
+    return [f"{target}: not what editor/skeleton/ makes: check_format.py --fix" for target in off]
 
 
 def shop_problems():
@@ -1172,6 +1189,7 @@ def main():
     failed += reports_refused()
     failed += goods_wrong()
     failed += presets_wrong()
+    failed += host_sizes_wrong()
     failed += taken_back_wrong()
     failed += package_wrong()
     run = subprocess.run(["node", str(TESTS / "page_cli.js")], capture_output=True, text=True)

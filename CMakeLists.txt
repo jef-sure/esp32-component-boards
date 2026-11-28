@@ -83,6 +83,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/boards/boards.cmake")
 # and BOARD_TOUCH as for a board.
 if(IDF_TARGET STREQUAL "linux")
     idf_component_register(SRCS "src/board_host.c" "src/board_volume.c" "src/board_button_find.c" INCLUDE_DIRS "include" "adapters/jef-sure__dgx/include" "adapters/jef-sure__dgx-di/include"
+                           "adapters/jef-sure__dgx-ui/include"
                            PRIV_INCLUDE_DIRS "src" REQUIRES freertos PRIV_REQUIRES nvs_flash)
     if(CONFIG_BOARD_DISPLAY_GRAPHICS)
         idf_component_optional_requires(PUBLIC jef-sure__dgx)

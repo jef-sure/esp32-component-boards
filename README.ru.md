@@ -109,6 +109,9 @@ python3 managed_components/jef-sure__boards/tools/boards_mcp.py --install
 - **LVGL** через [DGX-LVGL](https://github.com/jef-sure/esp32-component-dgx-lvgl):
   дисплей и тач-панель, которые настраивает компонент, становятся дисплеем и
   устройством ввода LVGL, см. [examples/hello_lvgl](examples/hello_lvgl);
+- **страницы [dgx-ui](https://github.com/jef-sure/esp32-component-dgx-ui)**, сделанные в его построителе на странице
+  «страницы» редактора: `board_dgx_ui_run()` запускает его цикл на дисплее и таче платы, см.
+  [examples/hello_ui](examples/hello_ui);
 - **звук**: кодек ES8311 на I2S, усилитель на I2S или собственный ЦАП ESP32;
 - **радио** рядом с чипом: ESP32-C6 двух плат на ESP32-P4, связь с ней через esp_hosted. Запускает его
   `board_radio_start()`, а шаг прошивки приводит его прошивку к esp_hosted сборки и ничего из неё не хранит на флеше
@@ -265,6 +268,7 @@ tools/vscode_env.py                    настройки VS Code, нужные 
 imported/                              платы, модули и чипы, взятые из других описаний, с пометкой об этом
 editor/                                редактор: что собрать, комплект, проект; и правка каталога. Любой статический сервер из корня, затем /editor/
 examples/hello/                        программа начала работы, в том виде, в каком её отдаёт реестр
+examples/hello_ui/                     страница dgx-ui на плате, как её отдаёт реестр
 examples/hello_board/                  самая маленькая программа, собирается в CI для каждой платы
 examples/hello_lvgl/                   LVGL через DGX-LVGL, собирается в CI для каждой платы с графическим дисплеем
 examples/local_boards/                 плата и модуль самой программы, в components/local-boards/

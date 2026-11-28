@@ -1,0 +1,2 @@
+# a tick of 1 ms, as the loop of dgx-ui waits a tick while a widget asks for time
+CONFIG_FREERTOS_HZ=1000

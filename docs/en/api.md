@@ -7,7 +7,7 @@ for a part the board does not have returns `false` (or `NULL`) and leaves its
 output untouched; the program needs no `#if` on the board. `boards.h` names no
 library: it gives sizes, millimetres and orientation. The handles of a library
 come from the header of its adapter, and from there the program uses that library
-directly: `boards_dgx.h`, `boards_dgx_di.h`, `boards_hd44780.h`. Such a header is for a
+directly: `boards_dgx.h`, `boards_dgx_di.h`, `boards_dgx_ui.h`, `boards_hd44780.h`. Such a header is for a
 board that has the part: a program built for boards without it too includes `boards_dgx.h`
 under `#if CONFIG_BOARD_DISPLAY_GRAPHICS` and `boards_dgx_di.h` under `#if CONFIG_BOARD_TOUCH`,
 as `examples/hello_board` does, and on a board without the part the header stops the build
@@ -148,6 +148,35 @@ void board_touch_firmware_set(const uint8_t *start, size_t size);
 The firmware of a panel that keeps none of its own (the GSL3680 of the 10.1-inch
 Guition): a program that embeds it gives the bytes here before `board_touch_start`.
 Without it the touch of that board is off. See [touch-firmware.md](touch-firmware.md).
+
+## Pages of dgx-ui
+
+```c
+#include "boards_dgx_ui.h"
+bool board_dgx_ui_run(const dgx_ui_run_t *run);
+```
+
+The loop of [dgx-ui](https://github.com/jef-sure/esp32-component-dgx-ui), `dgx_ui_run()` of its `dgx_ui_run.h`, on
+the display and the touch of the board: the display started, then the touch before the first picture, and in a copy
+of `run` the screen, the touch's pointer and the display's size in mm set. The rest of `run` is the program's: its
+page, its appearance, its tickers and handlers. A pointer the program gives is kept. It returns `false` when the display
+does not start or the loop runs nothing, else when the program's `message()` ends the loop; the loop runs in the
+calling task.
+
+```c
+#include "boards_dgx_ui.h"
+#include "home.h"  /* made by dgx_ui_tree(): home_add() */
+#include "night.h" /* made by dgx_ui_appearance(): night_appearance */
+
+void app_main(void)
+{
+    board_dgx_ui_run(&(dgx_ui_run_t){.appearance = &night_appearance, .page = home_add});
+}
+```
+
+The header is the program's alone: the program names `jef-sure/dgx-ui` in its manifest, 0.1.13 or later, which has
+`dgx_ui_run.h`, and boards brings no dependency for it. It is for a board with a graphics display. The example
+`jef-sure/boards:hello_ui` is a project of one page made this way, a clock; a project of dgx-ui starts from it.
 
 ## Sound
 

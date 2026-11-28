@@ -8854,6 +8854,18 @@
             "archived": false,
             "license": "MIT"
         },
+        "esp-idf/jef-sure/dgx-ui": {
+            "title": "dgx-ui",
+            "version": "0.1.12",
+            "repository": "https://github.com/jef-sure/esp32-component-dgx-ui",
+            "platforms": ["esp_idf"],
+            "chips": [],
+            "requires": ["esp-idf/jef-sure/dgx"],
+            "stars": 0,
+            "changed": "2026-11-27",
+            "archived": false,
+            "license": "MIT"
+        },
         "esp-idf/jef-sure/hd44780": {
             "title": "hd44780",
             "version": "0.1.3",

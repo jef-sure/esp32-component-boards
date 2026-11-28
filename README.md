@@ -112,6 +112,9 @@ The component knows no display by itself: a board may have none, and a display i
 - **LVGL** through [DGX-LVGL](https://github.com/jef-sure/esp32-component-dgx-lvgl):
   the display and the touch panel this component sets up become an LVGL display
   and input device, see [examples/hello_lvgl](examples/hello_lvgl);
+- **pages of [dgx-ui](https://github.com/jef-sure/esp32-component-dgx-ui)**, made in its builder on the page "pages" of
+  the editor: `board_dgx_ui_run()` runs its loop on the display and the touch of the board, see
+  [examples/hello_ui](examples/hello_ui);
 - **sound**: an ES8311 codec on I2S, an amplifier on I2S, or the ESP32's own DAC;
 - a **radio** beside the chip: the ESP32-C6 of the two ESP32-P4 boards, reached through esp_hosted.
   `board_radio_start()` starts it, and a step of the flash brings its firmware to the esp_hosted of the build,
@@ -269,6 +272,7 @@ tools/vscode_env.py                    the settings of VS Code a project of boar
 imported/                              boards, modules and chips taken from other descriptions, marked as such
 editor/                                the editor: what to build, a kit, a project; and edits of the catalog. Any static server from the root, then /editor/
 examples/hello/                        the program of getting started, as the registry hands it out
+examples/hello_ui/                     a page of dgx-ui on the board, as the registry hands it out
 examples/hello_board/                  the smallest program, built for every board in CI
 examples/hello_lvgl/                   LVGL through DGX-LVGL, built in CI for every board with a graphics display
 examples/local_boards/                 a board and a module of the program itself, in components/local-boards/

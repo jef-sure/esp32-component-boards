@@ -1,0 +1,17 @@
+{
+  "dgx-ui": 1,
+  "name": "night",
+  "colors": {
+    "paper": "#12161e",
+    "ink": "#e8e8de",
+    "fill": "#2c3c56",
+    "border": "#44556a",
+    "accent": "#f0a03c"
+  },
+  "styles": {
+    "time": {"fonts": ["time"], "align": "center", "flags": ["middle"]}
+  },
+  "looks": {
+    "time": {"draw": "text", "params": {"ink": "ink", "paper": null}}
+  }
+}

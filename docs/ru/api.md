@@ -7,7 +7,7 @@
 выход; программе не нужен `#if` на плату. `boards.h` не называет ни одной библиотеки:
 он даёт размеры, миллиметры и ориентацию. Дескрипторы библиотеки даёт заголовок её
 адаптера, и дальше программа использует эту библиотеку напрямую: `boards_dgx.h`,
-`boards_dgx_di.h`, `boards_hd44780.h`. Такой заголовок — для платы, у которой эта часть есть:
+`boards_dgx_di.h`, `boards_dgx_ui.h`, `boards_hd44780.h`. Такой заголовок — для платы, у которой эта часть есть:
 программа, которая собирается и для плат без неё, включает `boards_dgx.h` под
 `#if CONFIG_BOARD_DISPLAY_GRAPHICS`, а `boards_dgx_di.h` — под `#if CONFIG_BOARD_TOUCH`, как
 `examples/hello_board`, а на плате без этой части заголовок останавливает сборку и говорит
@@ -149,6 +149,34 @@ void board_touch_firmware_set(const uint8_t *start, size_t size);
 Прошивка панели, которая не хранит своей (GSL3680 10,1-дюймовой Guition):
 программа, встраивающая её, передаёт байты здесь, до `board_touch_start`. Без этого
 тач такой платы выключен. См. [touch-firmware.md](touch-firmware.md).
+
+## Страницы dgx-ui
+
+```c
+#include "boards_dgx_ui.h"
+bool board_dgx_ui_run(const dgx_ui_run_t *run);
+```
+
+Цикл [dgx-ui](https://github.com/jef-sure/esp32-component-dgx-ui), `dgx_ui_run()` из его `dgx_ui_run.h`, на дисплее
+и таче платы: запускает дисплей, затем тач до первой картинки и в копии `run` задаёт экран, указатель тача и размер
+дисплея в миллиметрах. Остальное в `run` — программы: её страница, внешний вид, тикеры и обработчики. Указатель, который
+дала программа, остаётся. Возвращает `false`, если дисплей не запустился или цикл ничего не запустил, иначе — когда
+`message()` программы заканчивает цикл; цикл работает в вызвавшей задаче.
+
+```c
+#include "boards_dgx_ui.h"
+#include "home.h"  /* сделан dgx_ui_tree(): home_add() */
+#include "night.h" /* сделан dgx_ui_appearance(): night_appearance */
+
+void app_main(void)
+{
+    board_dgx_ui_run(&(dgx_ui_run_t){.appearance = &night_appearance, .page = home_add});
+}
+```
+
+Заголовок нужен только программе: она сама называет `jef-sure/dgx-ui` в своём манифесте, 0.1.13 или новее, где есть
+`dgx_ui_run.h`, а boards зависимости на него не добавляет. Он для платы с графическим дисплеем. Пример
+`jef-sure/boards:hello_ui` — проект из одной страницы, сделанный так, часы; проект dgx-ui начинают с него.
 
 ## Звук
 

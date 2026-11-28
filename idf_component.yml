@@ -115,12 +115,17 @@ files:
     - "tools/resolve.py"
     - "tools/rules.py"
     - "editor/**/*"
-    # the one example the registry hands out, as it builds from there; the others take the component by the path of a
+    # the examples the registry hands out, as they build from there; the others take the component by the path of a
     # clone, for CI, and stay out
     - "examples/hello/.gitignore"
     - "examples/hello/CMakeLists.txt"
     - "examples/hello/README.md"
     - "examples/hello/main/*"
+    - "examples/hello_ui/.gitignore"
+    - "examples/hello_ui/CMakeLists.txt"
+    - "examples/hello_ui/README.md"
+    - "examples/hello_ui/sdkconfig.defaults"
+    - "examples/hello_ui/main/*"
     - "docs/**/*.md"
     - "README.md"
     - "README.ru.md"

@@ -506,6 +506,7 @@ def host_text(local, shows):
     if not primary:
         raise SystemExit(f"{shows} has no pixel display for the computer to show")
     width, height, mm_w, mm_h = primary
+    mm_w, mm_h = boards_gen.whole_mm(mm_w), boards_gen.whole_mm(mm_h)  # whole, as boards.h gives them: the symbols are int
     return (f"# The computer, chosen by tools/board_select.py of jef-sure/boards: a window as large as {shows}\n"
             "# Read before the project's own sdkconfig.defaults. Made from the data of the component: do not edit.\n"
             f'CONFIG_IDF_TARGET="linux"\nCONFIG_BOARD_SELECT_HOST=y\nCONFIG_BOARD_HOST_SHOWS="{shows}"\n'

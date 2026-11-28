@@ -1,0 +1,22 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "library",
+    "ecosystem": "esp-idf",
+    "owner": "jef-sure",
+    "name": "dgx-ui",
+    "title": "dgx-ui",
+    "url": "https://github.com/jef-sure/esp32-component-dgx-ui",
+    "license": "MIT",
+    "install": [
+        {"via": "registry"},
+        {"via": "git", "url": "https://github.com/jef-sure/esp32-component-dgx-ui.git", "ref": "{version}"}
+    ],
+    "described": "0.1.12",
+    "description": "Widgets and pages on the displays of DGX, the touch of DGX-DI when the program has it: it has no chips of its own.",
+    "versions": {"0.1.12": {"requires": {"esp-idf/jef-sure/dgx": "^0.12.13"}, "platforms": {"esp_idf": ">=5.2.0"}}},
+    "adapter": {
+        "public": "boards_dgx_ui.h",
+        "notes": "Header only: the program takes dgx-ui itself, and boards brings no dependency for it. board_dgx_ui_run() needs dgx_ui_run.h, which dgx-ui has from 0.1.13."
+    }
+}

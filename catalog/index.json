@@ -104,6 +104,7 @@
     "libraries/esp-idf/guition/esp_cam_sensor/library.json",
     "libraries/esp-idf/jef-sure/dgx-di/library.json",
     "libraries/esp-idf/jef-sure/dgx-lvgl/library.json",
+    "libraries/esp-idf/jef-sure/dgx-ui/library.json",
     "libraries/esp-idf/jef-sure/dgx/library.json",
     "libraries/esp-idf/jef-sure/hd44780/library.json",
     "libraries/esp-idf/jef-sure/ld2410c/library.json",

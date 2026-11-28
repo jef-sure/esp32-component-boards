@@ -2,6 +2,16 @@
 
 ## 0.2.5 (not released yet)
 
+- `boards_dgx_ui.h` and `board_dgx_ui_run()`: the loop of dgx-ui, `dgx_ui_run()` of dgx-ui 0.1.13, on the display and the
+  touch of the board, started in their order. Header only: the program names dgx-ui in its manifest, and boards brings
+  no dependency for it. dgx-ui has a record in `catalog/libraries/`.
+- The example `jef-sure/boards:hello_ui`, which the registry hands out beside `hello`: a page of dgx-ui, a clock that
+  its label's `tick_ms` moves, made C of `main/home.json` and `main/night.json` when the program is built. Built for
+  the computer of the JC3248W535 and for the board itself with ESP-IDF 6.1 and dgx-ui of its working tree; on the
+  computer the clock changed every second.
+- The computer of a board whose display has a size in tenths of a millimetre got it as written, `73.4`, and Kconfig,
+  whose symbol is a whole number, dropped it with a note: the window of the JC3248W535, the AMOLED 1.32 and both OLED
+  boards had no size in mm on that side. `board_select.py host` writes it whole, as `boards.h` gives it on the board.
 - The quick start of the README and step 2 of Getting started say how to choose a board with an agent over MCP:
   `boards_mcp.py --install` once a machine, then the link the agent gives.
 - A part of a board with a class of its own takes no role of another class from its chip. The touch of the JC3248W535,

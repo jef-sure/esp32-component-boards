@@ -1,6 +1,6 @@
 # CHANGES
 
-## 0.2.5 (not released yet)
+## 0.2.5 (2026-11-28)
 
 - The editor served by `boards_mcp.py` for a program shows its boards and modules of `components/local-boards` under
   "Local boards" by itself, and `save` on the page edit writes one through the server, by the list and the rules a
@@ -12,8 +12,8 @@
   no dependency for it. dgx-ui has a record in `catalog/libraries/`.
 - The example `jef-sure/boards:hello_ui`, which the registry hands out beside `hello`: a page of dgx-ui, a clock that
   its label's `tick_ms` moves, made C of `main/home.json` and `main/night.json` when the program is built. Built for
-  the computer of the JC3248W535 and for the board itself with ESP-IDF 6.1 and dgx-ui of its working tree; on the
-  computer the clock changed every second.
+  the computer of the JC3248W535 and for the board itself with ESP-IDF 6.1 against the code of dgx-ui before 0.1.13 was
+  released; on the computer the clock changed every second, and on the board it was not run.
 - The computer of a board whose display has a size in tenths of a millimetre got it as written, `73.4`, and Kconfig,
   whose symbol is a whole number, dropped it with a note: the window of the JC3248W535, the AMOLED 1.32 and both OLED
   boards had no size in mm on that side. `board_select.py host` writes it whole, as `boards.h` gives it on the board.

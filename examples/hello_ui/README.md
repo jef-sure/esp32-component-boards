@@ -15,8 +15,7 @@ idf.py build && build/host_cyd_s028r/hello_ui.elf
 The first build is the computer, a window with the display of the board. `idf.py --preset cyd_s028r build flash monitor`
 builds and flashes the board itself.
 
-- `main/program.h` declares what the made C names of the program: the font `dgx_font_time` and the handler
-  `clock_tick`.
+- The made `home.h` declares `clock_tick`, the handler the page names, and the compiler checks `main.c` against it.
 - The font is made by DGX at build time of DejaVu Sans of the build machine:
   `sudo apt install libfreetype-dev pkg-config fontconfig fonts-dejavu-core` on Debian and Ubuntu.
 - `sdkconfig.defaults` sets a tick of 1 ms, as the loop of dgx-ui waits a tick while a widget asks for time.

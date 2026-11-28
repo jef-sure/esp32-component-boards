@@ -1,8 +1,7 @@
 #include "boards_dgx_ui.h"
 #include "dgx_ui_text.h"
-#include "home.h"  /* made by dgx_ui_tree(): home_add() */
+#include "home.h"  /* made by dgx_ui_tree(): home_add(), and clock_tick declared */
 #include "night.h" /* made by dgx_ui_appearance(): night_appearance */
-#include "program.h"
 
 /* The label of the clock, told every second by its "tick_ms": the time since the start, as no clock is set. */
 void clock_tick(dgx_ui_t *ui, int i, const dgx_ui_node_t *node, int what, void *ctx)

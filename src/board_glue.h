@@ -141,6 +141,7 @@ struct board_sensor_i2c {
 struct board_sensor_ahtxx;  /* what the adapter of k0i05/esp_ahtxx keeps of a sensor it started */
 struct board_sensor_bme280; /* of espressif/bme280 */
 struct board_sensor_bmp280; /* of k0i05/esp_bmp280 */
+struct board_sensor_mpu6050; /* of k0i05/esp_mpu6050 */
 struct board_sensor_entry {
     const char                    *name;
     const char                    *chip;  /* NULL for a part without one */
@@ -150,6 +151,7 @@ struct board_sensor_entry {
     struct board_sensor_ahtxx     *ahtxx;
     struct board_sensor_bme280    *bme280;
     struct board_sensor_bmp280    *bmp280;
+    struct board_sensor_mpu6050   *mpu6050;
 };
 struct board_sensor_table {
     const struct board_sensor_entry *entries;

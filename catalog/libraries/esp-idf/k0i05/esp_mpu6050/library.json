@@ -1,0 +1,62 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "library",
+    "ecosystem": "esp-idf",
+    "owner": "k0i05",
+    "name": "esp_mpu6050",
+    "title": "esp_mpu6050",
+    "url": "https://github.com/K0I05/ESP32-S3_ESP-IDF_COMPONENTS/tree/main/components/peripherals/i2c/esp_mpu6050",
+    "license": "MIT",
+    "install": [
+        {"via": "registry"},
+        {
+            "via": "git",
+            "url": "https://github.com/K0I05/ESP32-S3_ESP-IDF_COMPONENTS.git",
+            "path": "components/peripherals/i2c/esp_mpu6050"
+        }
+    ],
+    "described": "1.2.7",
+    "description": "A driver of the InvenSense MPU-6050 on the I2C master driver of ESP-IDF.",
+    "adapter": {
+        "version": "~1.2.7",
+        "symbol": "BOARD_SENSOR_MPU6050",
+        "requires": ["esp_driver_i2c", "esp_driver_gpio"],
+        "headers": ["board_sensor_mpu6050.h"],
+        "public": "boards_esp_mpu6050.h",
+        "sources": {"BOARD_SENSOR_MPU6050": ["board_sensor_mpu6050.c"]},
+        "notes": "1.2.7 is the newest in the registry. The adapter starts it with I2C_MPU6050_CONFIG_DEFAULT and no interrupt line: that macro leaves irq_io_num at 0, GPIO0."
+    },
+    "chips": {
+        "mpu6050": {
+            "header": "mpu6050.h",
+            "on": ["i2c"],
+            "init": [
+                {
+                    "call": "mpu6050_init",
+                    "args": ["{i2c_bus}", "{config}", "{handle}"],
+                    "returns": "esp_err_t",
+                    "ok": {"equals": "ESP_OK"},
+                    "notes": "mpu6050_config_t holds the address, the clock of the device, the low-pass filter, the clock source, the two full scales and the interrupt line; I2C_MPU6050_CONFIG_DEFAULT is 0x68, 100 kHz, ±500 deg/s, ±4 g. It waits, probes the address, adds the device and resets it; it does not read WHO_AM_I. It removes the device on an error after adding it."
+                }
+            ],
+            "supports": {"variants": ["mpu6050"]},
+            "notes": [
+                "mpu6050_get_motion gives the rotation in deg/s, the acceleration in g and the die temperature in C; mpu6050_get_rotation, mpu6050_get_acceleration and mpu6050_get_temperature give one each.",
+                "mpu6050_configure_interrupts sets up the interrupt line from the config it is given; the init does not touch a GPIO."
+            ],
+            "adapter": {"kind": "mpu6050", "function": "board_glue_sensor_mpu6050_start"}
+        }
+    },
+    "notes": [
+        "It takes the i2c_master_bus_handle_t of a bus already started and adds its own device to it; mpu6050_delete removes that device and leaves the bus."
+    ],
+    "checked": {
+        "api": {
+            "level": "vendor-code",
+            "source": "include/mpu6050.h, mpu6050.c and idf_component.yml of k0i05__esp_mpu6050-v1.2.7.zip of the registry (2025-08-29)",
+            "date": "2026-12-05"
+        }
+    },
+    "versions": {"1.2.7": {"requires": {"esp-idf/k0i05/esp_type_utils": ">=0.0.1"}, "platforms": {"esp_idf": ">5.3.0"}}}
+}

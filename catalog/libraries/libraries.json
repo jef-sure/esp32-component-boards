@@ -8947,6 +8947,14 @@
             "chips": ["bmp280"],
             "requires": ["esp-idf/k0i05/esp_type_utils"]
         },
+        "esp-idf/k0i05/esp_mpu6050": {
+            "title": "esp_mpu6050",
+            "version": "1.2.7",
+            "repository": "https://github.com/K0I05/ESP32-S3_ESP-IDF_COMPONENTS/tree/main/components/peripherals/i2c/esp_mpu6050",
+            "platforms": ["esp_idf"],
+            "chips": ["mpu6050"],
+            "requires": ["esp-idf/k0i05/esp_type_utils"]
+        },
         "esp-idf/k0i05/esp_type_utils": {
             "title": "esp_type_utils",
             "version": "1.2.7",

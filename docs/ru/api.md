@@ -392,12 +392,14 @@ if (board_sensor_start(BOARD_ROLE_HUMIDITY, &sensor)) {
 | AHT10, AHT20 | `k0i05/esp_ahtxx` 1.2.7 | `boards_esp_ahtxx.h` | `board_aht10()`, `board_aht20()`: `ahtxx_handle_t` |
 | BME280 | `espressif/bme280` 0.1.1, через `espressif/i2c_bus` | `boards_bme280.h` | `board_bme280()`: `bme280_handle_t`; давление в гПа |
 | BMP280 | `k0i05/esp_bmp280` 1.2.7 | `boards_esp_bmp280.h` | `board_bmp280()`: `bmp280_handle_t`; давление в Па |
+| MPU-6050 | `k0i05/esp_mpu6050` 1.2.7 | `boards_esp_mpu6050.h` | `board_mpu6050()`: `mpu6050_handle_t`; °/с и g |
 
 Функция объекта возвращает `NULL` для датчика другого чипа или незапущенного. Так AHT10 запустился на модуле AHT10,
 подключённом к P3 платы JC3248W535, и измерял через `ahtxx_get_measurement`. У BME280 и BMP280 одинаковые регистры, они
 различаются только ID чипа, 0x60 и 0x58, и каждая библиотека отвергает чужой чип: об отказе пишется в лог. Их адаптеры
 собраны на ESP-IDF 6.1 и 5.5.5; без подключённого датчика запуск возвращает `false`, а лог говорит, что никто не
-отвечает; с самим датчиком они ещё не проверялись.
+отвечает; с самим датчиком они ещё не проверялись. С MPU-6050 так же: собран и запущен без
+подключённого датчика. Его температура — это температура кристалла, поэтому роли температуры у него нет.
 
 ## Что подключать, что компоновать
 
@@ -428,6 +430,9 @@ hd44780, драйвер тача, esp_codec_dev), и их пути include до�
 #endif
 #if CONFIG_BOARD_SENSOR_BMP280
 #include "boards_esp_bmp280.h"
+#endif
+#if CONFIG_BOARD_SENSOR_MPU6050
+#include "boards_esp_mpu6050.h"
 #endif
 ```
 

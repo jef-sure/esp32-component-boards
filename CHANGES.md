@@ -15,6 +15,11 @@
   `board_bmp280()`. Each library refuses the other chip by its ID, and the log says so. Built with ESP-IDF 6.1 and 5.5.5
   and run on a JC3248W535 with none wired, where the start returned `false`; not tried with a sensor yet. The catalog has
   both chips, from the datasheets of Bosch.
+- The MPU-6050 by k0i05/esp_mpu6050 1.2.7: `boards_esp_mpu6050.h`, `board_mpu6050()`, found by the roles
+  accelerometer and gyroscope. espressif/mpu6050 is not used: it is written on the legacy I2C driver, which ESP-IDF does
+  not run beside the master driver of the board. The catalog has the chip, from the datasheet of InvenSense, and the
+  GY-521 module, from photos. Built with ESP-IDF 6.1 and 5.5.5 and run on a JC3248W535 with none wired; not tried with
+  a sensor yet.
 - The catalog has the Aosong AHT10 and AHT20, the AHT10 module (four holes, pads for 0x38 or 0x39) and the libraries
   k0i05/esp_ahtxx, k0i05/esp_type_utils, espressif/aht20 and espressif/i2c_bus.
 - The addresses a layer gives, one in `address` or several in `address_try`, replace both forms of the layer beneath:

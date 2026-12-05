@@ -1,0 +1,29 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "device",
+    "name": "mpu6050",
+    "title": "InvenSense MPU-6050",
+    "class": "imu",
+    "maker": "invensense",
+    "part": "MPU-6050",
+    "on": {"i2c": {"required": true, "address_try": ["0x68", "0x69"], "hz": 400000}},
+    "provides": {
+        "accelerometer": {"unit": "g", "output": [-16, 16], "accuracy": [{"from": -16, "to": 16, "percent": 3}]},
+        "gyroscope": {"unit": "deg/s", "output": [-2000, 2000], "accuracy": [{"from": -2000, "to": 2000, "percent": 3}]}
+    },
+    "notes": [
+        "VDD 2.375 to 3.46 V, at most 6 V; VLOGIC 1.71 V to VDD, never above it, sets the levels of I2C. SDA, SCL, AD0 and INT at most VDD + 0.5 V.",
+        "AD0 low gives 0x68 and AD0 high 0x69. WHO_AM_I (register 0x75) reads 0x68 either way.",
+        "I2C up to 400 kHz. The MPU-6000 has SPI too; the MPU-6050 has I2C alone.",
+        "Full scale ±250 to ±2000 deg/s and ±2 to ±16 g, chosen by the program; the accuracy above is the tolerance of the scale factor at 25 C. The zero rate of the gyroscope may be off by ±20 deg/s at 25 C, and zero g of the accelerometer by ±50 mg on X and Y, ±80 mg on Z: a program calibrates them.",
+        "It has a temperature sensor of its own die, -40 to 85 C: not the air around it, so it fills no role of temperature here.",
+        "The gyroscope settles to ±1 deg/s 30 ms after power-on."
+    ],
+    "checked": {
+        "facts": {
+            "level": "datasheet",
+            "source": "MPU-6000 and MPU-6050 Product Specification, PS-MPU-6000A-00, revision 3.4 (08/19/2013) of InvenSense: sections 3.1, 6.1, 6.2, 6.3, 6.4 and 6.9; Register Map RM-MPU-6000A-00 revision 4.2, register 117 (WHO_AM_I); the copies in K0I05/ESP32-S3_ESP-IDF_COMPONENTS, esp_mpu6050 1.2.7, documentation/"
+        }
+    }
+}

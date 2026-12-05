@@ -1,0 +1,62 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "module",
+    "name": "gy521_mpu6050",
+    "title": "GY-521 MPU-6050 module",
+    "description": "A small blue board GY-521 with the MPU-6050, eight holes INT ADD XCL XDA SDA SCL GND VCC, a regulator and a power LED",
+    "notes": [
+        "On the front: the MPU-6050 in its 24-pin QFN at the middle; a five-lead part beside VCC, likely the regulator; two resistors marked 222 (2.2 kOhm) by SDA and SCL, likely their pull-ups; a resistor marked 472 (4.7 kOhm) by ADD, likely holding AD0 low; an LED by INT; a tantalum capacitor at the bottom. MPU-6050 is printed on the back.",
+        "XDA and XCL are the auxiliary I2C bus of the MPU-6050, for a magnetometer beside it; INT is its interrupt line, which a program may wire to a GPIO."
+    ],
+    "power": [
+        {
+            "name": "VCC",
+            "source": "connector",
+            "volts": [3.3, 5],
+            "why": "The regulator is there to take 5 V for a chip of at most 3.46 V; its input range is not read."
+        },
+        {
+            "name": "VDD",
+            "from": "VCC",
+            "regulator": "ldo",
+            "feeds": ["sensor"],
+            "why": "The five-lead part beside VCC; its output is not measured."
+        }
+    ],
+    "devices": {"sensor": {"chip": "mpu6050", "on": {"i2c": {"address_try": ["0x68", "0x69"]}}, "logic": "VDD"}},
+    "connectors": {
+        "J1": {
+            "type": "2.54 mm holes, 8 pins",
+            "pins": ["INT", "ADD", "XCL", "XDA", "SDA", "SCL", "GND", "VCC"],
+            "edges": [{"edge": "top", "from": "left", "count": 8}]
+        }
+    },
+    "images": {
+        "front": {
+            "file": "front.webp",
+            "source": "a photo by Anton of his module, 2026-12-04, straightened",
+            "shows": "front"
+        },
+        "back": {
+            "file": "back.webp",
+            "source": "a photo by Anton of his module, 2026-12-04, straightened and turned with the holes on top",
+            "shows": "back"
+        }
+    },
+    "checked": {
+        "photo": {
+            "level": "hardware",
+            "covers": ["connectors", "devices.sensor.chip"],
+            "source": "photos by Anton of his module, 2026-12-04",
+            "notes": "The names of the holes are printed on both sides, INT at the left of the front; MPU-6050 printed on the back and GY-521 on the front; the marking of the chip is not read.",
+            "date": "2026-12-04"
+        },
+        "levels": {
+            "level": "unchecked",
+            "covers": ["power", "devices.sensor.logic", "devices.sensor.on"],
+            "source": "Read from the parts seen, not traced, measured or tried. The pull-ups of SDA and SCL would go to the output of the regulator, and AD0 held low by the 4.7 kOhm part gives 0x68, 0x69 with ADD to VCC.",
+            "date": "2026-12-05"
+        }
+    }
+}

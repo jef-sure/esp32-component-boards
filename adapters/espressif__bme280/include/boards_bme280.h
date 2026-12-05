@@ -2,7 +2,7 @@
 
 /* The BME280 sensors of boards.h as espressif/bme280 has them. Compiled in when the board has one (CONFIG_BOARD_SENSOR_BME280). */
 #include "sdkconfig.h"
-#if !CONFIG_BOARD_SENSOR_BME280
+#if !CONFIG_BOARD_SENSOR_BME280 && !CONFIG_IDF_TARGET_LINUX /* the computer has a stand-in of the library: host/ of the adapter */
 #error "boards_bme280.h: the board chosen has no BME280; a program for such boards too includes it under #if CONFIG_BOARD_SENSOR_BME280"
 #endif
 #include "bme280.h"

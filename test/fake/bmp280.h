@@ -2,10 +2,10 @@
 /* The calls of k0i05/esp_bmp280 1.2.7 (include/bmp280.h) that the adapter makes. */
 #include "esp_idf_stubs.h"
 typedef enum { BMP280_IIR_FILTER_OFF } bmp280_iir_filters_t;
-typedef enum { BMP280_STANDBY_TIME_250MS = 4 } bmp280_standby_times_t;
-typedef enum { BMP280_POWER_MODE_NORMAL = 3 } bmp280_power_modes_t;
-typedef enum { BMP280_PRESSURE_OVERSAMPLING_4X = 3 } bmp280_pressure_oversampling_t;
-typedef enum { BMP280_TEMPERATURE_OVERSAMPLING_4X = 3 } bmp280_temperature_oversampling_t;
+typedef enum { BMP280_STANDBY_TIME_250MS = 0b011 } bmp280_standby_times_t;
+typedef enum { BMP280_POWER_MODE_NORMAL = 0b11 } bmp280_power_modes_t;
+typedef enum { BMP280_PRESSURE_OVERSAMPLING_4X = 0b011 } bmp280_pressure_oversampling_t;
+typedef enum { BMP280_TEMPERATURE_OVERSAMPLING_4X = 0b011 } bmp280_temperature_oversampling_t;
 typedef struct bmp280_config_s {
     uint16_t                          i2c_address;
     uint32_t                          i2c_clock_speed;

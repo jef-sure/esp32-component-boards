@@ -1582,6 +1582,10 @@ def gen_boards_cmake(boards, modules):
     L.append(f"set(BOARDS_ADAPTER_INCLUDES {' '.join(adapter_dir(record) + '/include' for record in adapters if 'public' in record['adapter'])})")
     sources = [f"{symbol}={adapter_dir(record)}/{source}" for record in adapters for symbol, files in record["adapter"].get("sources", {}).items() for source in files]
     L.append(f"set(BOARDS_ADAPTER_SOURCES {' '.join(sources)})")
+    # the computer: the stand-ins of the libraries of sensors, with the public headers of their adapters
+    host = [record for record in adapters if "host" in record["adapter"]]
+    L.append(f"set(BOARDS_HOST_INCLUDES {' '.join(f'{adapter_dir(record)}/include {adapter_dir(record)}/host' for record in host)})")
+    L.append(f"set(BOARDS_HOST_SOURCES {' '.join(f'{adapter_dir(record)}/host/{source}' for record in host for source in record['adapter']['host'])})")
     versioned = [f"{idf_name(record)}={version_macro(record)}" for record in resolve.all_libraries(tuple(resolve.ROOTS)).values() if len(stretches(record)) > 1]
     L.append(f"set(BOARDS_LIBRARY_VERSIONS {' '.join(versioned)})")
     return "\n".join(L) + "\n"

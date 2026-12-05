@@ -82,8 +82,8 @@ include("${CMAKE_CURRENT_LIST_DIR}/boards/boards.cmake")
 # its display a window of DGX and its touch the mouse as DGX-DI reads it, which the manifest brings by BOARD_DISPLAY_GRAPHICS
 # and BOARD_TOUCH as for a board.
 if(IDF_TARGET STREQUAL "linux")
-    idf_component_register(SRCS "src/board_host.c" "src/board_volume.c" "src/board_button_find.c" INCLUDE_DIRS "include" "adapters/jef-sure__dgx/include" "adapters/jef-sure__dgx-di/include"
-                           "adapters/jef-sure__dgx-ui/include"
+    idf_component_register(SRCS "src/board_host.c" "src/board_volume.c" "src/board_button_find.c" ${BOARDS_HOST_SOURCES}
+                           INCLUDE_DIRS "include" "adapters/jef-sure__dgx/include" "adapters/jef-sure__dgx-di/include" "adapters/jef-sure__dgx-ui/include" ${BOARDS_HOST_INCLUDES}
                            PRIV_INCLUDE_DIRS "src" REQUIRES freertos PRIV_REQUIRES nvs_flash)
     if(CONFIG_BOARD_DISPLAY_GRAPHICS)
         idf_component_optional_requires(PUBLIC jef-sure__dgx)

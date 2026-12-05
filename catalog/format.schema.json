@@ -1734,6 +1734,12 @@
               "description": "What the generated glue includes, private to the adapter."
             },
             "public": { "type": "string", "description": "The header that gives a program the handles of this library, in include/ of the adapter." },
+            "host": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string" },
+              "description": "On the computer, which has none of this hardware: the sources in host/ of the adapter that stand in for the calls of the library, beside its headers there, so a program that calls the library builds for the window too."
+            },
             "sources": {
               "type": "object",
               "description": "What adapters/<owner>__<name>/ compiles, by the Kconfig symbol that brings it.",

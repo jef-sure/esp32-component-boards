@@ -25,6 +25,7 @@
         "requires": ["esp_driver_i2c"],
         "headers": ["board_sensor_bme280.h"],
         "public": "boards_bme280.h",
+        "host": ["board_sensor_bme280_host.c"],
         "sources": {"BOARD_SENSOR_BME280": ["board_sensor_bme280.c"]},
         "notes": "0.1.1 of 2024-12-23 is the newest in the registry; the adapter wraps the I2C master of the board in i2c_bus once a port and never deletes that bus."
     },

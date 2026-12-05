@@ -2,7 +2,7 @@
 
 /* The AHT10 and AHT20 sensors of boards.h as k0i05/esp_ahtxx has them. Compiled in when the board has one (CONFIG_BOARD_SENSOR_AHTXX). */
 #include "sdkconfig.h"
-#if !CONFIG_BOARD_SENSOR_AHTXX
+#if !CONFIG_BOARD_SENSOR_AHTXX && !CONFIG_IDF_TARGET_LINUX /* the computer has a stand-in of the library: host/ of the adapter */
 #error "boards_esp_ahtxx.h: the board chosen has no AHT10 or AHT20; a program for such boards too includes it under #if CONFIG_BOARD_SENSOR_AHTXX"
 #endif
 #include "ahtxx.h"

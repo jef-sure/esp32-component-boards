@@ -24,6 +24,7 @@
         "requires": ["esp_driver_i2c", "esp_driver_gpio"],
         "headers": ["board_sensor_mpu6050.h"],
         "public": "boards_esp_mpu6050.h",
+        "host": ["board_sensor_mpu6050_host.c"],
         "sources": {"BOARD_SENSOR_MPU6050": ["board_sensor_mpu6050.c"]},
         "notes": "1.2.7 is the newest in the registry. The adapter starts it with I2C_MPU6050_CONFIG_DEFAULT and no interrupt line: that macro leaves irq_io_num at 0, GPIO0."
     },

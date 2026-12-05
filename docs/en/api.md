@@ -367,7 +367,11 @@ address it answers at among those of the data, and starts it there. The program 
 with the handle the header of the adapter gives. The component reads nothing: each library reads its chip in its own
 way, at its own pace. `false` when there is no such sensor, it does not answer, or no adapter starts its chip: then the
 log says so, and `board_bus_get` gives its port, address and pins (`board_bus_get("climate_sensor", "port", &port)`).
-A second call after `true` returns the same sensor. The computer has no sensors: `board_sensor_count()` is 0.
+A second call after `true` returns the same sensor. The computer has no sensors: `board_sensor_count()` is 0. The
+headers of the adapters are there all the same, with a stand-in of the calls of each library that returns
+`ESP_ERR_NOT_SUPPORTED` and handles that are `NULL`, so one program builds for the board and for its window with no
+`#if` and says there that it has no sensor. The stand-in has the calls that read a started sensor, not those that set
+it up or reach its registers.
 
 ```c
 #include "boards_esp_ahtxx.h" /* the AHT10 and AHT20 of k0i05/esp_ahtxx */

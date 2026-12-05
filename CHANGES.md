@@ -1,5 +1,14 @@
 # CHANGES
 
+## 0.2.7 (not released yet)
+
+- On the computer (`host_<board>`) the headers of the adapters of sensors are there, `boards_esp_ahtxx.h`,
+  `boards_bme280.h`, `boards_esp_bmp280.h` and `boards_esp_mpu6050.h`, with a stand-in of the calls of each library that
+  read a started sensor: they return `ESP_ERR_NOT_SUPPORTED` and the handles are `NULL`, as the computer has no sensors.
+  A program that reads an AHT10 builds for the board and for its window with no `#if`; before, the build for the
+  computer stopped at the missing header. The record of a library names its stand-in in `adapter.host`. Built for the
+  computer of a JC3248W535 with an AHT10 module with ESP-IDF 6.1 and 5.5.5; the same program measured on the board.
+
 ## 0.2.6 (2026-12-05)
 
 - Sensors: `board_sensor_count`, `board_sensor_find(role)`, `board_sensor_start(role)` and `board_sensor_start_at`

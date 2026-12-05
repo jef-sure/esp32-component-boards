@@ -311,7 +311,8 @@
         "role": { "enum": ["data", "control"] },
         "format": { "enum": ["std", "tdm", "pdm"], "description": "Of an I2S bus: how this device uses it. std when absent." },
         "sio": { "type": "boolean", "description": "Of an SPI bus: data both ways on MOSI, MISO unused." },
-        "required": { "type": "boolean", "description": "In a type: this kind of bus must be wired." }
+        "required": { "type": "boolean", "description": "In a type: this kind of bus must be wired." },
+        "alone": { "type": "boolean", "description": "The device takes this bus only alone, with no other device on it: as its datasheet asks, or a fault of it needs, as a line it does not let go. A layer above may set it false." }
       }
     },
     "on": {

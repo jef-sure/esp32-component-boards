@@ -676,7 +676,7 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
         const spec = KIT_BUSES[kind];
         const room = (own) => !spec.most || Object.values(board.devices).filter((device) => `${kind}.${own}` in (device.on || {})).length + (placed[own] ?? 0) < spec.most;
         const named = Object.keys(board.buses?.[kind] || {});
-        const held = (own) => Object.values(board.devices).some((device) => `${kind}.${own}` in (device.on || {}) && (spec.fixed || isDisplay(device)));
+        const held = (own) => Object.values(board.devices).some((device) => `${kind}.${own}` in (device.on || {}) && (spec.fixed || isDisplay(device) || device.on[`${kind}.${own}`].alone));
         if (spec.fixed) return named.find((own) => !held(own)) ?? { problem: t('no free {0} bus on this board', kind.toUpperCase()) };
         const sharing = !spec.alone && !alone;
         // a host of its own: a free host of the chip, its lines from the free pins
@@ -737,11 +737,15 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
         return ways.sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]))[0];
     }
 
-    // The addresses a part can have on I2C, the first as it comes.
+    // The addresses a part can have on I2C, the first as it comes: those of the part, as the pads of a module, else its chip's.
     function addressesOf(device) {
-        const on = { ...catalog.devices[device.chip]?.on?.i2c, ...device.on?.i2c };
+        const own = device.on?.i2c ?? {};
+        const on = own.address || own.address_try ? own : catalog.devices[device.chip]?.on?.i2c ?? {};
         return on.address ? [on.address] : on.address_try ?? [];
     }
+
+    // Whether a part takes its bus only alone, by its own data or its chip's.
+    const aloneOn = (device, kind) => Boolean({ ...catalog.devices[device.chip]?.on?.[kind], ...device.on?.[kind] }.alone);
 
     // What the wiring of a part says of its address: the first of its list that is free on the bus. An imported list can be
     // short, so with none free the part keeps no address and the kit says so. A checked list is left to the rule that refuses.
@@ -858,9 +862,9 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
                 modules[pick.use] = { ...productOf(pick), pins: Object.fromEntries(lines.map((line) => [line, pins.length ? pins.shift() : extra.shift()])), ...(Object.keys(supply).length ? { supply } : {}) };
                 return null;
             }
-            // a part with no select line, as a display module with CS tied low, has the bus to itself
+            // a part with no select line, as a display module with CS tied low, or one whose data says alone, has the bus to itself
             const unselected = pick.module.device.on?.[pick.transport]?.cs === 'nc';
-            const alone = (isDisplay(pick.module.device) || unselected) && KIT_BUSES[pick.transport].select;
+            const alone = ((isDisplay(pick.module.device) || unselected) && KIT_BUSES[pick.transport].select) || aloneOn(pick.module.device, pick.transport);
             const silent = pick.module.device.logic === 'none' || pick.module.device.on?.[pick.transport]?.miso === 'nc'; // nothing comes back on MISO
             const own = busOf(board, pick.transport, pins, buses, pick.module.device.on?.[pick.transport]?.hz, alone, kept, alone && silent, placed, spread, { ...reach, unselected });
             if (own.problem) return own;

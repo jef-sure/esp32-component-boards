@@ -160,6 +160,14 @@ for (const name of names) {
             if (!catalog.mcu[catalog.boards[given.adc.board].mcu?.target ?? 'esp32'].gpio.adc1.includes(pin)) say(`${given.adc.use}.${line} is on GPIO ${pin}, not on ADC1`);
         }
     }
+    // a use of a module on a bus no other part of the kit is on, as a part that takes its bus only alone
+    if (given.own_bus) {
+        const kit = fit.find((item) => item.name === given.own_bus.board && item.project?.modules[given.own_bus.use]);
+        const bus = Object.keys(kit?.project.modules[given.own_bus.use].on ?? {})[0];
+        const board = kit && loader.resolve(kit.project);
+        const sharing = board ? Object.keys(board.devices).filter((device) => bus in (board.devices[device].on ?? {})) : [];
+        if (!bus || sharing.length !== 1) say(`${given.own_bus.use} on ${bus ?? 'no bus'} of ${given.own_bus.board} beside ${sharing.join(', ') || 'nothing in a kit that fits'}`);
+    }
     if (given.without && fit.some((kit) => [...kit.modules, ...(kit.addons ?? [])].some((module) => module.name === given.without))) say(`a kit with ${given.without} fits`);
     if (given.same_worth) {
         const worth = given.same_worth.map((board) => fit.find((kit) => kit.name === board)?.unaskedWorth);

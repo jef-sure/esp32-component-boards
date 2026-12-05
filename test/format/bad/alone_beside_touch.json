@@ -1,0 +1,22 @@
+{
+    "expect": "takes the bus only alone",
+    "board": {
+        "format": "jef-sure/boards",
+        "format_version": 2,
+        "kind": "project",
+        "name": "aht10_beside_touch",
+        "extends": "jc1060p470c",
+        "title": "An AHT10 module on CN3 of the JC1060P470C, the bus of its touch and codec",
+        "modules": {
+            "climate": {
+                "module": "aht10_module",
+                "on": {
+                    "i2c.i2c0": {}
+                },
+                "supply": {
+                    "VIN": "3V3"
+                }
+            }
+        }
+    }
+}

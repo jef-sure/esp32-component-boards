@@ -1105,7 +1105,8 @@ def main():
             print(f"{device['chip']}: {field} is not {expected}")
             failed += 1
     pads = reached["good_module_address_pads.json"]["devices"]
-    if pads["climate_sensor"]["on"] != {"i2c.i2c0": {"hz": 400000, "address_try": ["0x38", "0x39"]}} or pads["outside_sensor"]["on"] != {"i2c.i2c1": {"hz": 400000, "address": "0x39"}}:
+    addresses = lambda connection: {key: connection[key] for key in ("address", "address_try") if key in connection}
+    if addresses(pads["climate_sensor"]["on"]["i2c.i2c0"]) != {"address_try": ["0x38", "0x39"]} or addresses(pads["outside_sensor"]["on"]["i2c.i2c1"]) != {"address": "0x39"}:
         print("the addresses of the pads of a module did not replace the one address of its chip, or the address of a project did not replace them")
         failed += 1
     module = reached["good_physical_module_power.json"]

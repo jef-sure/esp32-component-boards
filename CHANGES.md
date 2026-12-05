@@ -15,6 +15,12 @@
 - The addresses a layer gives, one in `address` or several in `address_try`, replace both forms of the layer beneath:
   the pads of a module, 0x38 or 0x39 of the AHT10 module, replace the one address of its chip. Before, the address of
   the chip won, and the list of the module was lost.
+- `alone` of a connection: the device takes that bus only with no other device on it, on any kind of bus. The rule
+  `alone_on_its_bus` refuses a board that puts another device beside it, and the solver gives it a bus of its own. The
+  AHT10 has it, as its datasheet asks: on the JC1060P470C the solver puts the AHT10 module on an I2C bus of its own, not
+  on the bus of the touch and the codec. The rules of `unique` take `only`, the values they look at, as they take
+  `except`. The solver took the one address of a chip over the addresses of the pads of its module; it takes the
+  module's now, as the resolvers do.
 - The defaults `board_select.py` writes for a board give `app_main` 8192 bytes of stack
   (`CONFIG_ESP_MAIN_TASK_STACK_SIZE`), where ESP-IDF gives 3584, too few for the loop of dgx-ui or LVGL. The project's own
   `sdkconfig.defaults` may set another size.

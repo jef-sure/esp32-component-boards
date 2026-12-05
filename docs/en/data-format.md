@@ -165,7 +165,7 @@ speaker of the board sounds comfortable with its hardware as the component sets 
 | `maker`, `part`, `marking`, `ref`, `draw` | what it physically is, see [What is on the board](#what-is-on-the-board) |
 | `price`, `tariff`, `count` | for what is bought apart, see [Price](#price) |
 | `class` | a role or a list of roles: `display`, `touch`, `audio`, `storage`, `radio`, `network`, `nfc`, `sensor`, `io_expander`, `pmic`, `battery_adc`, `adc`, `camera`, `imu`, `rtc`, `button`, `encoder`, `keyboard`, `gamepad`, `led`, `buzzer`, `usb`, `gps`, `motor`, `i2c_mux`, `fuel_gauge`, `other` |
-| `on` | the buses of the device, each with what belongs to that connection: `address`, `address_try`, `cs`, `hz`, `mode`, `role`; `format` of an I2S bus (`std`, `tdm`, `pdm`; the two directions of a port can differ); `sio` of an SPI bus with data both ways on MOSI |
+| `on` | the buses of the device, each with what belongs to that connection: `address`, `address_try`, `cs`, `hz`, `mode`, `role`, `alone`; `format` of an I2S bus (`std`, `tdm`, `pdm`; the two directions of a port can differ); `sio` of an SPI bus with data both ways on MOSI |
 | `pins` | its other lines: `dc`, `rst`, `backlight`, `int`, `te` |
 | `config` | facts that do not change |
 | `controls` | parameters, see below |
@@ -179,6 +179,11 @@ may mark a kind `required`. A channel of a multiplexer is `i2c.mux.ch0`.
 An empty list in a project says that none the data lists is free: the data of an imported chip can be short. The two are one
 fact: a layer that gives either replaces both beneath it, so the pads of a module (`address_try`) replace the one `address`
 of its chip.
+
+`alone: true` says the device takes this bus only with no other device on it, as the datasheet of the AHT10 asks, or as a
+part that does not let a line go needs, on any kind of bus. The rule `alone_on_its_bus` refuses a board that puts another
+device beside it, and the solver gives it a bus of its own. A layer above may set it `false`, as a project that tries
+the part on a shared bus.
 
 ### Display
 

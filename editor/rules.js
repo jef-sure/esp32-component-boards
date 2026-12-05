@@ -101,6 +101,7 @@ function check(doc, data) {
             for (const item of items) if (among.has(mark(item.value)) !== (rule.kind === 'exists')) report(item.ctx);
         } else if (rule.kind === 'unique') {
             const allowed = new Set(select(doc, rule.except || [], sets, memo).map((item) => mark(item.value)));
+            const only = rule.only ? new Set(select(doc, rule.only, sets, memo).map((item) => mark(item.value))) : null; // the values it looks at
             const seen = new Map();
             for (const item of items) {
                 const key = `${item.ctx.group}\u0000${mark(item.value)}`;
@@ -108,7 +109,7 @@ function check(doc, data) {
                 seen.get(key).owners.add(item.ctx.owner);
             }
             for (const entry of seen.values())
-                if (entry.owners.size > 1 && !allowed.has(entry.value)) report({ ...entry.item.ctx, owners: [...entry.owners].sort().join(', ') });
+                if (entry.owners.size > 1 && !allowed.has(entry.value) && (!only || only.has(entry.value))) report({ ...entry.item.ctx, owners: [...entry.owners].sort().join(', ') });
         } else if (rule.kind === 'same') {
             for (const item of items) {
                 const left = get(doc, rule.left, item.ctx), right = get(doc, rule.right, item.ctx);

@@ -116,12 +116,13 @@ def check(doc, data):
                     found.append({"rule": rule["id"], "message": fill(message, item["ctx"])})
         elif kind == "unique":
             allowed = {mark(item["value"]) for item in select(doc, rule.get("except", []), sets)}
+            only = {mark(item["value"]) for item in select(doc, rule["only"], sets)} if "only" in rule else None  # the values it looks at
             seen = {}
             for item in items:
                 key = (item["ctx"]["group"], mark(item["value"]))
                 seen.setdefault(key, {"item": item, "owners": set()})["owners"].add(item["ctx"]["owner"])
             for (_, value), entry in seen.items():
-                if len(entry["owners"]) > 1 and value not in allowed:
+                if len(entry["owners"]) > 1 and value not in allowed and (only is None or value in only):
                     found.append({"rule": rule["id"], "message": fill(message, {**entry["item"]["ctx"], "owners": ", ".join(sorted(entry["owners"]))})})
         elif kind == "same":
             for item in items:

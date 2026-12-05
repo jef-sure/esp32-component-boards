@@ -1,0 +1,6 @@
+{
+    "title": "An AHT10, whose datasheet wants it alone on its bus, gets an I2C bus of its own on the JC1060P470C, not the one of its touch and codec",
+    "answers": {"blocks": [{"role": "humidity", "name": "climate", "part": "aht10_module"}]},
+    "kit": {"name": "jc1060p470c", "modules": {"aht10_module": 1}},
+    "own_bus": {"board": "jc1060p470c", "use": "climate"}
+}

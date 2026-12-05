@@ -107,5 +107,7 @@ static const struct board_ethernet_emac ethernet0_emac = {.phy_address = 1, .rst
 static const struct board_ethernet_entry ethernet_entries[] = {{.name = "ethernet", .start = board_glue_ethernet_emac_start, .emac = &ethernet0_emac}};
 const struct board_ethernet_table board_ethernet_table = {.entries = ethernet_entries, .count = 1};
 
+const struct board_sensor_table board_sensor_table = {.count = 0};
+
 /* What the board is, for board_info(). */
 const struct board_data board_data = {.name = "jc1060p470c", .title = "Guition JC1060P470C", .target = "esp32p4"};

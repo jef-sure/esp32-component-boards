@@ -348,6 +348,52 @@ RMII, и после `board_ethernet_start` вызов `board_button_at` для �
 PHY работает на общем драйвере PHY из esp_eth, с временами сброса драйвера IP101 из ESP-IDF 5.5:
 в ESP-IDF 6 своего драйвера IP101 нет.
 
+## Датчики
+
+```c
+typedef struct board_sensor {
+    const char *name; /* его имя в данных, для лога */
+    const char *chip; /* его чип в catalog/devices; NULL для детали без чипа, как фоторезистор */
+    int         index; /* его место среди датчиков платы */
+} board_sensor_t;
+int  board_sensor_count(void);
+int  board_sensor_find(const char *role); /* индекс первого с этой ролью, -1, если такого нет */
+bool board_sensor_start(const char *role, board_sensor_t *out); /* первый с этой ролью, который запустился */
+bool board_sensor_start_at(int index, board_sensor_t *out);
+```
+
+Датчики платы и модулей платы программы: каждая деталь, которая исполняет роль из групп environment и motion файла
+`catalog/roles.json` или роль `power_monitor`. Роль называется константой из `boards_roles.h`, его подключает сам
+`boards.h`: `BOARD_ROLE_HUMIDITY`, `BOARD_ROLE_AIR_CO2`. Роль без варианта находит и варианты: `BOARD_ROLE_AIR` находит
+датчик `air.co2`. Роль с опечаткой не соберётся.
+
+Запуск датчика делает то же, что инициализация его библиотеки: компонент создаёт мастер I2C его порта, находит, на
+каком из адресов данных датчик отвечает, и запускает его там. Дальше программа читает датчик через эту библиотеку,
+объектом, который даёт заголовок адаптера. Сам компонент ничего не читает: каждая библиотека читает свой чип по-своему
+и в своём темпе. Возвращает `false`, если такого датчика нет, он не отвечает или его чип не запускает ни один адаптер:
+тогда об этом пишется в лог, а порт, адрес и выводы даёт `board_bus_get`
+(`board_bus_get("climate_sensor", "port", &port)`). Повторный вызов после `true` возвращает тот же датчик. На компьютере
+датчиков нет: `board_sensor_count()` возвращает 0.
+
+```c
+#include "boards_esp_ahtxx.h" /* AHT10 и AHT20 через k0i05/esp_ahtxx */
+
+board_sensor_t sensor;
+if (board_sensor_start(BOARD_ROLE_HUMIDITY, &sensor)) {
+    float temperature, humidity;
+    if (ahtxx_get_measurement(board_aht10(&sensor), &temperature, &humidity) == ESP_OK) {
+        /* ... */
+    }
+}
+```
+
+| Чип | Библиотека | Заголовок | Объект |
+|---|---|---|---|
+| AHT10, AHT20 | `k0i05/esp_ahtxx` 1.2.7 | `boards_esp_ahtxx.h` | `board_aht10()`, `board_aht20()`: `ahtxx_handle_t` |
+
+Функция объекта возвращает `NULL` для датчика другого чипа или незапущенного. Так AHT10 запустился на модуле AHT10,
+подключённом к P3 платы JC3248W535, и измерял через `ahtxx_get_measurement`.
+
 ## Что подключать, что компоновать
 
 Компонент компонует библиотеки, которые нужны выбранной плате (DGX, DGX-DI,
@@ -368,6 +414,9 @@ hd44780, драйвер тача, esp_codec_dev), и их пути include до�
 #endif
 #if CONFIG_BOARD_SOUND_ES8311
 #include "boards_esp_codec_dev.h"
+#endif
+#if CONFIG_BOARD_SENSOR_AHTXX
+#include "boards_esp_ahtxx.h"
 #endif
 ```
 

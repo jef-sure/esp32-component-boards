@@ -37,6 +37,7 @@ typedef i2c_master_bus_t *i2c_master_bus_handle_t;
 typedef enum { I2C_NUM_0 = 0, I2C_NUM_1 = 1, I2C_CLK_SRC_DEFAULT } i2c_clock_source_t;
 typedef struct { int i2c_port; gpio_num_t sda_io_num, scl_io_num; i2c_clock_source_t clk_source; int glitch_ignore_cnt; struct { unsigned enable_internal_pullup : 1; } flags; } i2c_master_bus_config_t;
 int i2c_new_master_bus(const i2c_master_bus_config_t *c, i2c_master_bus_handle_t *h);
+esp_err_t i2c_master_probe(i2c_master_bus_handle_t bus_handle, uint16_t address, int xfer_timeout_ms);
 
 /* esp_lcd: the panel io on I2C and on SPI, the touch interface */
 typedef struct esp_lcd_panel_io_t *esp_lcd_panel_io_handle_t;

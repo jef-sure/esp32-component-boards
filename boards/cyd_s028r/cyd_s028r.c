@@ -92,5 +92,11 @@ const struct board_radio_table board_radio_table = {.count = 0};
 
 const struct board_ethernet_table board_ethernet_table = {.count = 0};
 
+/* The sensors, by the roles of catalog/roles.json they fill; start NULL: no adapter starts the chip, the sensor is only described. */
+static const char *const sensor0_roles[] = {"light", NULL};
+static const struct board_sensor_entry sensor_entries[] = {{.name = "light", .chip = NULL, .roles = sensor0_roles, .start = NULL}};
+static bool sensors_started[1];
+const struct board_sensor_table board_sensor_table = {.entries = sensor_entries, .started = sensors_started, .count = 1};
+
 /* What the board is, for board_info(). */
 const struct board_data board_data = {.name = "cyd_s028r", .title = "CYD (ESP32-2432S028R)", .target = "esp32"};

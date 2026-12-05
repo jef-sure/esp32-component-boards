@@ -37,5 +37,7 @@ const struct board_radio_table board_radio_table = {.count = 0};
 
 const struct board_ethernet_table board_ethernet_table = {.count = 0};
 
+const struct board_sensor_table board_sensor_table = {.count = 0};
+
 /* What the board is, for board_info(). */
 const struct board_data board_data = {.name = "nodemcu_esp32s", .title = "NodeMCU ESP-32S V1.1, 38 pins", .target = "esp32"};

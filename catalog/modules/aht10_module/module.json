@@ -1,0 +1,69 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "module",
+    "name": "aht10_module",
+    "title": "AHT10 module",
+    "description": "A small dark-blue board with the AHT10 in its metal case, four holes VIN GND SCL SDA, and pads for the address 0x38 or 0x39",
+    "notes": [
+        "On the front beside the holes: a three-lead SOT-23 part, likely the regulator; a four-resistor array marked 103 (4 x 10 kOhm); a six-lead part beside it, likely a level shifter of two transistors; capacitors. No marking other than 103 is read.",
+        "The pads 0x39 and 0x38 at the bottom edge choose the address; the part between them sits on the side of 0x38."
+    ],
+    "power": [
+        {
+            "name": "VIN",
+            "source": "connector",
+            "volts": [3.3, 5],
+            "why": "The regulator and the level shifter are there to take 5 V for a chip of at most 3.6 V; the regulator's input range is not read."
+        },
+        {
+            "name": "VDD",
+            "from": "VIN",
+            "regulator": "ldo",
+            "feeds": ["sensor"],
+            "why": "The SOT-23 part beside VIN; its output is not measured."
+        }
+    ],
+    "devices": {"sensor": {"chip": "aht10", "on": {"i2c": {"address_try": ["0x38", "0x39"]}}, "logic": "VIN"}},
+    "connectors": {
+        "J1": {
+            "type": "2.54 mm holes, 4 pins",
+            "pins": ["VIN", "GND", "SCL", "SDA"],
+            "edges": [{"edge": "top", "from": "left", "count": 4}]
+        }
+    },
+    "images": {
+        "front": {
+            "file": "front.webp",
+            "source": "a photo by Anton of his module, 2026-12-04, straightened",
+            "shows": "front"
+        },
+        "back": {
+            "file": "back.webp",
+            "source": "a photo by Anton of his module, 2026-12-04, straightened",
+            "shows": "back"
+        }
+    },
+    "checked": {
+        "photo": {
+            "level": "hardware",
+            "covers": ["connectors", "devices.sensor.chip"],
+            "source": "photos by Anton of his module, 2026-12-04",
+            "notes": "SDA SCL GND VIN over the holes on the back, VIN at the square one, so VIN at the left of the front; AHT10 printed on the back; the metal case with one hole as the AHT10 datasheet draws it.",
+            "date": "2026-12-04"
+        },
+        "levels": {
+            "level": "unchecked",
+            "covers": ["power", "devices.sensor.logic"],
+            "source": "Read from the parts seen, not traced or measured. On the usual level shifter of two transistors the pull-ups of the side of the holes go to VIN, so SDA and SCL would be at 5 V with 5 V on VIN.",
+            "date": "2026-12-04"
+        },
+        "tried": {
+            "level": "hardware",
+            "covers": ["devices.sensor.on"],
+            "by": "Anton's module on his JC3248W535, VIN from the 3.3 V of the board",
+            "date": "2026-12-05",
+            "notes": "With 3.3 V on VIN, SDA and SCL read high at rest, with no other pull-up on the bus, and the module answered at 0x38 and nowhere else; the AHT10 measured through k0i05/esp_ahtxx 1.2.7. The pads were left as they came; 0x39 was not tried."
+        }
+    }
+}

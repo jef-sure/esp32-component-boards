@@ -477,6 +477,14 @@ config BOARD_RADIO_ESP_HOSTED
 config BOARD_RADIO_ESP_HOSTED_BY_PROGRAM
     bool
 
+config BOARD_SENSOR_AHTXX
+    int
+    default 1 if BOARD_SENSOR_AHTXX_BY_PROGRAM
+    default 0
+
+config BOARD_SENSOR_AHTXX_BY_PROGRAM
+    bool
+
 config BOARD_SOUND_DAC
     int
     default 1 if BOARD_SELECT_CYD_S028R || BOARD_SOUND_DAC_BY_PROGRAM

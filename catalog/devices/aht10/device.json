@@ -1,0 +1,29 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "device",
+    "name": "aht10",
+    "title": "Aosong AHT10",
+    "class": "sensor",
+    "maker": "aosong",
+    "part": "AHT10",
+    "on": {"i2c": {"required": true, "address": "0x38", "hz": 400000}},
+    "provides": {
+        "humidity": {"unit": "%RH", "specified": [0, 100], "accuracy": [{"from": 20, "to": 80, "plus_minus": 2}]},
+        "temperature": {"unit": "C", "specified": [-40, 85], "accuracy": [{"from": 15, "to": 55, "plus_minus": 0.3}]}
+    },
+    "notes": [
+        "VDD 1.8 to 3.6 V, the absolute maximum too; SDA and SCL at most VDD + 0.3 V. A module that takes 5 V has a regulator, and its SDA and SCL are as high as its pull-ups.",
+        "The datasheet (Figure 11, note 3) says the bus must hold only this AHT10 and no other I2C device, without a reason. Reports of AHT10 on a shared bus differ, some hung and some worked; not checked here.",
+        "Its ADR pin goes to ground, which gives the address 0x38; the datasheet names no other address.",
+        "After power-on it is ready in 20 ms. Before measuring, the program sends 0xE1 to initialize it; bit 3 of its status says it is calibrated.",
+        "It measures on command: 0xAC 0x33 0x00, then the data after more than 75 ms, while bit 7 of the status is 0. Measuring at most every 2 s keeps it from warming itself more than 0.1 C.",
+        "The accuracy above is typical; the most it errs is 3 %RH at 20 to 80 %RH and about 0.4 C at 10 to 55 C, more at the ends. Above 80 %RH for long it drifts, by up to 3 %RH after 60 hours."
+    ],
+    "checked": {
+        "facts": {
+            "level": "datasheet",
+            "source": "AHT10 Technical Manual V1.1 (2018/12) of Aosong: Tables 1 to 3, 6 to 10, Figures 2, 3 and 11, sections 2.4, 3.1, 5.1 and 5.3; the copy in K0I05/ESP32-S3_ESP-IDF_COMPONENTS at 84b33ba, components/peripherals/i2c/esp_ahtxx/documentation/AHT10 Datasheet.pdf (sha256 523ad5c9...)"
+        }
+    }
+}

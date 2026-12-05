@@ -489,6 +489,32 @@ bool board_ethernet_start(struct esp_netif_obj **netif_out)
     return false;
 }
 
+/* The computer has no sensors. */
+int board_sensor_count(void)
+{
+    return 0;
+}
+
+int board_sensor_find(const char *role)
+{
+    (void)role;
+    return -1;
+}
+
+bool board_sensor_start(const char *role, board_sensor_t *out)
+{
+    (void)role;
+    (void)out;
+    return false;
+}
+
+bool board_sensor_start_at(int index, board_sensor_t *out)
+{
+    (void)index;
+    (void)out;
+    return false;
+}
+
 /* The computer has its own network: no radio beside a chip. */
 bool board_radio_start(void)
 {

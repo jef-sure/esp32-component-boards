@@ -176,7 +176,9 @@ An entry of the catalog writes `on` by kind, `"i2c": { "address": "0x18" }`, and
 may mark a kind `required`. A channel of a multiplexer is `i2c.mux.ch0`.
 
 `address_try` lists the addresses a chip can have, the first as it comes. A wiring that sets `address` chooses one of them.
-An empty list in a project says that none the data lists is free: the data of an imported chip can be short.
+An empty list in a project says that none the data lists is free: the data of an imported chip can be short. The two are one
+fact: a layer that gives either replaces both beneath it, so the pads of a module (`address_try`) replace the one `address`
+of its chip.
 
 ### Display
 

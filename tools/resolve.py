@@ -180,6 +180,17 @@ def libraries_of(chip):
     return {name: record["chips"][chip] for name, record in found.items() if chip in record.get("chips", {})}
 
 
+ADDRESS_FORMS = ("address", "address_try")
+
+
+def beneath(base, layer):
+    """A connection under a layer: an address the layer gives, fixed or as a list to try, replaces the one beneath in either
+    form, as the pads of a module replace the one address of its chip."""
+    if isinstance(base, dict) and isinstance(layer, dict) and any(form in layer for form in ADDRESS_FORMS):
+        return {key: value for key, value in base.items() if key not in ADDRESS_FORMS}
+    return base
+
+
 def merge(base, patch):
     if not isinstance(patch, dict):
         return copy.deepcopy(patch)
@@ -228,9 +239,10 @@ def apply_type(device):
             raise Refused(f"{device['chip']} has no firmware versions in the catalog")
         base = at_version(base, base["firmware"], device["firmware_version"], FIRMWARE_HISTORY)
     out = merge(base, {key: value for key, value in device.items() if key != "on"})
-    defaults = merge(entry.get("on") or {}, {key: value for key, value in (device.get("on") or {}).items() if "." not in key})
+    kinds = {key: value for key, value in (device.get("on") or {}).items() if "." not in key}
+    defaults = merge({key: beneath(value, kinds.get(key)) for key, value in (entry.get("on") or {}).items()}, kinds)
     concrete = {key: value for key, value in (device.get("on") or {}).items() if "." in key}
-    wired = {key: merge({k: v for k, v in (defaults.get(key.split(".")[0]) or {}).items() if k != "required"}, value) for key, value in concrete.items()}
+    wired = {key: merge(beneath({k: v for k, v in (defaults.get(key.split(".")[0]) or {}).items() if k != "required"}, value), value) for key, value in concrete.items()}
     for connection in wired.values():
         if "address" in connection:
             connection.pop("address_try", None)

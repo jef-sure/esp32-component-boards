@@ -29,6 +29,12 @@ function boardResolver(catalog) {
         return structuredClone(entries[name]);
     }
 
+    // A connection under a layer: an address the layer gives, fixed or as a list to try, replaces the one beneath in either
+    // form, as the pads of a module replace the one address of its chip.
+    const ADDRESS_FORMS = ['address', 'address_try'];
+    const beneath = (base, layer) =>
+        isObject(base) && isObject(layer) && ADDRESS_FORMS.some((form) => has(layer, form)) ? without(base, (key) => ADDRESS_FORMS.includes(key)) : base;
+
     function merge(base, patch) {
         if (!isObject(patch)) return structuredClone(patch);
         const out = isObject(base) ? structuredClone(base) : {};
@@ -177,10 +183,11 @@ function boardResolver(catalog) {
         }
         const out = merge(base, without(device, (key) => key === 'on'));
         const on = device.on || {};
-        const defaults = merge(entry.on || {}, without(on, (key) => key.includes('.')));
+        const kinds = without(on, (key) => key.includes('.'));
+        const defaults = merge(mapped(entry.on || {}, (value, key) => beneath(value, kinds[key])), kinds);
         const concrete = without(on, (key) => !key.includes('.'));
         const notRequired = (value) => without(value, (key) => key === 'required');
-        const wired = mapped(concrete, (value, key) => merge(notRequired(defaults[key.split('.')[0]] || {}), value));
+        const wired = mapped(concrete, (value, key) => merge(beneath(notRequired(defaults[key.split('.')[0]] || {}), value), value));
         for (const connection of Object.values(wired)) {
             if (has(connection, 'address')) delete connection.address_try;
         }

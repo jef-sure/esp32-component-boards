@@ -65,6 +65,10 @@ import rules
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FORMAT_VERSION = 2
 RULES = json.loads((ROOT / "catalog" / "rules.json").read_text())
+ROLES = json.loads((ROOT / "catalog" / "roles.json").read_text())
+SENSOR_GROUPS = ("environment", "motion")  # the groups of roles whose devices are sensors of board_sensor_find
+SENSOR_ROLES = ("power_monitor",)  # and these roles of other groups
+ROLES_HEADER = pathlib.Path("include/boards_roles.h")
 
 # the SPI buses a chip has: the name of the data ("spi2", "spi3") is the claim of
 # the host, and a chip that has fewer refuses more names. A C-series chip has SPI2
@@ -132,7 +136,8 @@ def adapter_dir(record):
 
 def started_devices(board):
     """What the glue starts, device by device: the device, its library and the libraries that come with it."""
-    for device in (*(board.get("displays") or ()), *board["touches"], *board["sounds"], *board["radios"], *board["ethernets"]):
+    sensors = [sensor for sensor in board.get("sensors") or () if sensor["start"]]
+    for device in (*(board.get("displays") or ()), *board["touches"], *board["sounds"], *board["radios"], *board["ethernets"], *sensors):
         record = resolve.library(device["library"])
         yield device, record, [resolve.library(name) for name in (record.get("adapter") or {}).get("with", ())]
 
@@ -308,6 +313,45 @@ def ethernet_part(name, device, buses):
             "reset_us": defaults.get("reset_us", 0), "after_reset_ms": defaults.get("after_reset_ms", 0), **started}
 
 
+def sensor_roles():
+    """The roles of the sensors, and each variant as role.variant (air.co2): what board_sensor_find takes."""
+    found = []
+    for group in ROLES["groups"]:
+        for role in group["roles"]:
+            if group["id"] in SENSOR_GROUPS or role["id"] in SENSOR_ROLES:
+                found.append(role["id"])
+                found.extend(f"{role['id']}.{variant['id']}" for variant in role.get("variants") or ())
+    return found
+
+
+def roles_of(device):
+    """The roles of sensors a device fills, by the keys of its provides and their variants."""
+    sensor = set(sensor_roles())
+    found = []
+    for key, given in (device.get("provides") or {}).items():
+        if key in sensor:
+            variant = given.get("variant") if isinstance(given, dict) else None
+            found.append(f"{key}.{variant}" if variant else key)
+    return found
+
+
+def sensor_part(name, device):
+    """A sensor: its roles, where it is on I2C, and the function of the adapter that starts its chip, None when no adapter
+    does. One that an adapter starts carries its library as every started device does."""
+    part = {"name": name, "chip": device.get("chip"), "roles": roles_of(device), "start": None}
+    for key, connection in (device.get("on") or {}).items():
+        kind, own = bus_parts(key)
+        addresses = [i2c_address(value) for value in ([connection["address"]] if "address" in connection else connection.get("address_try") or [])]
+        if kind == "i2c" and addresses and None not in addresses:
+            part["i2c"] = {"port": port_of(own, "i2c"), "addresses": addresses, "hz": connection.get("hz", I2C_HZ_DEFAULT)}
+    if startable(device):
+        started = started_by(device)
+        if "i2c" not in part:
+            raise ValueError(f"{name}: a {device.get('chip')} its adapter starts on I2C, and the data gives it no bus or no address")
+        part.update(started, start=started["entry"]["adapter"]["function"], kind=started["entry"]["adapter"]["kind"])
+    return part
+
+
 def named_by_a_library(chip, kinds=None):
     """Whether a record of the catalog has the chip, at any version: a build pinned to a version before it came is not asked.
     With kinds, only an entry whose adapter is of one of them counts: a chip a library drives as a display is no touch."""
@@ -341,7 +385,7 @@ def kept_numbers(device):
 def parts_of(resolved):
     """A resolved board with the devices the glue starts as lists: displays, touches, sounds, buttons; kept for the rest."""
     module = resolved["kind"] == "module"
-    board = {**resolved, "touches": [], "sounds": [], "buttons": [], "radios": [], "ethernets": [], "kept": {}, "kept_notes": []}
+    board = {**resolved, "touches": [], "sounds": [], "buttons": [], "radios": [], "ethernets": [], "sensors": [], "kept": {}, "kept_notes": []}
     if module:
         board["module"] = True
     board["buses"] = {kind: {own: {key: number(value) for key, value in bus.items()} for own, bus in named.items()} for kind, named in (resolved.get("buses") or {}).items()}
@@ -373,6 +417,9 @@ def parts_of(resolved):
         elif "network" in classes and startable(device):
             board["ethernets"].append(ethernet_part(name, device, board["buses"]))
             board["kept"][name] = kept_numbers(device)
+        elif roles_of(device):
+            board["sensors"].append(sensor_part(name, device))
+            board["kept"][name] = kept_numbers(device)  # its bus and lines stay in the table of numbers for the program
         else:
             board["kept"][name] = kept_numbers(device)
     # a touch over a display kept as data maps onto nothing the glue starts: it is kept too
@@ -1265,6 +1312,32 @@ def glue_of(board):
         else:
             out("const struct board_ethernet_table board_ethernet_table = {.count = 0};")
         out("")
+        sensors = board["sensors"]
+        if sensors:
+            out("/* The sensors, by the roles of catalog/roles.json they fill; start NULL: no adapter starts the chip, the sensor is only described. */")
+            entries = []
+            for i, sensor in enumerate(sensors):
+                roles = ", ".join(f'"{role}"' for role in sensor["roles"])
+                out(f"static const char *const sensor{i}_roles[] = {{{roles}, NULL}};")
+                chip = f'"{quoted(sensor["chip"])}"' if sensor["chip"] else "NULL"
+                fields = [f'.name = "{sensor["name"]}"', f".chip = {chip}", f".roles = sensor{i}_roles", f'.start = {sensor["start"] or "NULL"}']
+                if "i2c" in sensor:
+                    i2c = sensor["i2c"]
+                    out(f"static const uint16_t sensor{i}_addresses[] = {{{', '.join(f'{address:#04x}' for address in i2c['addresses'])}}};")
+                    out(f"static const struct board_sensor_i2c sensor{i}_i2c = {{.port = {i2c['port']}, .addresses = sensor{i}_addresses, "
+                        f".address_count = {len(i2c['addresses'])}, .hz = {i2c['hz']}}};")
+                    fields.append(f".i2c = &sensor{i}_i2c")
+                if sensor.get("kind"):
+                    out(f"static struct board_sensor_{sensor['kind']} sensor{i}_{sensor['kind']};")
+                    fields.append(f".{sensor['kind']} = &sensor{i}_{sensor['kind']}")
+                entries.append(f"{{{', '.join(fields)}}}")
+            entries = ", ".join(entries)
+            out(f"static const struct board_sensor_entry sensor_entries[] = {{{entries}}};")
+            out(f"static bool sensors_started[{len(sensors)}];")
+            out(f"const struct board_sensor_table board_sensor_table = {{.entries = sensor_entries, .started = sensors_started, .count = {len(sensors)}}};")
+        else:
+            out("const struct board_sensor_table board_sensor_table = {.count = 0};")
+        out("")
 
     # ---- what the board is; what it has not returns false in src/ ----
     if not is_module:
@@ -1900,14 +1973,18 @@ def gen_table(boards, lang="en"):
 ALONE_REFUSED = {"touch", "audio", "button"}  # read_board refuses these in a module set up on its own
 
 
+MODULE_KINDS = {"character"}  # the kinds of adapter the glue of a module starts; a sensor of a module goes on a board of a program
+
+
 def has_glue(module_file):
-    """A module the component sets up with --module: a chip of it has an adapter. A panel takes its wires from a project,
-    and so does a module with a part the glue of a module does not start, or a part with no bus: a project wires it."""
+    """A module the component sets up with --module: a chip of it has an adapter of a kind the glue of a module starts. A panel
+    takes its wires from a project, and so does a module with a part the glue of a module does not start, or a part with no
+    bus: a project wires it."""
     data = json.loads(module_file.read_text())
     if any(ALONE_REFUSED & set(device["classes"]) or not device.get("on") for device in resolve.resolve(data)["devices"].values()):
         return False
     devices = data["devices"].values()
-    return any(entry.get("adapter", {}).get("kind") not in (None, "panel") for device in devices for entry in resolve.libraries_of(device.get("chip")).values())
+    return any(entry.get("adapter", {}).get("kind") in MODULE_KINDS for device in devices for entry in resolve.libraries_of(device.get("chip")).values())
 
 
 def data_path(board):
@@ -1936,6 +2013,21 @@ def gen_catalog_index(root):
     return resolve.dump(sorted(path.relative_to(catalog).as_posix() for path in catalog.rglob("*.json") if path.name != CATALOG_INDEX)) + "\n"
 
 
+def gen_roles_header():
+    """include/boards_roles.h: a constant for each role of a sensor, so that a role misspelt in a program fails its build."""
+    roles = {}
+    for role in sensor_roles():
+        constant = f"BOARD_ROLE_{role.upper().replace('.', '_')}"
+        if constant in roles:
+            raise ValueError(f"catalog/roles.json: {roles[constant]} and {role} make the same constant {constant}")
+        roles[constant] = role
+    width = max(map(len, roles))
+    return "\n".join(["#pragma once", "",
+                      "/* The roles of the sensors, as catalog/roles.json names them, for board_sensor_find and board_sensor_start of boards.h.",
+                      "   Made by tools/boards_gen.py --all from that file: do not edit here. */",
+                      *(f'#define {constant:<{width}} "{role}"' for constant, role in roles.items())]) + "\n"
+
+
 def generated_texts(root, boards, modules):
     """Every file --all writes, path -> text, the files with markers made from their current text."""
     texts = {}
@@ -1946,6 +2038,7 @@ def generated_texts(root, boards, modules):
         texts[root / "boards" / board["name"] / "display.cmake"] = gen_display_cmake(board)
     texts[root / "boards" / "boards.cmake"] = gen_boards_cmake(boards, modules)
     texts[root / "catalog" / CATALOG_INDEX] = gen_catalog_index(root)
+    texts[root / ROLES_HEADER] = gen_roles_header()
     texts[root / "Kconfig"] = gen_kconfig(boards, modules)
     manifest = root / "idf_component.yml"
     texts[manifest] = replace_between(manifest.read_text(), MANIFEST_BEGIN, MANIFEST_END, gen_manifest_block(boards), str(manifest))

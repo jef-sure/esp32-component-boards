@@ -1,5 +1,24 @@
 # CHANGES
 
+## 0.2.6 (not released yet)
+
+- Sensors: `board_sensor_count`, `board_sensor_find(role)`, `board_sensor_start(role)` and `board_sensor_start_at`
+  in `boards.h`, the roles as constants in `boards_roles.h`, made from `catalog/roles.json` (`BOARD_ROLE_HUMIDITY`,
+  `BOARD_ROLE_AIR_CO2`). A sensor is started as its library's init starts it, and the program reads it through that
+  library: the component gives the handle and reads nothing itself. The first adapter is k0i05/esp_ahtxx 1.2.7, for the
+  AHT10 and the AHT20: `boards_esp_ahtxx.h`, `board_aht10()`, `board_aht20()`. An AHT10 module on P3 of the JC3248W535,
+  on a board of the program, started this way and measured. A sensor no adapter starts is in the table too: its start
+  returns `false` and the log says so. The glue of a board made by an older version has no table of sensors and links,
+  with no sensors.
+- The catalog has the Aosong AHT10 and AHT20, the AHT10 module (four holes, pads for 0x38 or 0x39) and the libraries
+  k0i05/esp_ahtxx, k0i05/esp_type_utils, espressif/aht20 and espressif/i2c_bus.
+- The addresses a layer gives, one in `address` or several in `address_try`, replace both forms of the layer beneath:
+  the pads of a module, 0x38 or 0x39 of the AHT10 module, replace the one address of its chip. Before, the address of
+  the chip won, and the list of the module was lost.
+- The defaults `board_select.py` writes for a board give `app_main` 8192 bytes of stack
+  (`CONFIG_ESP_MAIN_TASK_STACK_SIZE`), where ESP-IDF gives 3584, too few for the loop of dgx-ui or LVGL. The project's own
+  `sdkconfig.defaults` may set another size.
+
 ## 0.2.5 (2026-11-28)
 
 - The editor served by `boards_mcp.py` for a program shows its boards and modules of `components/local-boards` under

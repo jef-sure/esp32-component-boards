@@ -1,0 +1,27 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "device",
+    "name": "aht20",
+    "title": "Aosong AHT20",
+    "class": "sensor",
+    "maker": "aosong",
+    "part": "AHT20",
+    "on": {"i2c": {"required": true, "address": "0x38", "hz": 400000}},
+    "provides": {
+        "humidity": {"unit": "%RH", "specified": [0, 100], "accuracy": [{"from": 20, "to": 80, "plus_minus": 2}]},
+        "temperature": {"unit": "C", "specified": [-40, 85], "accuracy": [{"from": 20, "to": 60, "plus_minus": 0.3}]}
+    },
+    "notes": [
+        "VDD 2.0 to 5.5 V; SDA and SCL are pulled up to VDD. One address, so one AHT20 on a bus.",
+        "It measures on command: about 80 ms after 0xAC. Measuring at most every 2 s keeps it from warming itself more than 0.1 C.",
+        "After power-on it is ready in 20 ms; bit 3 of its status says it is calibrated, and when it is 0 the program sends 0xBE 0x08 0x00 first.",
+        "The accuracy above is typical; the most it errs is 3 %RH at 20 to 80 %RH and 0.5 C at 20 to 60 C, more at the ends. Above 80 %RH for long it drifts, by up to 3 %RH after 60 hours."
+    ],
+    "checked": {
+        "facts": {
+            "level": "datasheet",
+            "source": "AHT20 Product manuals V1.1 (2020/04) of Aosong: Tables 1 to 3, 7 to 10, Figures 2 and 3, sections 5.1 and 5.4; Adafruit's copy https://cdn-learn.adafruit.com/assets/assets/000/091/676/original/AHT20-datasheet-2020-4-16.pdf"
+        }
+    }
+}

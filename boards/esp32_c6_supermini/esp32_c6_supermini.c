@@ -37,5 +37,7 @@ const struct board_radio_table board_radio_table = {.count = 0};
 
 const struct board_ethernet_table board_ethernet_table = {.count = 0};
 
+const struct board_sensor_table board_sensor_table = {.count = 0};
+
 /* What the board is, for board_info(). */
 const struct board_data board_data = {.name = "esp32_c6_supermini", .title = "ESP32-C6 Super Mini", .target = "esp32c6"};

@@ -1104,6 +1104,10 @@ def main():
         if resolve.apply_type(device).get(field) != expected:
             print(f"{device['chip']}: {field} is not {expected}")
             failed += 1
+    pads = reached["good_module_address_pads.json"]["devices"]
+    if pads["climate_sensor"]["on"] != {"i2c.i2c0": {"hz": 400000, "address_try": ["0x38", "0x39"]}} or pads["outside_sensor"]["on"] != {"i2c.i2c1": {"hz": 400000, "address": "0x39"}}:
+        print("the addresses of the pads of a module did not replace the one address of its chip, or the address of a project did not replace them")
+        failed += 1
     module = reached["good_physical_module_power.json"]
     if module["modules"]["reader"]["chain"][0].get("revision") != "V2" or [step.get("name") for step in module["power"]][-1] != "reader_3V3" or "reader_chip" not in module["power"][-1]["feeds"]:
         print("a module on a board lost its revision or the names of its power")

@@ -99,5 +99,7 @@ const struct board_radio_table board_radio_table = {.count = 0, .off = true};
 
 const struct board_ethernet_table board_ethernet_table = {.count = 0};
 
+const struct board_sensor_table board_sensor_table = {.count = 0};
+
 /* What the board is, for board_info(). */
 const struct board_data board_data = {.name = "jc8012p4a1c", .title = "Guition JC8012P4A1C", .target = "esp32p4"};

@@ -21,6 +21,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "boards_roles.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -203,6 +205,25 @@ bool board_radio_start(void);
  */
 struct esp_netif_obj;
 bool board_ethernet_start(struct esp_netif_obj **netif_out); /* netif_out may be NULL */
+
+/*
+ * The sensors of the board, of a board of the program and its modules too: those that fill a role of the groups
+ * environment and motion of catalog/roles.json, and power_monitor. A role is named by its BOARD_ROLE_ constant of
+ * boards_roles.h; one without a variant takes its variants too (BOARD_ROLE_AIR finds an air.co2 sensor). Starting a
+ * sensor sets it up as its library's init does; the program reads it through that library, with the handle the adapter
+ * gives in its own header (boards_esp_ahtxx.h: board_aht10). false when there is no such sensor, the component does
+ * not start its chip (board_bus_get gives its wiring then), or it does not answer. A second call after true returns
+ * the same sensor. The computer has no sensors.
+ */
+typedef struct board_sensor {
+    const char *name; /* its name in the data, for the log */
+    const char *chip; /* its chip in catalog/devices; NULL for a part without one, as a photoresistor */
+    int         index; /* its place among the sensors of the board */
+} board_sensor_t;
+int  board_sensor_count(void);
+int  board_sensor_find(const char *role);                       /* the index of the first with this role, -1 when there is none */
+bool board_sensor_start(const char *role, board_sensor_t *out); /* the first with this role that starts; out may be NULL */
+bool board_sensor_start_at(int index, board_sensor_t *out);
 
 #ifdef __cplusplus
 }

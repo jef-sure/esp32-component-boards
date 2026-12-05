@@ -37,5 +37,7 @@ const struct board_radio_table board_radio_table = {.count = 0};
 
 const struct board_ethernet_table board_ethernet_table = {.count = 0};
 
+const struct board_sensor_table board_sensor_table = {.count = 0};
+
 /* What the board is, for board_info(). */
 const struct board_data board_data = {.name = "esp32s3_devkit", .title = "ESP32-S3 DevKit, 16 MB, 8 MB PSRAM", .target = "esp32s3"};

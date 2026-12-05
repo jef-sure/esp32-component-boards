@@ -1,0 +1,49 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "library",
+    "ecosystem": "esp-idf",
+    "owner": "espressif",
+    "name": "aht20",
+    "title": "aht20",
+    "url": "https://github.com/espressif/esp-iot-solution/tree/master/components/sensors/humiture/aht20",
+    "license": "Apache-2.0",
+    "install": [
+        {"via": "registry"},
+        {
+            "via": "git",
+            "url": "https://github.com/espressif/esp-iot-solution.git",
+            "path": "components/sensors/humiture/aht20"
+        }
+    ],
+    "described": "2.0.0",
+    "chips": {
+        "aht20": {
+            "header": "aht20.h",
+            "on": ["i2c"],
+            "init": [
+                {
+                    "call": "aht20_new_sensor",
+                    "args": ["{config}", "{sensor}"],
+                    "returns": "esp_err_t",
+                    "ok": {"equals": "ESP_OK"},
+                    "notes": "aht20_i2c_config_t names an i2c_bus_handle_t of espressif/i2c_bus and the address. It only adds the device to the bus and does not talk to the chip, so it succeeds with no chip there."
+                }
+            ],
+            "supports": {"variants": ["aht20"]},
+            "notes": [
+                "aht20_read_temperature_humidity sends 0xAC, waits 100 ms in vTaskDelay and reads: each call holds its task that long.",
+                "It never sends 0xBE: a chip whose status says uncalibrated stays so. It reads only when bit 4 of the status is set, which the datasheet V1.1 marks as reserved.",
+                "Its README says it works with the AHT30 and the AHT21 as well."
+            ]
+        }
+    },
+    "checked": {
+        "api": {
+            "level": "vendor-code",
+            "source": "include/aht20.h, aht20.c, priv_include/aht20_reg.h, README.md and CHANGELOG.md of esp-iot-solution at 73fc64f (2026-12-02); the folder last changed in 27fe0990 (2025-08-26), after 2.0.0 of 2025-08-08 only in the README",
+            "date": "2026-12-04"
+        }
+    },
+    "versions": {"2.0.0": {"requires": {"esp-idf/espressif/i2c_bus": "^1.4.0"}, "platforms": {"esp_idf": ">=4.3"}}}
+}

@@ -128,6 +128,34 @@ extern const struct board_ethernet_table board_ethernet_table;
 extern bool board_glue_ethernet_on;
 
 /*
+ * The sensors of the board: the glue gives the table, src/board_sensor.c starts each on demand. start is the function
+ * of the adapter of the sensor's chip; NULL when no adapter starts that chip, and the sensor is only described.
+ */
+/* Where a sensor on I2C is, from the data: what an adapter of a library on I2C needs to find it. */
+struct board_sensor_i2c {
+    int             port;
+    const uint16_t *addresses; /* to try in this order: the data's address, or the addresses its pads give */
+    int             address_count;
+    uint32_t        hz;
+};
+struct board_sensor_ahtxx; /* what the adapter of k0i05/esp_ahtxx keeps of a sensor it started */
+struct board_sensor_entry {
+    const char                    *name;
+    const char                    *chip;  /* NULL for a part without one */
+    const char *const             *roles; /* "humidity", "air.co2": the roles it fills, NULL at the end */
+    bool (*start)(int index, const struct board_sensor_entry *entry);
+    const struct board_sensor_i2c *i2c;   /* NULL for a sensor on another bus */
+    struct board_sensor_ahtxx     *ahtxx;
+};
+struct board_sensor_table {
+    const struct board_sensor_entry *entries;
+    bool                            *started; /* one for each */
+    int                              count;
+};
+/* Empty and weak in src/board_sensor_none.c: the glue of a board made before the component started sensors has none. */
+extern const struct board_sensor_table board_sensor_table;
+
+/*
  * One I2S bus of the board, as its data names it ("i2s0" is the chip's I2S0): its port and
  * its lines; a codec streams over it (the din line may be unused: nothing listens).
  */

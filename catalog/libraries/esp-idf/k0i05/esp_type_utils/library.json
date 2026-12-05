@@ -1,0 +1,29 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "library",
+    "ecosystem": "esp-idf",
+    "owner": "k0i05",
+    "name": "esp_type_utils",
+    "title": "esp_type_utils",
+    "url": "https://github.com/K0I05/ESP32-S3_ESP-IDF_COMPONENTS/tree/main/components/utilities/esp_type_utils",
+    "license": "MIT",
+    "install": [
+        {"via": "registry"},
+        {
+            "via": "git",
+            "url": "https://github.com/K0I05/ESP32-S3_ESP-IDF_COMPONENTS.git",
+            "path": "components/utilities/esp_type_utils"
+        }
+    ],
+    "described": "1.2.7",
+    "description": "Byte buffer types and helpers that the drivers of K0I05 share.",
+    "checked": {
+        "api": {
+            "level": "vendor-code",
+            "source": "include/type_utils.h, CMakeLists.txt and idf_component.yml of k0i05__esp_type_utils-v1.2.7.zip of the registry (2025-08-29)",
+            "date": "2026-12-04"
+        }
+    },
+    "versions": {"1.2.7": {"platforms": {"esp_idf": ">5.3.0"}}}
+}

@@ -1,0 +1,84 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "library",
+    "ecosystem": "esp-idf",
+    "owner": "k0i05",
+    "name": "esp_ahtxx",
+    "title": "esp_ahtxx",
+    "url": "https://github.com/K0I05/ESP32-S3_ESP-IDF_COMPONENTS/tree/main/components/peripherals/i2c/esp_ahtxx",
+    "license": "MIT",
+    "install": [
+        {"via": "registry"},
+        {
+            "via": "git",
+            "url": "https://github.com/K0I05/ESP32-S3_ESP-IDF_COMPONENTS.git",
+            "path": "components/peripherals/i2c/esp_ahtxx"
+        }
+    ],
+    "described": "1.2.7",
+    "description": "A driver of the Aosong AHT10, AHT20, AHT21, AHT25 and AHT30 on the I2C master driver of ESP-IDF.",
+    "adapter": {
+        "version": ">=1.2.7,<1.2.8",
+        "symbol": "BOARD_SENSOR_AHTXX",
+        "requires": ["esp_driver_i2c"],
+        "headers": ["board_sensor_ahtxx.h"],
+        "public": "boards_esp_ahtxx.h",
+        "sources": {"BOARD_SENSOR_AHTXX": ["board_sensor_ahtxx.c"]},
+        "notes": "1.2.7 is the newest in the registry. Its git tree after 1.2.7 makes ahtxx_handle_t a void * and changes the calls, so the range stops before 1.2.8."
+    },
+    "chips": {
+        "aht10": {
+            "header": "ahtxx.h",
+            "on": ["i2c"],
+            "init": [
+                {
+                    "call": "ahtxx_init",
+                    "args": ["{i2c_bus}", "{config}", "{handle}"],
+                    "returns": "esp_err_t",
+                    "ok": {"equals": "ESP_OK"},
+                    "notes": "ahtxx_config_t holds the address, the clock of the device and sensor_type AHTXX_AHT10. It waits 120 ms, probes the address, adds the device to the bus, sends 0xBA and, when the status says uncalibrated, 0xE1 0x08 0x00; it fails with ESP_ERR_INVALID_STATE when the chip stays uncalibrated, and removes the device on every error after adding it."
+                }
+            ],
+            "supports": {"variants": ["aht10"]},
+            "adapter": {"kind": "ahtxx", "function": "board_glue_sensor_aht10_start"}
+        },
+        "aht20": {
+            "header": "ahtxx.h",
+            "on": ["i2c"],
+            "init": [
+                {
+                    "call": "ahtxx_init",
+                    "args": ["{i2c_bus}", "{config}", "{handle}"],
+                    "returns": "esp_err_t",
+                    "ok": {"equals": "ESP_OK"},
+                    "notes": "ahtxx_config_t holds the address, the clock of the device and sensor_type AHTXX_AHT20. It waits 120 ms, probes the address, adds the device to the bus, sends 0xBA and, when the status says uncalibrated, 0xBE 0x08 0x00; it fails with ESP_ERR_INVALID_STATE when the chip stays uncalibrated, and removes the device on every error after adding it."
+                }
+            ],
+            "supports": {"variants": ["aht20"]},
+            "adapter": {"kind": "ahtxx", "function": "board_glue_sensor_aht20_start"}
+        }
+    },
+    "notes": [
+        "It takes the i2c_master_bus_handle_t of a bus already started and adds its own device to it; ahtxx_delete removes that device and leaves the bus.",
+        "ahtxx_get_measurement sends 0xAC 0x33 0x00, waits 80 ms in vTaskDelay, then reads the status until bit 7 is 0, giving up with ESP_ERR_TIMEOUT 100 ms after the start; it writes to both pointers, so neither may be NULL.",
+        "It reads 6 bytes of an AHT10 and 7 of the others; 1.2.7 does not check the CRC of the seventh byte.",
+        "Its git tree after 1.2.7, not in the registry by 2026-12-04, renames I2C_AHT10_CONFIG_DEFAULT and the like to AHT10_CONFIG_DEFAULT, makes ahtxx_handle_t a void *, drops ahtxx_get_status_register and adds an argument to ahtxx_get_measurements."
+    ],
+    "checked": {
+        "api": {
+            "level": "vendor-code",
+            "source": "include/ahtxx.h, ahtxx.c, CMakeLists.txt and idf_component.yml of k0i05__esp_ahtxx-v1.2.7.zip of the registry (2025-08-29); the git tree compared at 84b33ba (2025-11-29)",
+            "date": "2026-12-04"
+        },
+        "aht10": {
+            "level": "hardware",
+            "covers": ["chips.aht10", "adapter"],
+            "by": "Anton's AHT10 module on his JC3248W535, connector P3, SDA GPIO18, SCL GPIO17, alone on I2C1",
+            "unit": "MAC c4:9e:7e:3b:86:44",
+            "date": "2026-12-05",
+            "notes": "1.2.7 from the registry, built with ESP-IDF 6.1 and 5.5.5, run with 6.1. A program of its own: ahtxx_init at 0x38 and five measurements 2 s apart, 24.3 C and 40.6 to 40.8 %RH, not compared with another meter. Then through this adapter, from a board of a program with aht10_module: board_sensor_start by the role humidity, board_aht10, five measurements, no error in the log."
+        }
+    },
+    "versions": {"1.2.7": {"requires": {"esp-idf/k0i05/esp_type_utils": ">=1.0.0"}, "platforms": {"esp_idf": ">5.3.0"}}}
+}

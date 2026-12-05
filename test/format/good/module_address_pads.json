@@ -1,0 +1,18 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "project",
+    "name": "module_address_pads",
+    "title": "Two AHT10 modules: the addresses of the pads, and one chosen",
+    "extends": "esp32_devkit",
+    "buses": {"i2c": {"i2c0": {"sda": 21, "scl": 22}, "i2c1": {"sda": 25, "scl": 26}}},
+    "modules": {
+        "climate": {"module": "aht10_module", "on": {"i2c.i2c0": {}}, "supply": {"VIN": "3V3"}},
+        "outside": {
+            "module": "aht10_module",
+            "on": {"i2c.i2c1": {}},
+            "supply": {"VIN": "3V3"},
+            "devices": {"sensor": {"on": {"i2c.i2c1": {"address": "0x39"}}}}
+        }
+    }
+}

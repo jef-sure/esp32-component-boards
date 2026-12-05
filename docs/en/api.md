@@ -343,6 +343,51 @@ program that reads the button calls it before.
 The PHY runs on the generic PHY driver of esp_eth, with the reset times of the IP101 driver of
 ESP-IDF 5.5: ESP-IDF 6 has no IP101 driver of its own.
 
+## Sensors
+
+```c
+typedef struct board_sensor {
+    const char *name; /* its name in the data, for the log */
+    const char *chip; /* its chip in catalog/devices; NULL for a part without one, as a photoresistor */
+    int         index; /* its place among the sensors of the board */
+} board_sensor_t;
+int  board_sensor_count(void);
+int  board_sensor_find(const char *role); /* the index of the first with this role, -1 when there is none */
+bool board_sensor_start(const char *role, board_sensor_t *out); /* the first with this role that starts */
+bool board_sensor_start_at(int index, board_sensor_t *out);
+```
+
+The sensors of the board, and of the modules of a board of the program: every part that fills a role of the groups
+environment and motion of `catalog/roles.json`, or `power_monitor`. A role is named by its constant of
+`boards_roles.h`, which `boards.h` includes: `BOARD_ROLE_HUMIDITY`, `BOARD_ROLE_AIR_CO2`. A role without a variant
+takes its variants too: `BOARD_ROLE_AIR` finds a sensor of `air.co2`. A misspelt role does not build.
+
+Starting a sensor does what its library's init does: the component makes the I2C master of its port, finds the
+address it answers at among those of the data, and starts it there. The program then reads it through that library,
+with the handle the header of the adapter gives. The component reads nothing: each library reads its chip in its own
+way, at its own pace. `false` when there is no such sensor, it does not answer, or no adapter starts its chip: then the
+log says so, and `board_bus_get` gives its port, address and pins (`board_bus_get("climate_sensor", "port", &port)`).
+A second call after `true` returns the same sensor. The computer has no sensors: `board_sensor_count()` is 0.
+
+```c
+#include "boards_esp_ahtxx.h" /* the AHT10 and AHT20 of k0i05/esp_ahtxx */
+
+board_sensor_t sensor;
+if (board_sensor_start(BOARD_ROLE_HUMIDITY, &sensor)) {
+    float temperature, humidity;
+    if (ahtxx_get_measurement(board_aht10(&sensor), &temperature, &humidity) == ESP_OK) {
+        /* ... */
+    }
+}
+```
+
+| Chip | Library | Header | Handle |
+|---|---|---|---|
+| AHT10, AHT20 | `k0i05/esp_ahtxx` 1.2.7 | `boards_esp_ahtxx.h` | `board_aht10()`, `board_aht20()`: `ahtxx_handle_t` |
+
+A handle function returns `NULL` for a sensor of another chip or one not started. The AHT10 started this way on an
+AHT10 module on P3 of the JC3248W535 and measured through `ahtxx_get_measurement`.
+
 ## What to include, what to link
 
 The component links the libraries the chosen board needs (DGX, DGX-DI,
@@ -363,6 +408,9 @@ includes the adapter's header under the symbol that says the part is there:
 #endif
 #if CONFIG_BOARD_SOUND_ES8311
 #include "boards_esp_codec_dev.h"
+#endif
+#if CONFIG_BOARD_SENSOR_AHTXX
+#include "boards_esp_ahtxx.h"
 #endif
 ```
 

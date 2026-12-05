@@ -98,5 +98,7 @@ const struct board_radio_table board_radio_table = {.count = 0};
 
 const struct board_ethernet_table board_ethernet_table = {.count = 0};
 
+const struct board_sensor_table board_sensor_table = {.count = 0};
+
 /* What the board is, for board_info(). */
 const struct board_data board_data = {.name = "esp32_8048s070c", .title = "Sunton ESP32-8048S070C", .target = "esp32s3"};

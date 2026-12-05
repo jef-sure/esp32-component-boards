@@ -654,8 +654,10 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
 
     // The line of the board for each step a module takes from it, the lowest that fits; null when a step has none.
     // A board whose data names no lines says nothing: the kit counts that as an unknown.
-    function supplyOf(board, module) {
+    // near: the name of a connector whose supply goes first, the one the GPIOs of the part come out on.
+    function supplyOf(board, module, near) {
         const contacts = Object.values(board.connectors || {}).flatMap((connector) => connector.pins || []);
+        const there = new Set(board.connectors?.[near]?.pins ?? []);
         const supply = {};
         for (const step of module.power.filter((item) => item.source === 'connector' && item.volts)) {
             const [low, high] = [].concat(step.volts, step.volts);
@@ -663,7 +665,7 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
                 .filter((line) => line.name && (!contacts.length || contacts.includes(line.name)))
                 .map((line) => [line.name, lineMv(board, line.name)])
                 .filter(([, mv]) => mv !== null && mv >= low * 1000 && mv <= high * 1000)
-                .sort((a, b) => a[1] - b[1]);
+                .sort((a, b) => there.has(b[0]) - there.has(a[0]) || a[1] - b[1]);
             if (!lines.length && !namesLines(board)) continue;
             if (!lines.length) return null;
             supply[step.name] = lines[0][0];
@@ -799,11 +801,29 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
         const used = new Set();
         const sideEdges = new Set(sides.values());
         const along = (a, b) => (places.get(a).connector < places.get(b).connector ? -1 : places.get(a).connector > places.get(b).connector ? 1 : places.get(a).at - places.get(b).at);
+        // a connector a module fed by the board can take its wires on: it holds a ground and a supply the module takes
+        const feeds = (pick, name) => {
+            const connector = board.connectors?.[name];
+            const supply = Object.values(supplyOf(board, pick.module, name) ?? {});
+            return Boolean(connector?.pins?.includes('GND')) && supply.length > 0 && supply.every((line) => connector.pins.includes(line));
+        };
+        // the free pins of a connector that holds all a module on a bus needs, when the lines it would take first come out on a
+        // connector with no ground, as a row of GPIOs alone: its wires then go to one connector
+        const grounded = (name) => Boolean(board.connectors?.[name]?.pins?.includes('GND'));
+        const whole = (pick, left) => {
+            if (!pick.module?.power || pick.way || !KIT_BUSES[pick.transport]?.lines.length) return [];
+            const lines = KIT_BUSES[pick.transport].lines.length + (KIT_BUSES[pick.transport].select ? 1 : 0);
+            if (left.slice(0, lines).every((pin) => grounded(places.get(pin)?.connector))) return [];
+            const name = Object.keys(board.connectors || {}).find((own) => feeds(pick, own) && left.filter((pin) => places.get(pin)?.connector === own).length >= lines);
+            return name ? left.filter((pin) => places.get(pin)?.connector === name).sort(along) : [];
+        };
         const poolOf = (pick, list) => {
             const left = list.filter((pin) => !used.has(pin));
             const edge = sides.get(sideOf(pick.need));
             if (edge) return left.filter((pin) => places.get(pin)?.edge === edge).sort(along);
-            return [...left.filter((pin) => !sideEdges.has(places.get(pin)?.edge)), ...left.filter((pin) => sideEdges.has(places.get(pin)?.edge))];
+            const ordered = [...left.filter((pin) => !sideEdges.has(places.get(pin)?.edge)), ...left.filter((pin) => sideEdges.has(places.get(pin)?.edge))];
+            const first = whole(pick, ordered);
+            return [...first, ...ordered.filter((pin) => !first.includes(pin))];
         };
         const buses = {};
         const modules = { ...unused.modules };
@@ -882,7 +902,9 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
             const lines = pick.module.device.on?.[pick.transport]?.lines ?? catalog.devices[pick.module.device.chip]?.on?.[pick.transport]?.lines ?? [];
             if (pins.length < lines.length) return { problem: shortOfPins(lines.length, pins.length) };
             const needed = Object.fromEntries(lines.map((line) => [line, pins.shift()]));
-            const supply = supplyOf(board, pick.module);
+            // its supply from the connector its bus comes out on, when that has one
+            const busPins = Object.values(buses[pick.transport]?.[own] ?? board.buses?.[pick.transport]?.[own] ?? {}).map((value) => value?.gpio ?? value);
+            const supply = supplyOf(board, pick.module, places.get(busPins.find((pin) => places.has(pin)))?.connector);
             // the board keeps its own display as the primary one
             const second = seconds.has(pick);
             // a display of the module started at another depth than its data's
@@ -1167,14 +1189,18 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
     }
 
     // The wires of a part with where each comes out: a GPIO at its contact and edge; a supply or a ground at a contact of it on
-    // the edge of the GPIOs of the part, when the data has one there.
+    // the connector of the GPIOs of the part, else on their edge, when the data has one there.
     function placed(board, lines) {
         const { places, spots } = edgesOf(board);
         const at = (spot) => (spot.edge ? t('{0}, contact {1}, {2}', spot.connector, spot.contact, t(`${spot.edge} edge`)) : t('{0}, contact {1}', spot.connector, spot.contact));
         const gpioOf = (wire) => Number(/^GPIO (\d+)/.exec(wire.to)?.[1] ?? NaN);
-        const edge = lines.map((wire) => places.get(gpioOf(wire))?.edge).find(Boolean);
+        const first = lines.map((wire) => places.get(gpioOf(wire))).find(Boolean);
+        const beside = (name) => {
+            const contact = first ? (board.connectors?.[first.connector]?.pins ?? []).indexOf(name) : -1;
+            return contact < 0 ? null : { connector: first.connector, contact: contact + 1, ...(first.edge ? { edge: first.edge } : {}) };
+        };
         return lines.map((wire) => {
-            const spot = Number.isNaN(gpioOf(wire)) ? (edge && spots.get(`${edge} ${wire.to}`)) : places.get(gpioOf(wire));
+            const spot = Number.isNaN(gpioOf(wire)) ? beside(wire.to) ?? (first?.edge && spots.get(`${first.edge} ${wire.to}`)) : places.get(gpioOf(wire));
             return spot ? { ...wire, where: at(spot) } : wire;
         });
     }

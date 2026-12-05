@@ -2,6 +2,11 @@
 
 ## 0.2.7 (not released yet)
 
+- The solver puts a module fed by the board on a connector that holds a ground, a supply it takes and the GPIOs of its
+  bus, when the free GPIOs it would take first come out on a connector with no ground, and feeds the module from that
+  connector. The card of a kit names the contacts of the supply and the ground on the connector of the GPIOs. Before, an
+  AHT10 module on the JC3248W535 went to GPIO 6 and 7 of P2, a row of GPIOs alone, and its supply and ground to no named
+  contact; now it goes to P3: GND, 3V3, GPIO 17 and 18.
 - On the computer (`host_<board>`) the headers of the adapters of sensors are there, `boards_esp_ahtxx.h`,
   `boards_bme280.h`, `boards_esp_bmp280.h` and `boards_esp_mpu6050.h`, with a stand-in of the calls of each library that
   read a started sensor: they return `ESP_ERR_NOT_SUPPORTED` and the handles are `NULL`, as the computer has no sensors.

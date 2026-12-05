@@ -160,6 +160,12 @@ for (const name of names) {
             if (!catalog.mcu[catalog.boards[given.adc.board].mcu?.target ?? 'esp32'].gpio.adc1.includes(pin)) say(`${given.adc.use}.${line} is on GPIO ${pin}, not on ADC1`);
         }
     }
+    // the wires of a use as the card shows them: each line, where it goes and where that comes out
+    if (given.wired) {
+        const kit = fit.find((item) => item.name === given.wired.board);
+        const lines = kit?.wiring.find((item) => item.use === given.wired.use)?.lines ?? [];
+        if (JSON.stringify(lines) !== JSON.stringify(given.wired.lines)) say(`the wires of ${given.wired.use} on ${given.wired.board}: ${JSON.stringify(lines)}`);
+    }
     // a use of a module on a bus no other part of the kit is on, as a part that takes its bus only alone
     if (given.own_bus) {
         const kit = fit.find((item) => item.name === given.own_bus.board && item.project?.modules[given.own_bus.use]);

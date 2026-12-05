@@ -1,0 +1,14 @@
+{
+    "title": "An AHT10 module of four holes on the JC3248W535 goes to P3, which holds a ground, 3V3 and two free GPIOs, not to P2, which has GPIOs alone; the card names the contacts of VIN and GND too",
+    "answers": {"blocks": [{"role": "humidity", "name": "climate", "part": "aht10_module"}, {"role": "touch_panel", "name": "touch"}]},
+    "wired": {
+        "board": "jc3248w535",
+        "use": "climate",
+        "lines": [
+            {"line": "sda", "to": "GPIO 17", "where": "P3, contact 3"},
+            {"line": "scl", "to": "GPIO 18", "where": "P3, contact 4"},
+            {"line": "VIN", "to": "3V3", "where": "P3, contact 2"},
+            {"line": "GND", "to": "GND", "where": "P3, contact 1"}
+        ]
+    }
+}

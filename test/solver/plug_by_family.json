@@ -1,0 +1,15 @@
+{
+    "title": "An AHT10 module that plugs into an SH1.0 4P: the JC4827W543C fits by the family of its P5. The 8048S070C has one too, but its GPIO 17 and 18 carry the amplifier; the JC1060P470C names its CN3 so, but CN3 is on the bus of the codec, and an AHT10 takes a bus only alone",
+    "answers": {"blocks": [{"role": "humidity", "name": "climate", "part": "aht10_module", "asks": {"plug": "SH1.0 4P"}}]},
+    "fit": ["jc4827w543c"],
+    "wired": {
+        "board": "jc4827w543c",
+        "use": "climate",
+        "lines": [
+            {"line": "sda", "to": "GPIO 17", "where": "P5, contact 3"},
+            {"line": "scl", "to": "GPIO 18", "where": "P5, contact 4"},
+            {"line": "VIN", "to": "3V3", "where": "P5, contact 2"},
+            {"line": "GND", "to": "GND", "where": "P5, contact 1"}
+        ]
+    }
+}

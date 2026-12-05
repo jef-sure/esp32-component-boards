@@ -45,6 +45,14 @@ along the short and the long side at least), `display_shape` (`round`, `rectangu
 are compared by length, as DGX turns the picture: pages made for 480x800 fit a glass of 800x480. When the person
 starts from the pages of an interface, ask their size and set the two pixel answers rather than a diagonal.
 
+## A connector
+
+When the person says what a module plugs into, as a cable they have or a connector named in a shop (`JST 1.25 4P`,
+`SH1.0`, `Qwiic`), set `plug` in `asks` of its block to those words as they wrote them. The solver finds the connector
+by the names the specification of each board gives it, then by its family, and wires the module and its supply to that
+connector only. A board with no such connector does not fit, and refusals say so. The name of a family in a shop may be
+another family on the schematic: the shops of the JC3248W535 call its HC 1.25 connectors JST1.25.
+
 ## After the choice
 
 The editor writes the project. What the person then runs, and what you can tell them:

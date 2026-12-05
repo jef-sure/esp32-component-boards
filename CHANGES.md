@@ -13,6 +13,15 @@
   A program that reads an AHT10 builds for the board and for its window with no `#if`; before, the build for the
   computer stopped at the missing header. The record of a library names its stand-in in `adapter.host`. Built for the
   computer of a JC3248W535 with an AHT10 module with ESP-IDF 6.1 and 5.5.5; the same program measured on the board.
+- Connector families: a record of `catalog/connectors/` is a family of connectors that mate with each other or a
+  standard that fixes the contacts of one of a family, named as schematics and specifications name it: MX 1.25,
+  HC 1.25, HC 1.0, SH 1.0, JST 1.25, PH 2.0, FPC 0.3, 0.5 and 1.0, the 2.54 mm header, USB Type-C. A connector of a
+  board names its family in `of` where a document names it, and in `aka` the names its specification gives it, which
+  shops copy. `type` says only what it is for and how many contacts it has.
+- A block of the editor may name the connector its module plugs into, `plug` in its `asks`, as a shop names it:
+  `JST1.25 4P`. The solver finds it on each board by `aka` of its connectors, then by family, and wires the module and
+  its supply to that connector only; a board without one does not fit. An AHT10 module asked on a `JST1.25 4P` fits
+  only the JC3248W535, on P3.
 
 ## 0.2.6 (2026-12-05)
 

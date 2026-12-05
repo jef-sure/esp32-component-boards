@@ -460,6 +460,19 @@ card names the cost, unless a part needs a clock above what the GPIO matrix of t
 then the group goes to the edge of the IO MUX, and when there is no room there, the kit is refused with the reason. A
 board whose data names no edges keeps no side, and the card says so.
 
+### The connector
+
+Every block has the field "The connector it plugs into": empty, or a name of a connector as a shop or the specification
+of a board writes it, as `JST1.25 4P`, `SH 1.0` or `Qwiic`. Case, spaces and `4P` against `4 pins` do not matter. On
+each board the solver looks the name up in `aka` of its connectors, the names its specification gives them, then among
+the families and standards of `catalog/connectors/` by their titles and `aka`, with as many contacts when the name has
+a number. The module takes the GPIOs of the connector found and its supply and ground there; the card names its contacts.
+A board with no connector of that name, or none that holds the lines and the supply, does not fit, and refusals say why.
+
+A name is looked up on the board first because shops copy the specification, and the specification may name another
+family than the schematic: the specification of the JC3248W535 calls its HC 1.25 connectors `JST1.25 4P`, and the
+battery connector of the same board is a JST 1.25 by its schematic.
+
 The solver wires I2C, SPI, QSPI and UART and the lines a chip needs beside its bus, such as BUSY and
 RST of the PN5180. A DSI module takes a free DSI bus of the board on a ribbon, and its timings stay an
 unknown of the kit, because they are measured on a board. The solver takes free pins that come out to

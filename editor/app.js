@@ -481,8 +481,9 @@ const SelectPage = {
         const setAsk = (block, question, event) => {
             store.chosenByPerson(block);
             const asks = { ...(block.asks ?? {}) };
-            if (event.target.value === '' || event.target.value === 'any') delete asks[question.id];
-            else asks[question.id] = question.type === 'choice' ? event.target.value : Number(event.target.value);
+            const value = event.target.value.trim();
+            if (value === '' || value === 'any') delete asks[question.id];
+            else asks[question.id] = question.type === 'choice' || question.type === 'text' ? value : Number(value);
             block.asks = Object.keys(asks).length ? asks : undefined;
         };
         // How a person gets the dialog with a model: one command. A page served from a copy of the repository finds the server beside
@@ -626,6 +627,7 @@ const SelectPage = {
                         <label v-for="question in store.asksOf(block)" :key="question.id">{{ t(question.text) }}
                             <select v-if="question.type === 'choice'" :value="block.asks?.[question.id] ?? 'any'" @change="setAsk(block, question, $event)">
                                 <option v-for="choice in question.choices" :key="choice.value" :value="choice.value">{{ t(choice.text) }}</option></select>
+                            <input v-else-if="question.type === 'text'" type="text" :value="block.asks?.[question.id]" :placeholder="t('any')" @change="setAsk(block, question, $event)">
                             <input v-else type="number" step="any" :value="block.asks?.[question.id]" :placeholder="t('any')" @change="setAsk(block, question, $event)"></label>
                         <p v-if="servedBy(block)" class="served">→ {{ servedBy(block).title }}<template v-if="servedBy(block).with.length"> · {{ t('the same part: {0}', servedBy(block).with.join(', ')) }}</template></p>
                         <label v-for="question in firstOfRole(i) ? store.settings(roleOf(block.role)) : []" :key="question.id">{{ t(question.text) }}

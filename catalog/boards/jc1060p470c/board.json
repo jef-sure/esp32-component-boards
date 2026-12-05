@@ -34,6 +34,39 @@
         "back": {"file": "back.webp", "source": "a photo by Anton of his board, 2026-11-06", "shows": "back"}
     },
     "checked": {
+        "names_vendor_docs": {
+            "level": "vendor-docs",
+            "covers": [
+                "connectors.CN1.aka",
+                "connectors.CN2.aka",
+                "connectors.CN3.aka",
+                "connectors.CN4.aka",
+                "connectors.J4.aka",
+                "connectors.J5.aka",
+                "connectors.JP1.aka"
+            ],
+            "source": "JC1060P470C_I_W_Y Specifications-EN.pdf, p. 5: the parts it lists matched to the schematic by what they do",
+            "date": "2026-12-05"
+        },
+        "families_vendor_docs": {
+            "level": "vendor-docs",
+            "covers": [
+                "connectors.CN1.of",
+                "connectors.CN3.of",
+                "connectors.CN4.of",
+                "connectors.J4.of",
+                "connectors.J5.of",
+                "connectors.JP1.of"
+            ],
+            "source": "JC1060P470C_I_W_Y Specifications-EN.pdf, p. 5: the parts it lists matched to the schematic by what they do",
+            "date": "2026-12-05"
+        },
+        "families_schematic": {
+            "level": "schematic",
+            "covers": ["connectors.CN2.of", "connectors.FPC2.of"],
+            "source": "JC1060P470C_I_W_Y-V1.0.pdf",
+            "date": "2026-12-05"
+        },
         "pins": {"level": "schematic", "source": "JC1060P470C_I_W_Y-V1.0.pdf, vendor archive", "date": "2026-10-28"},
         "touch": {
             "level": "hardware",
@@ -242,15 +275,18 @@
         }
     },
     "connectors": {
-        "CN1": {"type": "speaker, 2 pins", "pins": ["SPK+", "SPK-"]},
-        "CN2": {"type": "MX 1.25 mm, 4 pins", "pins": ["5V", 37, 38, "GND"]},
-        "CN3": {"type": "4 pins", "pins": ["GND", "3V3", 8, 7]},
-        "CN4": {"type": "battery, 2 pins", "pins": ["BAT+", "BAT-"]},
-        "J4": {"type": "RS-485, 4 pins", "pins": ["5V", "A", "B", "GND"]},
-        "J5": {"type": "UART1, 4 pins", "pins": ["5V", 26, 27, "GND"]},
+        "CN1": {"type": "speaker, 2 pins", "aka": ["MX 1.25 2P"], "of": "mx_1_25", "pins": ["SPK+", "SPK-"]},
+        "CN2": {"type": "4 pins", "aka": ["MX 1.25 4P"], "of": "mx_1_25", "pins": ["5V", 37, 38, "GND"]},
+        "CN3": {"type": "4 pins", "aka": ["SH 1.0 4P"], "of": "sh_1_0", "pins": ["GND", "3V3", 8, 7]},
+        "CN4": {"type": "battery, 2 pins", "aka": ["MX 1.25 2P"], "of": "mx_1_25", "pins": ["BAT+", "BAT-"]},
+        "J4": {"type": "RS-485, 4 pins", "aka": ["MX 1.25 4P"], "of": "mx_1_25", "pins": ["5V", "A", "B", "GND"]},
+        "J5": {"type": "UART1, 4 pins", "aka": ["MX 1.25 4P"], "of": "mx_1_25", "pins": ["5V", 26, 27, "GND"]},
         "RJ1": {"type": "RJ45", "pins": ["TX+", "TX-", "RX+", "RX-"]},
         "JP1": {
-            "type": "expansion header, 2 x 13",
+            "type": "expansion, 26 pins",
+            "aka": ["2x13 2.54mm Pin Header"],
+            "of": "header_2_54",
+            "rows": 2,
             "pins": [
                 "3V3",
                 "VOUT-BAT",
@@ -281,7 +317,8 @@
             ]
         },
         "FPC2": {
-            "type": "CSI camera, FPC 0.3 mm, 15 pins",
+            "type": "CSI camera, 15 pins",
+            "of": "fpc_0_3",
             "pins": [
                 "GND",
                 "CSI_DATA0_N",

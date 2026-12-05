@@ -1,0 +1,20 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "connector",
+    "name": "hc_1_25",
+    "title": "HC 1.25 mm",
+    "pitch_mm": 1.25,
+    "aka": ["HC-1.25", "HC1.25"],
+    "notes": [
+        "Wire to board, one row. Which connectors of other names mate with it is not in the data until a document or a cable says so.",
+        "The specification of the JC3248W535 calls these connectors JST1.25 and that of the ESP32-8048S070 JS-1.25; the schematics name them HC."
+    ],
+    "checked": {
+        "facts": {
+            "level": "schematic",
+            "source": "\"HC-1.25-4PWT\" in the schematics ESP32-2432S028 V0.1, ESP32-8048S070 V1.1 and JC4827W543; \"HC1.25-4PLT\" and \"HC1.25-8PLT\" in the schematic of the JC3248W535",
+            "date": "2026-12-05"
+        }
+    }
+}

@@ -41,6 +41,26 @@
         "back": {"file": "back.webp", "source": "a photo by Anton of his board, 2026-11-06", "shows": "back"}
     },
     "checked": {
+        "names_vendor_docs": {
+            "level": "vendor-docs",
+            "covers": ["connectors.P1.aka"],
+            "source": "Specifications-EN.pdf of the vendor archive of the JC4827W543, p. 5",
+            "date": "2026-12-05"
+        },
+        "families_schematic": {
+            "level": "schematic",
+            "covers": [
+                "connectors.P1.of",
+                "connectors.P2.of",
+                "connectors.P3.of",
+                "connectors.P4.of",
+                "connectors.P5.of",
+                "connectors.P6.of",
+                "connectors.P7.of"
+            ],
+            "source": "JC4827W543-1.png and -2.png of the vendor archive",
+            "date": "2026-12-05"
+        },
         "antenna": {
             "level": "hardware",
             "covers": ["mcu.antenna"],
@@ -143,13 +163,13 @@
         }
     },
     "connectors": {
-        "P1": {"type": "HC 1.25 mm, 4 pins", "pins": ["VIN", "U0TXD", "U0RXD", "GND"]},
-        "P2": {"type": "HC 1.25 mm, 4 pins", "pins": [46, 9, 14, 5]},
-        "P3": {"type": "HC 1.25 mm, 4 pins", "pins": [6, 7, 15, 16]},
-        "P4": {"type": "HC 1.25 mm, 4 pins", "pins": ["GND", "3V3", 17, 18]},
-        "P5": {"type": "SH 1.0 mm, 4 pins", "pins": ["GND", "3V3", 17, 18]},
-        "P6": {"type": "JST 1.25 mm, 2 pins", "pins": ["BAT+", "BAT-"]},
-        "P7": {"type": "JST 1.25 mm, 2 pins", "pins": ["SPK+", "SPK-"]}
+        "P1": {"type": "4 pins", "aka": ["4P 1.25"], "of": "hc_1_25", "pins": ["VIN", "U0TXD", "U0RXD", "GND"]},
+        "P2": {"type": "4 pins", "of": "hc_1_25", "pins": [46, 9, 14, 5]},
+        "P3": {"type": "4 pins", "of": "hc_1_25", "pins": [6, 7, 15, 16]},
+        "P4": {"type": "4 pins", "of": "hc_1_25", "pins": ["GND", "3V3", 17, 18]},
+        "P5": {"type": "4 pins", "of": "sh_1_0", "pins": ["GND", "3V3", 17, 18]},
+        "P6": {"type": "2 pins", "of": "jst_1_25", "pins": ["BAT+", "BAT-"]},
+        "P7": {"type": "2 pins", "of": "jst_1_25", "pins": ["SPK+", "SPK-"]}
     },
     "devices": {
         "battery": {

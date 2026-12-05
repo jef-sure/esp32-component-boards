@@ -30,6 +30,12 @@
         }
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.P1.of"],
+            "source": "the pitch the type of the connector gives: no document of the board names its family",
+            "date": "2026-12-05"
+        },
         "pins": {
             "level": "schematic",
             "source": "ESP32-P4-ETH-datasheet.pdf of Waveshare, sheet Rev1.1, and its silkscreen",
@@ -120,7 +126,8 @@
     },
     "connectors": {
         "P1": {
-            "type": "2.54 mm header, 2x20 pins, the layout of a Pico",
+            "type": "40 pins, the layout of a Pico",
+            "of": "header_2_54",
             "pins": [
                 54,
                 19,

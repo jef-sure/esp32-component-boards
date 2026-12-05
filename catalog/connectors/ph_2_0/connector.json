@@ -1,0 +1,19 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "connector",
+    "name": "ph_2_0",
+    "title": "PH 2.0 mm",
+    "pitch_mm": 2,
+    "aka": ["PH_2.0", "PH2.0"],
+    "notes": [
+        "Wire to board, one row. Which connectors of other names mate with it is not in the data until a document or a cable says so."
+    ],
+    "checked": {
+        "facts": {
+            "level": "schematic",
+            "source": "\"PH_2.0_2P\" in the schematic ESP32-2432S028 V0.1",
+            "date": "2026-12-05"
+        }
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "connector",
+    "name": "jst_1_25",
+    "title": "JST 1.25 mm",
+    "pitch_mm": 1.25,
+    "aka": ["JST_1.25", "JST1.25"],
+    "notes": [
+        "Wire to board, one row. Which connectors of other names mate with it is not in the data until a document or a cable says so.",
+        "The documents give the maker and the pitch only, no series."
+    ],
+    "checked": {
+        "facts": {
+            "level": "schematic",
+            "source": "\"JST_1.25_2P\" in the schematics ESP32-8048S070 V1.1, JC4827W543 and JC3248W535; \"JST1.25 2P\" in the specification of the JC3248W535",
+            "date": "2026-12-05"
+        }
+    }
+}

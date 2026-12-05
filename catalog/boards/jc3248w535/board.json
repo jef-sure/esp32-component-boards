@@ -18,6 +18,31 @@
     ],
     "mcu": {"target": "esp32s3", "flash_mb": 16, "psram_mb": 8, "psram_mhz": 80},
     "checked": {
+        "names_vendor_docs": {
+            "level": "vendor-docs",
+            "covers": [
+                "connectors.P1.aka",
+                "connectors.P2.aka",
+                "connectors.P3.aka",
+                "connectors.P4.aka",
+                "connectors.P5.aka"
+            ],
+            "source": "the specification of the JC3248W535, p. 5",
+            "date": "2026-12-05"
+        },
+        "families_schematic": {
+            "level": "schematic",
+            "covers": [
+                "connectors.P1.of",
+                "connectors.P2.of",
+                "connectors.P3.of",
+                "connectors.P4.of",
+                "connectors.P5.of",
+                "connectors.P6.of"
+            ],
+            "source": "JC3248W535-1.png and -2.png of the vendor archive",
+            "date": "2026-12-05"
+        },
         "pins": {
             "level": "schematic",
             "source": "JC3248W535 V1.0, two sheets of 5-IO pin distribution of the vendor, from the page of the board on the wiki of Spotpear",
@@ -105,12 +130,12 @@
         }
     ],
     "connectors": {
-        "P1": {"type": "HC 1.25 mm, 4 pins", "pins": ["VIN", "U0TXD", "U0RXD", "GND"]},
-        "P2": {"type": "HC 1.25 mm, 8 pins", "pins": [5, 6, 7, 15, 16, 46, 9, 14]},
-        "P3": {"type": "HC 1.25 mm, 4 pins", "pins": ["GND", "3V3", 17, 18]},
-        "P4": {"type": "HC 1.0 mm, 4 pins", "pins": ["GND", "3V3", 17, 18]},
-        "P5": {"type": "JST 1.25 mm, 2 pins", "pins": ["BAT+", "BAT-"]},
-        "P6": {"type": "JST 1.25 mm, 2 pins", "pins": ["SPK+", "SPK-"]}
+        "P1": {"type": "4 pins", "aka": ["JST1.25 4P"], "of": "hc_1_25", "pins": ["VIN", "U0TXD", "U0RXD", "GND"]},
+        "P2": {"type": "8 pins", "aka": ["JST1.25 8P"], "of": "hc_1_25", "pins": [5, 6, 7, 15, 16, 46, 9, 14]},
+        "P3": {"type": "4 pins", "aka": ["JST1.25 4P"], "of": "hc_1_25", "pins": ["GND", "3V3", 17, 18]},
+        "P4": {"type": "4 pins", "aka": ["HC1.0 4P"], "of": "hc_1_0", "pins": ["GND", "3V3", 17, 18]},
+        "P5": {"type": "2 pins", "aka": ["JST1.25 2P"], "of": "jst_1_25", "pins": ["BAT+", "BAT-"]},
+        "P6": {"type": "2 pins", "of": "jst_1_25", "pins": ["SPK+", "SPK-"]}
     },
     "devices": {
         "battery": {

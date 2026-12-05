@@ -1,0 +1,17 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "connector",
+    "name": "fpc_0_3",
+    "title": "FPC 0.3 mm",
+    "pitch_mm": 0.3,
+    "aka": ["FFC 0.3"],
+    "notes": ["A flat cable: it fits by its pitch, its number of contacts, and the side its contacts face."],
+    "checked": {
+        "facts": {
+            "level": "schematic",
+            "source": "\"0.3 15P\" in the schematics JC1060P470C_I_W_Y-V1.0.pdf, JC8012P4A1.pdf and JC4880P443_V1.0.pdf",
+            "date": "2026-12-05"
+        }
+    }
+}

@@ -23,6 +23,18 @@
         "antenna": {"kind": "on_board", "form": "ceramic", "quality": 4}
     },
     "checked": {
+        "names_vendor_docs": {
+            "level": "vendor-docs",
+            "covers": ["connectors.J1.aka", "connectors.J2.aka", "connectors.J6.aka"],
+            "source": "the wiki of the ESP32-S3-Touch-AMOLED-1.32 at waveshare.com",
+            "date": "2026-12-05"
+        },
+        "families_vendor_docs": {
+            "level": "vendor-docs",
+            "covers": ["connectors.J1.of", "connectors.J2.of", "connectors.J6.of"],
+            "source": "the wiki of the ESP32-S3-Touch-AMOLED-1.32 at waveshare.com",
+            "date": "2026-12-05"
+        },
         "pins": {
             "level": "schematic",
             "source": "ESP32-S3-Touch-AMOLED-1.32-Schematic.pdf, Resources of docs.waveshare.com/ESP32-S3-Touch-AMOLED-1.32",
@@ -115,11 +127,13 @@
     ],
     "connectors": {
         "J1": {
-            "type": "SH 1.0 mm, 12 pins",
+            "type": "12 pins",
+            "aka": ["SH1.0 12PIN"],
+            "of": "sh_1_0",
             "pins": ["GND", "VSYS", "VCC3V3", 0, 1, 2, 48, 47, "D_N", "D_P", "U0TXD", "U0RXD"]
         },
-        "J2": {"type": "MX 1.25 mm, 2 pins", "pins": ["BAT+", "BAT-"]},
-        "J6": {"type": "MX 1.25 mm, 2 pins", "pins": ["SPK+", "SPK-"]}
+        "J2": {"type": "2 pins", "aka": ["MX1.25 2PIN"], "of": "mx_1_25", "pins": ["BAT+", "BAT-"]},
+        "J6": {"type": "2 pins", "aka": ["MX1.25 2PIN"], "of": "mx_1_25", "pins": ["SPK+", "SPK-"]}
     },
     "devices": {
         "lcd": {

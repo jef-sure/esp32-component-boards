@@ -44,16 +44,24 @@
     ],
     "connectors": {
         "en_side": {
-            "type": "2.54 mm header, 20 pins, from the antenna end",
+            "type": "20 pins, from the antenna end",
+            "of": "header_2_54",
             "pins": ["3V3", "EN", 36, 39, 34, 35, 32, 33, 25, 26, 27, 14, 12, "GND", 13, 9, 10, 11, "5V", "5V"]
         },
         "gnd_side": {
-            "type": "2.54 mm header, 20 pins, from the antenna end",
+            "type": "20 pins, from the antenna end",
+            "of": "header_2_54",
             "pins": ["GND", 23, 22, 1, 3, 21, "GND", 19, 18, 5, "GND", "GND", 4, 0, 2, 15, 8, 7, 6, "GND"]
         }
     },
     "images": {"front": {"file": "front.webp", "source": "a photo by Anton of his board, 2026-11-06", "shows": "front"}},
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.en_side.of", "connectors.gnd_side.of"],
+            "source": "the pitch the type of the connector gives: no document of the board names its family",
+            "date": "2026-12-05"
+        },
         "pins": {
             "level": "vendor-docs",
             "covers": ["buses", "modules", "connectors", "devices"],

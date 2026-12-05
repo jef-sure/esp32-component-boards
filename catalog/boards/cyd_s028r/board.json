@@ -38,6 +38,12 @@
         "back": {"file": "back.webp", "source": "a photo by Anton of his board, 2026-11-07", "shows": "back"}
     },
     "checked": {
+        "families_schematic": {
+            "level": "schematic",
+            "covers": ["connectors.P1.of", "connectors.P3.of", "connectors.CN1.of", "connectors.P4.of"],
+            "source": "ESP32-2432S028-MCU.jpg and -LCM.jpg, V0.1",
+            "date": "2026-12-05"
+        },
         "pins": {
             "level": "schematic",
             "source": "ESP32-2432S028 V0.1, OriginalDocumentation/5-Schematic of witnessmenow/ESP32-Cheap-Yellow-Display",
@@ -128,10 +134,10 @@
         }
     ],
     "connectors": {
-        "P1": {"type": "HC 1.25 mm, 4 pins", "pins": ["VIN", "U0TXD", "U0RXD", "GND"]},
-        "P3": {"type": "HC 1.25 mm, 4 pins", "pins": [21, 22, 35, "GND"]},
-        "CN1": {"type": "HC 1.25 mm, 4 pins", "pins": ["3V3", 27, 22, "GND"]},
-        "P4": {"type": "PH 2.0 mm, 2 pins", "pins": ["SPK+", "SPK-"]}
+        "P1": {"type": "4 pins", "of": "hc_1_25", "pins": ["VIN", "U0TXD", "U0RXD", "GND"]},
+        "P3": {"type": "4 pins", "of": "hc_1_25", "pins": [21, 22, 35, "GND"]},
+        "CN1": {"type": "4 pins", "of": "hc_1_25", "pins": ["3V3", 27, 22, "GND"]},
+        "P4": {"type": "2 pins", "of": "ph_2_0", "pins": ["SPK+", "SPK-"]}
     },
     "devices": {
         "light": {

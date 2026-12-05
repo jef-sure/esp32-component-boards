@@ -1,0 +1,17 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "connector",
+    "name": "fpc_1_0",
+    "title": "FPC 1.0 mm",
+    "pitch_mm": 1,
+    "aka": ["FFC 1.0"],
+    "notes": ["A flat cable: it fits by its pitch, its number of contacts, and the side its contacts face."],
+    "checked": {
+        "facts": {
+            "level": "schematic",
+            "source": "\"FPC 1.0 6P\" in the schematic JC8012P4A1.pdf; \"FPC_6P_1.0\" in the schematics JC4827W543 and ESP32-8048S070 V1.1",
+            "date": "2026-12-05"
+        }
+    }
+}

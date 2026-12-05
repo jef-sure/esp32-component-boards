@@ -16,6 +16,38 @@
         "notes": "The core is the module JC-ESP32P4-M3, as on the JC1060P470C: an ESP32-P4, 16 MB flash, 32 MB PSRAM, an ESP32-C6. The chip of the board measured is of revision 3.2, its flash a Boya chip (68/4018)."
     },
     "checked": {
+        "names_vendor_docs": {
+            "level": "vendor-docs",
+            "covers": [
+                "connectors.CN1.aka",
+                "connectors.CN2.aka",
+                "connectors.CN3.aka",
+                "connectors.CN4.aka",
+                "connectors.J4.aka",
+                "connectors.J5.aka",
+                "connectors.JP1.aka"
+            ],
+            "source": "the specification of the JC4880P443C, EN V1.0, p. 5: the parts it lists matched to the schematic by what they do",
+            "date": "2026-12-05"
+        },
+        "families_vendor_docs": {
+            "level": "vendor-docs",
+            "covers": [
+                "connectors.CN1.of",
+                "connectors.CN4.of",
+                "connectors.J4.of",
+                "connectors.J5.of",
+                "connectors.JP1.of"
+            ],
+            "source": "the specification of the JC4880P443C, EN V1.0, p. 5: the parts it lists matched to the schematic by what they do",
+            "date": "2026-12-05"
+        },
+        "families_schematic": {
+            "level": "schematic",
+            "covers": ["connectors.CN2.of", "connectors.FPC2.of", "connectors.USB2.of", "connectors.USB3.of"],
+            "source": "JC4880P443_V1.0.pdf",
+            "date": "2026-12-05"
+        },
         "pins": {
             "level": "schematic",
             "source": "JC4880P443_V1.0.pdf, the archive JC4880P443C_I_W.zip of Guition",
@@ -166,19 +198,27 @@
         }
     ],
     "connectors": {
-        "CN1": {"type": "speaker, 2 pins", "pins": ["SPK+", "SPK-"]},
-        "CN2": {"type": "MX 1.25 mm, 4 pins", "pins": ["VIN", 37, 38, "GND"]},
-        "CN3": {"type": "4 pins", "pins": ["GND", "3V3", 8, 7]},
-        "CN4": {"type": "battery, 2 pins", "pins": ["BAT+", "BAT-"]},
-        "J4": {"type": "RS-485, 4 pins", "pins": ["5V", "A", "B", "GND"]},
-        "J5": {"type": "UART1, 4 pins", "pins": ["5V", 26, 27, "GND"]},
+        "CN1": {"type": "speaker, 2 pins", "aka": ["MX 1.25 2P"], "of": "mx_1_25", "pins": ["SPK+", "SPK-"]},
+        "CN2": {"type": "4 pins", "aka": ["MX 1.25 4P"], "of": "mx_1_25", "pins": ["VIN", 37, 38, "GND"]},
+        "CN3": {"type": "4 pins", "aka": ["HS 1.0 2P"], "pins": ["GND", "3V3", 8, 7]},
+        "CN4": {"type": "battery, 2 pins", "aka": ["MX 1.25 2P"], "of": "mx_1_25", "pins": ["BAT+", "BAT-"]},
+        "J4": {"type": "RS-485, 4 pins", "aka": ["MX 1.25 4P"], "of": "mx_1_25", "pins": ["5V", "A", "B", "GND"]},
+        "J5": {"type": "UART1, 4 pins", "aka": ["MX 1.25 4P"], "of": "mx_1_25", "pins": ["5V", 26, 27, "GND"]},
         "USB2": {
-            "type": "USB-C, full speed: the USB Serial/JTAG of the chip",
+            "type": "full speed: the USB Serial/JTAG of the chip",
+            "of": "usb_c",
             "pins": ["5V", "USB1P1_N", "USB1P1_P", "GND"]
         },
-        "USB3": {"type": "USB-C, high speed: the USB OTG of the chip", "pins": ["5V", "ESP_USB_N", "ESP_USB_P", "GND"]},
+        "USB3": {
+            "type": "high speed: the USB OTG of the chip",
+            "of": "usb_c",
+            "pins": ["5V", "ESP_USB_N", "ESP_USB_P", "GND"]
+        },
         "JP1": {
-            "type": "expansion header, 2 x 13",
+            "type": "expansion, 26 pins",
+            "aka": ["2*13 2.54 pin header"],
+            "of": "header_2_54",
+            "rows": 2,
             "pins": [
                 "3V3",
                 "VCC5V",
@@ -209,7 +249,8 @@
             ]
         },
         "FPC2": {
-            "type": "CSI camera, FPC 0.3 mm, 15 pins",
+            "type": "CSI camera, 15 pins",
+            "of": "fpc_0_3",
             "pins": [
                 "GND",
                 "CSI_DATA0_N",

@@ -36,6 +36,31 @@
         }
     },
     "checked": {
+        "names_vendor_docs": {
+            "level": "vendor-docs",
+            "covers": [
+                "connectors.P1.aka",
+                "connectors.P2.aka",
+                "connectors.P3.aka",
+                "connectors.P4.aka",
+                "connectors.P5.aka"
+            ],
+            "source": "Specifications-EN.pdf of the vendor archive 7.0inch_ESP32-8048S070.zip, p. 5",
+            "date": "2026-12-05"
+        },
+        "families_schematic": {
+            "level": "schematic",
+            "covers": [
+                "connectors.P1.of",
+                "connectors.P2.of",
+                "connectors.P3.of",
+                "connectors.P4.of",
+                "connectors.P5.of",
+                "connectors.P6.of"
+            ],
+            "source": "ESP32-8048S070-MCU-V1.1.png and -LCM-V1.1.png",
+            "date": "2026-12-05"
+        },
         "pins": {
             "level": "schematic",
             "source": "ESP32-8048S070-MCU-V1.1.png and ESP32-8048S070-LCM-V1.1.png, 5-Schematic of the vendor archive 7.0inch_ESP32-8048S070.zip",
@@ -136,12 +161,12 @@
     ],
     "shared_pins": {"boot_bclk": {"line": 0, "devices": ["boot", "sound"]}},
     "connectors": {
-        "P1": {"type": "HC 1.25 mm, 4 pins", "pins": ["VIN", "U0TXD", "U0RXD", "GND"]},
-        "P2": {"type": "HC 1.25 mm, 4 pins", "pins": [19, 11, 12, 13]},
-        "P3": {"type": "HC 1.25 mm, 4 pins", "pins": [17, 18, 19, 20]},
-        "P4": {"type": "HC 1.25 mm, 4 pins", "pins": ["GND", "3.3V", 17, 18]},
-        "P5": {"type": "SH 1.0 mm, 4 pins", "pins": ["GND", "3.3V", 17, 18]},
-        "P6": {"type": "JST 1.25 mm, 2 pins", "pins": ["SPK+", "SPK-"]}
+        "P1": {"type": "4 pins", "aka": ["4P 1.25"], "of": "hc_1_25", "pins": ["VIN", "U0TXD", "U0RXD", "GND"]},
+        "P2": {"type": "4 pins", "aka": ["JS-1.25"], "of": "hc_1_25", "pins": [19, 11, 12, 13]},
+        "P3": {"type": "4 pins", "aka": ["JS-1.25"], "of": "hc_1_25", "pins": [17, 18, 19, 20]},
+        "P4": {"type": "4 pins", "aka": ["JS-1.25"], "of": "hc_1_25", "pins": ["GND", "3.3V", 17, 18]},
+        "P5": {"type": "4 pins", "aka": ["SH-1.0"], "of": "sh_1_0", "pins": ["GND", "3.3V", 17, 18]},
+        "P6": {"type": "2 pins", "of": "jst_1_25", "pins": ["SPK+", "SPK-"]}
     },
     "devices": {
         "lcd": {

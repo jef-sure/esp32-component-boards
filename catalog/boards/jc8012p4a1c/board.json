@@ -42,6 +42,12 @@
         }
     },
     "checked": {
+        "families_schematic": {
+            "level": "schematic",
+            "covers": ["connectors.CN2.of", "connectors.FPC5.of"],
+            "source": "JC8012P4A1.pdf",
+            "date": "2026-12-05"
+        },
         "pins": {"level": "schematic", "source": "JC8012P4A1.pdf, vendor archive", "date": "2026-10-28"},
         "sound": {
             "level": "hardware",
@@ -194,7 +200,7 @@
     ],
     "connectors": {
         "CN1": {"type": "battery, 2 pins", "pins": ["BAT+", "BAT-"]},
-        "CN2": {"type": "MX 1.25 mm, 4 pins", "pins": ["5V", 37, 38, "GND"]},
+        "CN2": {"type": "4 pins", "of": "mx_1_25", "pins": ["5V", 37, 38, "GND"]},
         "CN3": {"type": "speaker, 2 pins", "pins": ["SPK+", "SPK-"]},
         "CN4": {"type": "4 pins", "pins": ["GND", "3V3", 8, 7]},
         "EXTEND1": {
@@ -206,7 +212,8 @@
             "pins": ["GND", "GND", "NC", "NC", "NC", 28, 29, 30, 31, 32, 33, 34, "VDDA", "VDDA", "GND"]
         },
         "FPC5": {
-            "type": "CSI camera, FPC 0.3 mm, 15 pins",
+            "type": "CSI camera, 15 pins",
+            "of": "fpc_0_3",
             "pins": [
                 "GND",
                 "CSI_DATA0_N",

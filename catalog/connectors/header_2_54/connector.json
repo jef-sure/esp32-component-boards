@@ -1,0 +1,17 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "connector",
+    "name": "header_2_54",
+    "title": "2.54 mm header",
+    "pitch_mm": 2.54,
+    "aka": ["pin header", "0.1 inch header", "Dupont"],
+    "notes": ["Pins or holes at 0.1 inch, in one row or more; a Dupont wire takes one contact."],
+    "checked": {
+        "facts": {
+            "level": "vendor-docs",
+            "source": "\"2x13 2.54mm Pin Header\" in the specification of the JC1060P470C, \"2*13 2.54 pin header\" in that of the JC4880P443C",
+            "date": "2026-12-05"
+        }
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "connector",
+    "name": "hc_1_0",
+    "title": "HC 1.0 mm",
+    "pitch_mm": 1,
+    "aka": ["HC-1.0", "HC1.0"],
+    "notes": [
+        "Wire to board, one row. Which connectors of other names mate with it is not in the data until a document or a cable says so."
+    ],
+    "checked": {
+        "facts": {
+            "level": "schematic",
+            "source": "\"HC-1.0-4PLT\" in the schematic of the JC3248W535, \"HC1.0 4P\" in its specification",
+            "date": "2026-12-05"
+        }
+    }
+}

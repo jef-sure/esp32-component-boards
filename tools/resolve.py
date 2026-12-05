@@ -409,9 +409,9 @@ def power_step(step, gone):
 
 
 def connector_of(name, connector):
-    """The facts of a connector whose contacts a standard fixes."""
+    """The facts of a connector by its family or standard: a standard fixes the number of its contacts."""
     connector["facts"] = load("connectors", connector["of"])
-    if len(connector["pins"]) != len(connector["facts"]["pins"]):
+    if "pins" in connector["facts"] and len(connector["pins"]) != len(connector["facts"]["pins"]):
         raise Refused(f"connector {name}: {connector['of']} has {len(connector['facts']['pins'])} contacts, not {len(connector['pins'])}")
 
 

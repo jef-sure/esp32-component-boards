@@ -1,0 +1,19 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "connector",
+    "name": "sh_1_0",
+    "title": "SH 1.0 mm",
+    "pitch_mm": 1,
+    "aka": ["SH-1.0", "SH1.0", "JST SH"],
+    "notes": [
+        "Wire to board, one row, small; Qwiic and STEMMA QT fix the contacts of one of four. A connector of the family with other contacts takes their cable and gets their lines in another order."
+    ],
+    "checked": {
+        "facts": {
+            "level": "schematic",
+            "date": "2026-12-05",
+            "source": "\"SH-1.0-4PWB\" in the schematics ESP32-8048S070 V1.1 and JC4827W543; \"SH 1.0 4P\" in the specification of the JC1060P470C; \"SH1.0 12PIN\" in the wiki of the Waveshare ESP32-S3-Touch-AMOLED-1.32; JST SH of 1 mm on the pages of Qwiic and STEMMA QT (learn.adafruit.com/introducing-adafruit-stemma-qt)"
+        }
+    }
+}

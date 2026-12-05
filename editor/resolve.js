@@ -353,10 +353,10 @@ function boardResolver(catalog) {
         return step;
     }
 
-    // The facts of a connector whose contacts a standard fixes.
+    // The facts of a connector by its family or standard: a standard fixes the number of its contacts.
     function connectorOf(name, connector) {
         connector.facts = load('connectors', connector.of);
-        if (connector.pins.length !== connector.facts.pins.length) {
+        if (connector.facts.pins && connector.pins.length !== connector.facts.pins.length) {
             throw new Refused(`connector ${name}: ${connector.of} has ${connector.facts.pins.length} contacts, not ${connector.pins.length}`);
         }
     }

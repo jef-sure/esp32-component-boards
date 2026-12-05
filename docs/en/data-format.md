@@ -601,7 +601,7 @@ the step leaves it.
 ## Connectors and images
 
 ```json
-"connectors": { "P3": { "type": "HC 1.25 mm, 4 pins", "pins": [21, 22, 35, "GND"],
+"connectors": { "P3": { "type": "4 pins", "of": "hc_1_25", "pins": [21, 22, 35, "GND"],
                         "at": { "image": "front", "x": 0.82, "y": 0.1 } } },
 "images": { "front": { "file": "front.webp", "source": "own", "shows": "front", "up": { "x": 0, "y": -1 } } }
 ```
@@ -610,15 +610,27 @@ In a connector a number is a GPIO, a string a supply or a signal with no GPIO; a
 string that is the `name` of a step of `power` is that line.
 A connector repeats pins devices own, so it is not an owner of them.
 
-A connector whose contacts a standard fixes names its entry in `of`, and then needs no
-`type`:
+`of` names an entry of `catalog/connectors/`: the family of the connector, the connectors that mate with each other,
+as `hc_1_25`. A family is named as the schematic or the maker's specification names it, not by its pitch alone: two
+families of 1.25 mm need not mate. `type` says what the connector is for and how many contacts it has, and does not
+repeat the family. A connector whose family no document names has no `of`.
+
+`aka` of a connector holds the names the maker's specification gives it. Shops copy them, and a person who wires a
+module repeats them, so an agent finds the connector by them. They may name another family than `of`: the
+specification of the JC3248W535 calls its HC 1.25 connectors `JST1.25 4P`, and its schematic calls them
+`HC1.25-4PLT`.
+
+A standard fixes the contacts of a connector of a family, as Qwiic those of an SH 1.0 of four. A connector of a
+standard names the standard in `of`, and then needs no `type`:
 
 ```json
 "J1": { "of": "stemma_qt", "pins": ["GND", "3V3", 8, 9] }
 ```
 
-`catalog/connectors/<type>/connector.json` holds `pitch_mm`, `volts` and `pins`, what
-each contact carries from contact 1, and the board gives as many contacts. `images` may
+`catalog/connectors/<name>/connector.json` of a family holds `pitch_mm` and `aka`, the other spellings of its name in
+the documents. That of a standard names its family in `family` and holds `volts` and `pins`, what each contact carries
+from contact 1; the board gives as many contacts. `rows` is the number of rows of a header whose contacts go across
+the rows first, contact 1 and 2 side by side, as the `2 x 13` header of the JC1060P470C. `images` may
 stand in any file of the catalog, the file beside the JSON; `source` is required,
 and a vendor's photos are not copied. `at` places a mark in shares of the picture,
 and `up` shows where the top of the screen points.
@@ -630,7 +642,7 @@ names the drawing it follows in `checked`. Holes along two edges are two runs; a
 Raspberry Pi Pico is two runs as well:
 
 ```json
-"P1": { "type": "2.54 mm header, 2x20 pins, the layout of a Pico", "pins": [54, 19, "GND", ...],
+"P1": { "type": "40 pins, the layout of a Pico", "of": "header_2_54", "pins": [54, 19, "GND", ...],
         "edges": [{ "edge": "left", "from": "top", "count": 20 }, { "edge": "right", "from": "bottom", "count": 20 }] }
 ```
 

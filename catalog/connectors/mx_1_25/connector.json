@@ -1,0 +1,19 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "connector",
+    "name": "mx_1_25",
+    "title": "MX 1.25 mm",
+    "pitch_mm": 1.25,
+    "aka": ["MX1.25"],
+    "notes": [
+        "Wire to board, one row. Which connectors of other names mate with it is not in the data until a document or a cable says so."
+    ],
+    "checked": {
+        "facts": {
+            "level": "schematic",
+            "source": "\"MX1.25 4P\" in the schematics JC1060P470C_I_W_Y-V1.0.pdf, JC8012P4A1.pdf and JC4880P443_V1.0.pdf; \"MX 1.25\" in the specifications of the JC1060P470C and the JC4880P443C; \"MX1.25\" in the wiki of the Waveshare ESP32-S3-Touch-AMOLED-1.32",
+            "date": "2026-12-05"
+        }
+    }
+}

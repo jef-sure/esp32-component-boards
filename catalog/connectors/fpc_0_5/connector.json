@@ -1,0 +1,17 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "connector",
+    "name": "fpc_0_5",
+    "title": "FPC 0.5 mm",
+    "pitch_mm": 0.5,
+    "aka": ["FFC 0.5", "0.5-FPC"],
+    "notes": ["A flat cable: it fits by its pitch, its number of contacts, and the side its contacts face."],
+    "checked": {
+        "facts": {
+            "level": "schematic",
+            "source": "\"FPC 0.5 30P\" in the schematic JC1060P470C_I_W_Y-V1.0.pdf, \"0.5TBQP-30P-1\" in JC4880P443_V1.0.pdf, \"0.5-FPC\" in the specification of the JC1060P470C",
+            "date": "2026-12-05"
+        }
+    }
+}

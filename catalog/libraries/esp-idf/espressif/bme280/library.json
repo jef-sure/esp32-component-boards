@@ -1,0 +1,68 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "library",
+    "ecosystem": "esp-idf",
+    "owner": "espressif",
+    "name": "bme280",
+    "title": "bme280",
+    "url": "https://github.com/espressif/esp-iot-solution/tree/master/components/sensors/pressure/bme280",
+    "license": "Apache-2.0",
+    "install": [
+        {"via": "registry"},
+        {
+            "via": "git",
+            "url": "https://github.com/espressif/esp-iot-solution.git",
+            "path": "components/sensors/pressure/bme280"
+        }
+    ],
+    "described": "0.1.1",
+    "description": "The BME280 driver of esp-iot-solution, on espressif/i2c_bus.",
+    "adapter": {
+        "version": "~0.1.1",
+        "symbol": "BOARD_SENSOR_BME280",
+        "with": ["esp-idf/espressif/i2c_bus"],
+        "requires": ["esp_driver_i2c"],
+        "headers": ["board_sensor_bme280.h"],
+        "public": "boards_bme280.h",
+        "sources": {"BOARD_SENSOR_BME280": ["board_sensor_bme280.c"]},
+        "notes": "0.1.1 of 2024-12-23 is the newest in the registry; the adapter wraps the I2C master of the board in i2c_bus once a port and never deletes that bus."
+    },
+    "chips": {
+        "bme280": {
+            "header": "bme280.h",
+            "on": ["i2c"],
+            "init": [
+                {
+                    "call": "bme280_create",
+                    "args": ["{i2c_bus}", "{address}"],
+                    "returns": "bme280_handle_t",
+                    "ok": {"not": "NULL"},
+                    "notes": "It adds the device to the i2c_bus at the clock of that bus and does not talk to the chip."
+                },
+                {
+                    "call": "bme280_default_init",
+                    "args": ["{sensor}"],
+                    "returns": "esp_err_t",
+                    "ok": {"equals": "ESP_OK"},
+                    "notes": "It reads the chip ID and fails with ESP_FAIL, logging it at the level of information, unless it is 0x60, so a BMP280 is refused; then a soft reset, 300 ms, the calibration, and normal mode at 16x oversampling of all three with 0.5 ms standby."
+                }
+            ],
+            "supports": {"variants": ["bme280"]},
+            "notes": [
+                "bme280_handle_t is a void *.",
+                "bme280_read_temperature, bme280_read_pressure and bme280_read_humidity each read the chip; pressure and humidity read the temperature first. Pressure comes in hPa, humidity in %RH, temperature in C.",
+                "bme280_create does not check its calloc."
+            ],
+            "adapter": {"kind": "bme280", "function": "board_glue_sensor_bme280_start"}
+        }
+    },
+    "checked": {
+        "api": {
+            "level": "vendor-code",
+            "source": "include/bme280.h, bme280.c and idf_component.yml of espressif__bme280-v0.1.1.zip of the registry (2024-12-23, esp-iot-solution 1f4206c)",
+            "date": "2026-12-05"
+        }
+    },
+    "versions": {"0.1.1": {"requires": {"esp-idf/espressif/i2c_bus": "*"}, "platforms": {"esp_idf": ">=4.4"}}}
+}

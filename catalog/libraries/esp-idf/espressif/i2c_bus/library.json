@@ -14,9 +14,15 @@
     ],
     "described": "1.5.2",
     "description": "The I2C layer of the sensor drivers of esp-iot-solution: a bus by port and the devices on it, over the I2C driver of ESP-IDF.",
+    "adapter": {
+        "version": ">=1.3.0,<2.0.0",
+        "symbol": "BOARD_SENSOR_BME280",
+        "notes": "It comes with the adapter of espressif/bme280. 1.3.0 is the first that takes the master a port already has on ESP-IDF 5.3 and later."
+    },
     "notes": [
         "From 1.3.0, on ESP-IDF 5.3 and later, i2c_bus_create takes the master a port already has (i2c_master_get_bus_handle), so its devices share the bus the board started.",
-        "i2c_bus_delete of a bus no device of i2c_bus uses calls i2c_driver_deinit of the port, which would take the board's bus away. In 1.5.2, while devices remain, it returns without giving back its mutex."
+        "i2c_bus_delete of a bus no device of i2c_bus uses calls i2c_driver_deinit of the port, which would take the board's bus away. In 1.5.2, while devices remain, it returns without giving back its mutex.",
+        "In 1.5.2 i2c_bus_create on a port that has a master makes a new mutex and sets the count of its devices to 0 at every call, and i2c_bus_device_create returns NULL without giving back the mutex when the device cannot be added."
     ],
     "checked": {
         "api": {

@@ -17,6 +17,10 @@ dependencies:
     version: "^1.0.6"
     matches:
       - if: "$CONFIG{BOARD_TOUCH_XPT2046} == 1"
+  espressif/bme280:
+    version: "~0.1.1"
+    matches:
+      - if: "$CONFIG{BOARD_SENSOR_BME280} == 1"
   espressif/esp_codec_dev:
     version: "~1.6.2"
     matches:
@@ -43,6 +47,10 @@ dependencies:
       - if: "$CONFIG{BOARD_RADIO_ESP_HOSTED} == 1"
     rules:
       - if: "idf_version <6.1"
+  espressif/i2c_bus:
+    version: ">=1.3.0,<2.0.0"
+    matches:
+      - if: "$CONFIG{BOARD_SENSOR_BME280} == 1"
   jef-sure/dgx:
     version: ">=0.10.12,<0.13.0"
     matches:
@@ -59,6 +67,10 @@ dependencies:
     version: ">=1.2.7,<1.2.8"
     matches:
       - if: "$CONFIG{BOARD_SENSOR_AHTXX} == 1"
+  k0i05/esp_bmp280:
+    version: "~1.2.7"
+    matches:
+      - if: "$CONFIG{BOARD_SENSOR_BMP280} == 1"
   # boards: end of generated
 
 tags:

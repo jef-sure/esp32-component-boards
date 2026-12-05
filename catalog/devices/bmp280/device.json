@@ -1,0 +1,29 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "device",
+    "name": "bmp280",
+    "title": "Bosch BMP280",
+    "class": "sensor",
+    "maker": "bosch",
+    "part": "BMP280",
+    "on": {"i2c": {"address_try": ["0x76", "0x77"], "hz": 400000}, "spi": {"hz": 10000000}},
+    "provides": {
+        "temperature": {"unit": "C", "specified": [-40, 85], "accuracy": [{"from": 0, "to": 65, "plus_minus": 1}]},
+        "pressure": {"unit": "hPa", "specified": [300, 1100], "accuracy": [{"from": 300, "to": 1100, "plus_minus": 1}]}
+    },
+    "notes": [
+        "VDD 1.71 to 3.6 V, VDDIO 1.2 to 3.6 V, at most 4.25 V on either; an interface pin at most VDDIO + 0.3 V.",
+        "CSB at VDDIO selects I2C; CSB low at power-up selects SPI until the next power-up. On I2C, SDO to GND gives 0x76 and SDO to VDDIO gives 0x77; SDO must not float.",
+        "Its chip ID (register 0xD0) is 0x58; the BME280, which adds humidity, reads 0x60. Modules sold as GY-BME/PMP280 carry either.",
+        "I2C up to 3.4 MHz in its high-speed mode, which the I2C of an ESP32 does not run: 400 kHz here. SPI up to 10 MHz, mode 0 or 3.",
+        "Ready for its first command 2 ms after power-up.",
+        "The accuracy of pressure is at 0 to 65 C, ±1.7 hPa at -20 to 0 C; of temperature ±0.5 C at 25 C."
+    ],
+    "checked": {
+        "facts": {
+            "level": "datasheet",
+            "source": "BMP280 Data sheet, BST-BMP280-DS001-26, revision 1.26 (October 2021) of Bosch Sensortec: the key parameters, Tables 2 and 3, sections 4.3.1 (chip_id), 5.1 (CSB) and 5.2 (the I2C address)"
+        }
+    }
+}

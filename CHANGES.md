@@ -10,6 +10,11 @@
   on a board of the program, started this way and measured. A sensor no adapter starts is in the table too: its start
   returns `false` and the log says so. The glue of a board made by an older version has no table of sensors and links,
   with no sensors.
+- The BME280 by espressif/bme280 0.1.1, which comes with espressif/i2c_bus from 1.3.0, the version that takes the I2C
+  master a port has: `boards_bme280.h`, `board_bme280()`. The BMP280 by k0i05/esp_bmp280 1.2.7: `boards_esp_bmp280.h`,
+  `board_bmp280()`. Each library refuses the other chip by its ID, and the log says so. Built with ESP-IDF 6.1 and 5.5.5
+  and run on a JC3248W535 with none wired, where the start returned `false`; not tried with a sensor yet. The catalog has
+  both chips, from the datasheets of Bosch.
 - The catalog has the Aosong AHT10 and AHT20, the AHT10 module (four holes, pads for 0x38 or 0x39) and the libraries
   k0i05/esp_ahtxx, k0i05/esp_type_utils, espressif/aht20 and espressif/i2c_bus.
 - The addresses a layer gives, one in `address` or several in `address_try`, replace both forms of the layer beneath:

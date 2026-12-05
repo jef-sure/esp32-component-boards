@@ -1,0 +1,62 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "library",
+    "ecosystem": "esp-idf",
+    "owner": "k0i05",
+    "name": "esp_bmp280",
+    "title": "esp_bmp280",
+    "url": "https://github.com/K0I05/ESP32-S3_ESP-IDF_COMPONENTS/tree/main/components/peripherals/i2c/esp_bmp280",
+    "license": "MIT",
+    "install": [
+        {"via": "registry"},
+        {
+            "via": "git",
+            "url": "https://github.com/K0I05/ESP32-S3_ESP-IDF_COMPONENTS.git",
+            "path": "components/peripherals/i2c/esp_bmp280"
+        }
+    ],
+    "described": "1.2.7",
+    "description": "A driver of the Bosch BMP280 on the I2C master driver of ESP-IDF.",
+    "adapter": {
+        "version": "~1.2.7",
+        "symbol": "BOARD_SENSOR_BMP280",
+        "requires": ["esp_driver_i2c"],
+        "headers": ["board_sensor_bmp280.h"],
+        "public": "boards_esp_bmp280.h",
+        "sources": {"BOARD_SENSOR_BMP280": ["board_sensor_bmp280.c"]},
+        "notes": "1.2.7 is the newest in the registry."
+    },
+    "chips": {
+        "bmp280": {
+            "header": "bmp280.h",
+            "on": ["i2c"],
+            "init": [
+                {
+                    "call": "bmp280_init",
+                    "args": ["{i2c_bus}", "{config}", "{handle}"],
+                    "returns": "esp_err_t",
+                    "ok": {"equals": "ESP_OK"},
+                    "notes": "bmp280_config_t holds the address, the clock of the device and the mode, filter, oversampling and standby; I2C_BMP280_CONFIG_DEFAULT is 0x77, 100 kHz, normal mode at 4x with 250 ms standby. It waits 25 ms, probes the address, adds the device, reads the chip ID and fails with ESP_ERR_INVALID_VERSION unless it is 0x58, so a BME280 is refused; then a reset and the calibration. It removes the device on an error after adding it."
+                }
+            ],
+            "supports": {"variants": ["bmp280"]},
+            "notes": [
+                "bmp280_get_measurements polls the status until data is ready, then gives temperature in C and pressure in Pa, not hPa.",
+                "bmp280_handle_t is a pointer to struct bmp280_context_t."
+            ],
+            "adapter": {"kind": "bmp280", "function": "board_glue_sensor_bmp280_start"}
+        }
+    },
+    "notes": [
+        "It takes the i2c_master_bus_handle_t of a bus already started and adds its own device to it; bmp280_delete removes that device and leaves the bus."
+    ],
+    "checked": {
+        "api": {
+            "level": "vendor-code",
+            "source": "include/bmp280.h, bmp280.c and idf_component.yml of k0i05__esp_bmp280-v1.2.7.zip of the registry (2025-08-29)",
+            "date": "2026-12-05"
+        }
+    },
+    "versions": {"1.2.7": {"requires": {"esp-idf/k0i05/esp_type_utils": ">=1.0.0"}, "platforms": {"esp_idf": ">5.3.0"}}}
+}

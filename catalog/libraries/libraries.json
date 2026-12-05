@@ -8422,11 +8422,12 @@
             "chips": ["bh1750"]
         },
         "esp-idf/espressif/bme280": {
-            "title": "espressif/bme280",
+            "title": "bme280",
             "version": "0.1.1",
             "repository": "https://github.com/espressif/esp-iot-solution/tree/master/components/sensors/pressure/bme280",
             "platforms": ["esp_idf"],
-            "chips": ["bme280"]
+            "chips": ["bme280"],
+            "requires": ["esp-idf/espressif/i2c_bus"]
         },
         "esp-idf/espressif/bmi270": {
             "title": "espressif/bmi270",
@@ -8936,6 +8937,14 @@
             "repository": "https://github.com/K0I05/ESP32-S3_ESP-IDF_COMPONENTS/tree/main/components/peripherals/i2c/esp_ahtxx",
             "platforms": ["esp_idf"],
             "chips": ["aht10", "aht20"],
+            "requires": ["esp-idf/k0i05/esp_type_utils"]
+        },
+        "esp-idf/k0i05/esp_bmp280": {
+            "title": "esp_bmp280",
+            "version": "1.2.7",
+            "repository": "https://github.com/K0I05/ESP32-S3_ESP-IDF_COMPONENTS/tree/main/components/peripherals/i2c/esp_bmp280",
+            "platforms": ["esp_idf"],
+            "chips": ["bmp280"],
             "requires": ["esp-idf/k0i05/esp_type_utils"]
         },
         "esp-idf/k0i05/esp_type_utils": {

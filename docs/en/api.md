@@ -384,9 +384,14 @@ if (board_sensor_start(BOARD_ROLE_HUMIDITY, &sensor)) {
 | Chip | Library | Header | Handle |
 |---|---|---|---|
 | AHT10, AHT20 | `k0i05/esp_ahtxx` 1.2.7 | `boards_esp_ahtxx.h` | `board_aht10()`, `board_aht20()`: `ahtxx_handle_t` |
+| BME280 | `espressif/bme280` 0.1.1, on `espressif/i2c_bus` | `boards_bme280.h` | `board_bme280()`: `bme280_handle_t`; pressure in hPa |
+| BMP280 | `k0i05/esp_bmp280` 1.2.7 | `boards_esp_bmp280.h` | `board_bmp280()`: `bmp280_handle_t`; pressure in Pa |
 
 A handle function returns `NULL` for a sensor of another chip or one not started. The AHT10 started this way on an
-AHT10 module on P3 of the JC3248W535 and measured through `ahtxx_get_measurement`.
+AHT10 module on P3 of the JC3248W535 and measured through `ahtxx_get_measurement`. The BME280 and the BMP280 have the
+same registers and tell themselves apart only by their chip ID, 0x60 and 0x58, and each library refuses the other chip:
+the log of a refused start says so. Their adapters were built with ESP-IDF 6.1 and 5.5.5; with no such sensor wired, the
+start returns `false` and the log says that nothing answers; with a sensor they were not tried yet.
 
 ## What to include, what to link
 
@@ -411,6 +416,12 @@ includes the adapter's header under the symbol that says the part is there:
 #endif
 #if CONFIG_BOARD_SENSOR_AHTXX
 #include "boards_esp_ahtxx.h"
+#endif
+#if CONFIG_BOARD_SENSOR_BME280
+#include "boards_bme280.h"
+#endif
+#if CONFIG_BOARD_SENSOR_BMP280
+#include "boards_esp_bmp280.h"
 #endif
 ```
 

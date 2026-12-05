@@ -146,6 +146,10 @@ def write_radio(project, local, board):
     return path
 
 
+# The 3584 bytes ESP-IDF gives app_main are too few for the loop of dgx-ui or LVGL; the project's own file may set another size.
+MAIN_STACK = "\n# The stack of app_main, in bytes\nCONFIG_ESP_MAIN_TASK_STACK_SIZE=8192\n"
+
+
 def defaults_text(project, local, board, modules, revision):
     """The defaults of one board of the project: its own, the lines of the revision of its chip, those of its modules."""
     parts = [f"# The board of this project, chosen by tools/board_select.py of jef-sure/boards: {board}"
@@ -167,6 +171,7 @@ def defaults_text(project, local, board, modules, revision):
         raise SystemExit(f"--revision {revision}: {err}; the options of {mcu['target']}: {', '.join(f'{n // 100}.{n % 100}' for n in options)}")
     if lines:
         parts.append(f"\n# What revision {revision or mcu['revision']} of the chip takes, from catalog/mcu/\n" + "\n".join(lines) + "\n")
+    parts.append(MAIN_STACK)
     buses = resolve.chain(resolve.load("boards", board)).get("buses") or {}
     for module in modules:
         text = defaults_of(module, "module")

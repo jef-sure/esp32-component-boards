@@ -203,7 +203,7 @@ fit with their wires, levels and prices, and what is not known; then it writes t
 [moving a program with boards of its own](docs/en/moving-a-program.md), [the API](docs/en/api.md),
 [modules](docs/en/modules.md), [the touch firmware](docs/en/touch-firmware.md), [the radio](docs/en/radio.md),
 [calibration](docs/en/calibration.md), [the tools](docs/en/tools.md), [the data format](docs/en/data-format.md),
-[how it works](docs/en/how-it-works.md), [adding a board](docs/en/adding-a-board.md). In Russian: [docs/ru/](docs/ru/).
+[how it works](docs/en/how-it-works.md), [adding a board](docs/en/adding-a-board.md), [for board makers](docs/en/for-board-makers.md). In Russian: [docs/ru/](docs/ru/).
 
 ## How it differs from esp-bsp and esp_board_manager
 

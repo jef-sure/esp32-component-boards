@@ -200,7 +200,7 @@ GSL3680 10,1-дюймовой платы не хранит
 [переезд программы со своими платами](docs/ru/moving-a-program.md), [API](docs/ru/api.md), [модули](docs/ru/modules.md),
 [прошивка тача](docs/ru/touch-firmware.md), [радио](docs/ru/radio.md), [калибровка](docs/ru/calibration.md),
 [инструменты](docs/ru/tools.md), [формат данных](docs/ru/data-format.md), [как это работает](docs/ru/how-it-works.md),
-[добавление платы](docs/ru/adding-a-board.md). По-английски: [docs/en/](docs/en/).
+[добавление платы](docs/ru/adding-a-board.md), [для производителей плат](docs/en/for-board-makers.md) (по-английски). По-английски: [docs/en/](docs/en/).
 
 ## Чем это отличается от esp-bsp и esp_board_manager
 

@@ -1,6 +1,6 @@
 # CHANGES
 
-## 0.2.6 (not released yet)
+## 0.2.6 (2026-12-05)
 
 - Sensors: `board_sensor_count`, `board_sensor_find(role)`, `board_sensor_start(role)` and `board_sensor_start_at`
   in `boards.h`, the roles as constants in `boards_roles.h`, made from `catalog/roles.json` (`BOARD_ROLE_HUMIDITY`,

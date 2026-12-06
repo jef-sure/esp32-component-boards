@@ -1,14 +1,15 @@
 # CHANGES
 
-## 0.2.8 (not released yet)
+## 0.2.8 (2026-12-06)
 
 - The solver wires a module of several parts, as the 2.8-inch TFT with touch and an SD slot, `tft28_ili9341_xpt2046`:
   one module serves the display block and the touch block, its parts join one bus of the board, each with its own
-  select and lines, and the card lists the wires of each part under its name, `lcd mosi`, `touch cs`. A touch asked
-  for alone brings the display it lies over. A part no block asks for is left unwired and the kit says which. Before,
-  such a module fitted no board: the kit wrote the wiring of a module as a whole, which a module of several parts
-  does not take. Built for an ESP32 DevKit and an ESP32-C3-Zero from the boards of the program the solver wrote, with
-  ESP-IDF 6.1; not flashed, and the module itself is not tried on hardware.
+  select and lines, and the card lists the wires of every part that is wired. A touch asked for alone brings the
+  display it lies over. A part no block asks for is left unwired and the kit says which. Before, such a module fitted
+  no board: the kit wrote the wiring of a module as a whole, which a module of several parts does not take. Built for
+  an ESP32 DevKit and an ESP32-C3-Zero from the boards of the program the solver wrote, with ESP-IDF 6.1;
+  `examples/hello_ui` with dgx-ui 0.1.17 builds on that board of the DevKit too, for the chip and for the computer.
+  Not flashed, and the module itself is not tried on hardware.
 - A part of a module left unwired: `"used": false` on a part that joins no bus of the board. It is on no bus, the
   rules ask no bus and no lines of it, and the glue does not start it. The parts that are wired then name their buses
   themselves, without `on` of the module.
@@ -21,9 +22,9 @@
   catalog.
 - A part of a module names the contact each of its lines is on, `contacts`, by the label a connector of the module
   has in `pins`, and the card of a kit names the wires by these labels: `SDI(MOSI)`, `T_DIN` and `T_CS` to their
-  GPIOs for `tft28_ili9341_xpt2046`, where it said `lcd mosi`, `touch mosi` and `touch cs`. A contact two parts share
-  is one wire. The rule `contact_exists` refuses a module that names a contact none of its connectors has. A line
-  with no contact named is shown by its own name, as before.
+  GPIOs for `tft28_ili9341_xpt2046`. A contact two parts share is one wire. The rule `contact_exists` refuses a module
+  that names a contact none of its connectors has. A line with no contact named is shown by its own name, as before,
+  and in a module of several parts with the name of its part before it, as `touch int`.
 - Thirteen more modules name their contacts: the SPI displays whose silkscreen says SCL and SDA, or CLK and DIN, for
   the clock and the data of the bus, RES or RST for the reset and BLK for the backlight; the 12864 in serial mode, RS
   the select, R/W the data and E the clock; the bare 2004; the MAX7219 matrix; the WS2812B panel, IN; and the LD2410C

@@ -1,6 +1,6 @@
 # CHANGES
 
-## 0.2.7 (not released yet)
+## 0.2.7 (2026-12-06)
 
 - The solver puts a module fed by the board on a connector that holds a ground, a supply it takes and the GPIOs of its
   bus, when the free GPIOs it would take first come out on a connector with no ground, and feeds the module from that
@@ -28,6 +28,8 @@
   comes with it. The connectors of the modules of the catalog name their families, and the holes and castellated edges
   of the ESP32-C3-Zero, the ESP32-S3-Zero, the ESP32-C6 Super Mini and the boards with an OLED are holes of the 2.54 mm
   header: the card says to solder into them.
+- `docs/en/for-board-makers.md`: what the component and its catalog give a company that makes ESP32 boards, what
+  helps to support its boards, and how data from it is used.
 
 ## 0.2.6 (2026-12-05)
 

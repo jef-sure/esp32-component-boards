@@ -1255,6 +1255,10 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
     // the other when they differ, and the holes of the module to solder.
     function cableLines(board, wiring, picks) {
         const lines = [];
+        // the connectors of the board with holes that the wires of the kit come out on, each said once
+        const soldered = new Set(wiring.flatMap((item) => item.lines.map((wire) => Object.keys(board.connectors ?? {})
+            .find((name) => wire.where?.startsWith(`${name},`))).filter((name) => board.connectors?.[name]?.holes)));
+        for (const name of soldered) lines.push({ level: 'do', text: t('{0} of the board is holes: solder in a header, or the wires themselves', name) });
         const familyOf = (connector) => {
             const record = catalog.connectors[connector?.of];
             return record?.family ? catalog.connectors[record.family] : record;

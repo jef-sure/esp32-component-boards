@@ -81,14 +81,20 @@
         }
     ],
     "connectors": {
-        "JP1": {"type": "2.54 mm holes, 8 pins", "pins": [10, 9, 8, 7, 6, 5, 4, 3]},
-        "JP2": {"type": "2.54 mm holes, 8 pins", "pins": ["VUSB", "GND", "VCC", 20, 21, 2, 1, 0]}
+        "JP1": {"type": "8 pins", "of": "header_2_54", "holes": {}, "pins": [10, 9, 8, 7, 6, 5, 4, 3]},
+        "JP2": {"type": "8 pins", "of": "header_2_54", "holes": {}, "pins": ["VUSB", "GND", "VCC", 20, 21, 2, 1, 0]}
     },
     "images": {
         "front": {"file": "front.webp", "source": "a photo by Anton of his board, 2026-11-06", "shows": "front"},
         "back": {"file": "back.webp", "source": "a photo by Anton of his board, 2026-11-06", "shows": "back"}
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.JP1.of", "connectors.JP1.holes", "connectors.JP2.of", "connectors.JP2.holes"],
+            "source": "the pitch and the holes the type of the connector gave: no document of the board names its family",
+            "date": "2026-12-06"
+        },
         "pins": {
             "level": "schematic",
             "covers": ["buses", "devices", "power", "connectors"],

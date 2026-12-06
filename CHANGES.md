@@ -25,7 +25,9 @@
 - The card of a kit names the cable from the family of the connector of the board to that of the module when all the
   wires of the module come out on one connector and the families differ, and the holes of a module to solder: a
   connector of a module with `holes` takes a header or the wires soldered in, and `holes.header` says whether a header
-  comes with it. The connectors of the modules of the catalog name their families.
+  comes with it. The connectors of the modules of the catalog name their families, and the holes and castellated edges
+  of the ESP32-C3-Zero, the ESP32-S3-Zero, the ESP32-C6 Super Mini and the boards with an OLED are holes of the 2.54 mm
+  header: the card says to solder into them.
 
 ## 0.2.6 (2026-12-05)
 

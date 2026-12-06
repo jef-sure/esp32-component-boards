@@ -46,7 +46,9 @@
     ],
     "connectors": {
         "P15": {
-            "type": "castellated holes, 2.54 mm, 18 along two edges",
+            "type": "castellated, 18 along two edges",
+            "of": "header_2_54",
+            "holes": {},
             "pins": [43, 44, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, "3V3", "GND", "5V"],
             "edges": [{"edge": "top", "from": "left", "count": 9}, {"edge": "bottom", "from": "right", "count": 9}]
         },
@@ -58,6 +60,12 @@
         "back": {"file": "back.webp", "source": "a photo by Anton of his board, 2026-11-02", "shows": "back"}
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.P15.of", "connectors.P15.holes"],
+            "source": "the pitch and the holes the type of the connector gave: no document of the board names its family",
+            "date": "2026-12-06"
+        },
         "pins": {
             "level": "schematic",
             "source": "ESP32-S3-Zero-Sch.pdf of Waveshare, files.waveshare.com/wiki/ESP32-S3-Zero",

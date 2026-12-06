@@ -331,6 +331,7 @@ LANGUAGES.ru = {
         '{0}: a cable from {1} {2}P, {3} of the board, to {4}, {5} of the module': '{0}: кабель с {1} {2}P, {3} платы, на {4}, {5} модуля',
         '{0}: {1} is holes: solder in the header that comes with it, or the wires themselves': '{0}: {1} — отверстия: впаять гребёнку из комплекта или сами провода',
         '{0}: {1} is holes: solder in a header, or the wires themselves': '{0}: {1} — отверстия: впаять гребёнку или сами провода',
+        '{0} of the board is holes: solder in a header, or the wires themselves': '{0} платы — отверстия: впаять гребёнку или сами провода',
         '{0}: its lines and its supply do not all come out on one {1}': '{0}: его линии и питание не выходят все на один {1}',
         'top edge': 'верхний край',
         'bottom edge': 'нижний край',

@@ -470,7 +470,7 @@ a number. The module takes the GPIOs of the connector found and its supply and g
 A board with no connector of that name, or none that holds the lines and the supply, does not fit, and refusals say why.
 When all the wires of a module come out on one connector of the board, the card names the cable from its family to that
 of the connector of the module, as "a cable from HC 1.25 mm 4P, P3 of the board, to 2.54 mm header, J1 of the module",
-and the holes of the module to solder.
+and the holes to solder, of the module and of the board.
 
 A name is looked up on the board first because shops copy the specification, and the specification may name another
 family than the schematic: the specification of the JC3248W535 calls its HC 1.25 connectors `JST1.25 4P`, and the

@@ -1,0 +1,5 @@
+{
+    "title": "An AHT10 module on the ESP32-C3-Zero, whose contacts are castellated holes: the card says to solder a header or the wires into the holes of the board, and into those of the module",
+    "answers": {"blocks": [{"role": "humidity", "name": "climate", "part": "aht10_module"}]},
+    "says": "header of the board is holes: solder in a header, or the wires themselves"
+}

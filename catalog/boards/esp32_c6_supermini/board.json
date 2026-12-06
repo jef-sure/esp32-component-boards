@@ -77,12 +77,16 @@
     ],
     "connectors": {
         "H1": {
-            "type": "castellated holes, 2.54 mm, 10",
+            "type": "castellated, 10",
+            "of": "header_2_54",
+            "holes": {},
             "pins": [7, 6, 5, 4, 3, 2, 1, 0, 17, 16],
             "edges": [{"edge": "bottom", "from": "right", "count": 10}]
         },
         "H2": {
-            "type": "castellated holes, 2.54 mm, 10",
+            "type": "castellated, 10",
+            "of": "header_2_54",
+            "holes": {},
             "pins": ["VBUS", "GND", "3V3", 20, 19, 18, 15, 14, 9, 8],
             "edges": [{"edge": "top", "from": "left", "count": 10}]
         },
@@ -94,6 +98,12 @@
         "back": {"file": "back.webp", "source": "a photo by Anton of his board, 2026-11-06", "shows": "back"}
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.H1.of", "connectors.H1.holes", "connectors.H2.of", "connectors.H2.holes"],
+            "source": "the pitch and the holes the type of the connector gave: no document of the board names its family",
+            "date": "2026-12-06"
+        },
         "pins": {
             "level": "schematic",
             "covers": ["devices", "power", "connectors"],

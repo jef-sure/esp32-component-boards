@@ -69,6 +69,13 @@ if (dgx_di_calibrate_measure(board_dgx_di_device(&touch), board_dgx_screen(&disp
 попадают в `measured_with`:
 `python3 tools/board_calibration.py <board> touch esp-idf/jef-sure/dgx-di=0.1.4 < log.txt`. Затем
 запустите `tools/boards_gen.py --all` и соберите.
+
+Плате программы, из её `components/local-boards`, нужен `--project` с папкой программы. Тач модуля называется
+так же, как на плате, `<использование>_<часть>`, и его калибровка попадает в это использование модуля:
+`python3 tools/board_calibration.py <board> display_touch --project . < log.txt`, затем
+`tools/board_select.py <board> .` и сборка. Тач платы, которую программа расширяет, получает слой в плате
+программы; каталог не меняется.
+
 `off_tenths` и `left_tenths` в записи говорят, насколько касания отклонялись без калибровки и с ней,
 в десятых долях пикселя, по данным измерения.
 

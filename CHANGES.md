@@ -15,6 +15,10 @@
 - The touch of `tft28_ili9341_xpt2046` has a placeholder calibration, the range of the controller spread over the
   glass, so a board with this module builds before its touch is measured. A kit says of any touch whose calibration
   is a placeholder that it is to be measured on the board, as that of the Sunton ESP32-8048S070C.
+- `tools/board_calibration.py` takes `--project` with the folder of a program and writes into a board of that program:
+  the calibration of the touch of a module, named `<use>_<part>` as on the board, goes into that use of the module,
+  and that of a touch of the board the program extends into a layer over it. Before, it wrote only into a board of the
+  catalog.
 
 ## 0.2.7 (2026-12-06)
 

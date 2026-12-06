@@ -43,7 +43,7 @@
                     {
                         "rule": "the newest",
                         "measured": false,
-                        "notes": "A placeholder: the range of the controller spread over the glass, its axes taken as those of the display. Measure the module with dgx_di_calibrate_measure and put the places in the board of the program.",
+                        "notes": "A placeholder: the range of the controller spread over the glass, its axes taken as those of the display. Measure the module with dgx_di_calibrate_measure and give the log to tools/board_calibration.py with --project.",
                         "x_max": 4095,
                         "y_max": 4095,
                         "width": 240,

@@ -728,8 +728,8 @@ def activity_problems():
 
 def calibration_problems():
     """tools/board_calibration.py on the log of a measurement of three rounds, of the JC4880P443C: the places are the
-    medians of all the touches, the figures those of the last calibration logged, and a placeholder gives way; and on
-    the log of a round measure, of the AMOLED-1.32."""
+    medians of all the touches, the figures those of the last calibration logged, and a placeholder gives way; on
+    the log of a round measure, of the AMOLED-1.32; and where a calibration goes in the file of a board."""
     import board_calibration
     text = (TESTS / "calibration_jc4880p443c.log").read_text()
     cal = board_calibration.parse(text)
@@ -747,6 +747,14 @@ def calibration_problems():
     entry = board_calibration.entry_of(board_calibration.parse(text), text)
     if (entry["left_up"], entry["up"]) != ({"meant": [90, 90], "device": [376, 374]}, {"meant": [233, 30], "device": [221, 438]}):
         problems.append(f"board_calibration.py on a round measure: left_up {entry['left_up']}, up {entry['up']}, not the medians of the log")
+    # the place of a calibration: the device of the board, the part of a module in its use, a layer over the board extended
+    own = {"devices": {"touch": {"chip": "xpt2046"}}}
+    used = {"extends": "esp32_devkit", "modules": {"tft": {"module": "tft_with_touch"}}}
+    layered = {"extends": "cyd_s028r"}
+    places = (board_calibration.place_of(own, "touch") is own["devices"]["touch"], board_calibration.place_of(used, "tft_touch") is used["modules"]["tft"]["devices"]["touch"],
+              board_calibration.place_of(layered, "touch") is layered["devices"]["touch"], board_calibration.place_of({"devices": {}}, "touch") is None)
+    if not all(places):
+        problems.append(f"board_calibration.py: the places of a calibration, of a device, a part of a module, a layer and none: {places}")
     return problems
 
 

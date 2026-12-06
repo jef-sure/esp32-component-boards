@@ -69,6 +69,13 @@ the name of its touch panel in the data, `touch` when none is given, and the ver
 with, which go into `measured_with`:
 `python3 tools/board_calibration.py <board> touch esp-idf/jef-sure/dgx-di=0.1.4 < log.txt`. Then run
 `tools/boards_gen.py --all` and build.
+
+A board of a program, in its `components/local-boards`, takes `--project` with the folder of the program. The
+touch of a module is named as on the board, `<use>_<part>`, and its calibration goes into that use of the module:
+`python3 tools/board_calibration.py <board> display_touch --project . < log.txt`, then
+`tools/board_select.py <board> .` and build. A touch of the board the program extends gets a layer in the board
+of the program; the catalog is not changed.
+
 `off_tenths` and `left_tenths` of the entry say how far off the touches were without and with the
 calibration, in tenths of a pixel, as the measurement found them.
 

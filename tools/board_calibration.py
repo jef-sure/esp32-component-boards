@@ -6,7 +6,13 @@ on stdin: the places come from its touches. A text
 with only the C initializer gives places worked back from it.
 
     python3 tools/board_calibration.py BOARD [TOUCH [LIBRARY=VERSION ...]] < log.txt
+
+With --project the board is one of that program, in its components/local-boards. TOUCH is the name of the touch on
+the board: a part of a module is <use>_<part>, as display_touch, and its calibration goes into that use.
+
+    python3 tools/board_calibration.py BOARD display_touch --project PROJECT_DIR < log.txt
 """
+import argparse
 import json
 import pathlib
 import re
@@ -117,21 +123,44 @@ def with_measured(calibrations, entry):
     return [kept for kept in calibrations if kept.get("measured", True)] + [entry]
 
 
+def place_of(doc, touch):
+    """Where the calibrations of a touch go in the file of a board: its device there, a part of a module of the board, or
+    a layer over a device of the board it extends. None when the file has no place for it."""
+    if touch in (doc.get("devices") or {}):
+        return doc["devices"][touch]
+    for use, entry in (doc.get("modules") or {}).items():
+        part = touch[len(use) + 1:]
+        if touch.startswith(f"{use}_") and "module" in entry and part in (resolve.chain(resolve.load("modules", entry["module"])).get("devices") or {}):
+            return entry.setdefault("devices", {}).setdefault(part, {})
+    if doc.get("extends"):
+        return doc.setdefault("devices", {}).setdefault(touch, {})
+    return None
+
+
 def main():
-    if len(sys.argv) < 2:
-        raise SystemExit(__doc__)
-    path = ROOT / "catalog" / "boards" / sys.argv[1] / "board.json"
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("board")
+    parser.add_argument("touch", nargs="?", default="touch", help="the touch panel of the board, touch when none is given")
+    parser.add_argument("measured_with", nargs="*", metavar="LIBRARY=VERSION", help="what it was measured with")
+    parser.add_argument("--project", type=pathlib.Path, help="the program whose components/local-boards holds the board")
+    args = parser.parse_args()
+    root = resolve.add_project(args.project) if args.project else ROOT / "catalog"
+    path = root / "boards" / args.board / "board.json"
+    if not path.exists():
+        raise SystemExit(f"{path}: not there")
     board = json.loads(path.read_text())
-    touch = sys.argv[2] if len(sys.argv) >= 3 else "touch"
-    if touch not in board.get("devices", {}):
-        raise SystemExit(f"{path}: no device {touch}")
-    measured = dict(arg.split("=", 1) for arg in sys.argv[3:])
+    # what the board has of the touch, with what its module and the board it extends say
+    device = resolve.resolve(board)["devices"].get(args.touch)
+    place = place_of(board, args.touch)
+    if not device or "touch" not in device["classes"] or place is None:
+        raise SystemExit(f"{path}: no touch panel {args.touch}")
+    measured = dict(arg.split("=", 1) for arg in args.measured_with)
     text = sys.stdin.read()
     head = {"rule": "the newest", **({"measured_with": measured} if measured else {})}
-    config = board["devices"][touch].setdefault("config", {})
-    config["calibrations"] = with_measured(config.get("calibrations") or [], {**head, **entry_of(parse(text), text)})
+    place.setdefault("config", {})["calibrations"] = with_measured(device.get("config", {}).get("calibrations") or [], {**head, **entry_of(parse(text), text)})
     path.write_text(resolve.dump(board) + "\n")
-    print(f"{path.relative_to(ROOT)}: the calibration of {touch} written; now tools/boards_gen.py --all")
+    after = f"tools/board_select.py {args.board} {args.project}" if args.project else "tools/boards_gen.py --all"
+    print(f"{path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}: the calibration of {args.touch} written; now {after}")
     return 0
 
 

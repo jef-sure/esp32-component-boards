@@ -76,6 +76,11 @@ no buses. Its `on` names only the kind of bus: the wiring is the board's.
 }
 ```
 
+A part names the contact of the module each of its lines is on in `contacts`, by the label a connector of the
+module has in `pins`: `"contacts": {"mosi": "SDA", "sclk": "SCL", "rst": "RES", "backlight": "BLK"}` for a display
+whose silkscreen says SDA and SCL of an SPI bus. The card of a kit then names each wire as the module does, `SDA` to
+GPIO 23, and not by the line, `mosi`. A line with no contact named is shown by its own name.
+
 The glue of the board defines `board_character_display_init` for it. `src/board_display_none.c` has
 that function too, returning `false`, but under `#if !CONFIG_BOARD_DISPLAY_HD44780`, so on a board
 with such a display the glue's function is the one that links.

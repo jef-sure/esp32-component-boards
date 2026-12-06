@@ -25,6 +25,15 @@
         "lcd": {
             "chip": "ili9341",
             "on": {"spi": {"lines": ["dc", "rst", "backlight"]}},
+            "contacts": {
+                "mosi": "SDI(MOSI)",
+                "miso": "SDO(MISO)",
+                "sclk": "SCK",
+                "cs": "CS",
+                "dc": "DC",
+                "rst": "RESET",
+                "backlight": "LED"
+            },
             "logic": "VCC3.3",
             "config": {
                 "primary": true,
@@ -37,6 +46,7 @@
         "touch": {
             "chip": "xpt2046",
             "on": {"spi": {"lines": ["int"]}},
+            "contacts": {"mosi": "T_DIN", "miso": "T_DO", "sclk": "T_CLK", "cs": "T_CS", "int": "T_IRQ"},
             "logic": "VCC3.3",
             "config": {
                 "over": "lcd",
@@ -60,6 +70,7 @@
         "sd": {
             "class": "storage",
             "on": {"sdspi": {}},
+            "contacts": {"mosi": "SD_MOSI", "miso": "SD_MISO", "sclk": "SD_SCK", "cs": "SD_CS"},
             "logic": "VCC3.3",
             "config": {"media": "sd"},
             "notes": "CS, MOSI and CLK of the card go through 1 kOhm."

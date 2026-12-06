@@ -162,6 +162,7 @@ speaker of the board sounds comfortable with its hardware as the component sets 
 | `needs` | what the program needs of the library, as things of its `supports` |
 | `firmware_version` | the firmware of this device, when it is not the newest described |
 | `used` | `false`: a project leaves this part of its board alone: its pins stay taken, no library comes for it, its `board_*_init` returns false. A part of a module with it that joins no bus of the board is left unwired |
+| `contacts` | of a part of a module: the contact of the module each line of the part is on, as `{"mosi": "SDA", "sclk": "SCL", "rst": "RES"}`: the labels its connectors have in `pins`. The card of a kit names the wires by them |
 | `maker`, `part`, `marking`, `ref`, `draw` | what it physically is, see [What is on the board](#what-is-on-the-board) |
 | `price`, `tariff`, `count` | for what is bought apart, see [Price](#price) |
 | `class` | a role or a list of roles: `display`, `touch`, `audio`, `storage`, `radio`, `network`, `nfc`, `sensor`, `io_expander`, `pmic`, `battery_adc`, `adc`, `camera`, `imu`, `rtc`, `button`, `encoder`, `keyboard`, `gamepad`, `led`, `buzzer`, `usb`, `gps`, `motor`, `i2c_mux`, `fuel_gauge`, `other` |

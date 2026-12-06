@@ -6,7 +6,7 @@
     "wiring": {
         "board": "esp32_devkit",
         "use": "display",
-        "lines": ["lcd mosi", "lcd miso", "lcd sclk", "lcd cs", "lcd dc", "lcd rst", "lcd backlight", "VCC", "GND"]
+        "lines": ["SDI(MOSI)", "SDO(MISO)", "SCK", "CS", "DC", "RESET", "LED", "VCC", "GND"]
     },
     "project": {"board": "esp32_devkit", "at": "modules.display.devices.touch", "is": {"used": false}}
 }

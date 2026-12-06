@@ -1294,18 +1294,24 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
                 pick.way.lines.forEach((line, i) => lines.push(pick.need.output ? { line: t('channel {0}', pick.need.channel + i), to: `GPIO ${gpio(line)}${i ? `, ${t('half a period later')}` : ''}` } : { line, to: `GPIO ${gpio(line)}` }));
                 return { use: pick.use, title: pick.module.title, lines: placed(board, lines) };
             }
-            // the wires of one part: the lines of its bus, its select, its own lines; named, for a part of a module of several
-            const partLines = (device, wiring, named = (line) => line) => {
+            // the wires of one part: the lines of its bus, its select, its own lines. A wire is named by the contact of the
+            // module the line is on, when the part says it; else by the line, under the name of a part of a module of several.
+            // A contact two parts share, as the data line of a display and its touch, is one wire.
+            const partLines = (device, wiring, plain = (line) => line) => {
+                const add = (line, pin) => {
+                    const wire = { line: device.contacts?.[line] ?? plain(line), to: `GPIO ${pin}` };
+                    if (!lines.some((other) => other.line === wire.line && other.to === wire.to)) lines.push(wire);
+                };
                 for (const [bus, wires] of Object.entries(wiring.on || {})) {
                     const [kind, own] = bus.split('.');
                     for (const line of KIT_BUSES[kind].lines) {
                         if (line === 'miso' && (device.logic === 'none' || device.on?.[kind]?.miso === 'nc')) continue; // it sends nothing back
                         const pin = project.buses?.[kind]?.[own]?.[line] ?? board.buses[kind][own][line].gpio;
-                        if (pin !== 'nc') lines.push({ line: named(line), to: `GPIO ${pin}` });
+                        if (pin !== 'nc') add(line, pin);
                     }
-                    for (const [line, pin] of Object.entries(wires).filter(([, value]) => typeof value === 'number')) lines.push({ line: named(line), to: `GPIO ${pin}` }); // an address is no wire
+                    for (const [line, pin] of Object.entries(wires).filter(([, value]) => typeof value === 'number')) add(line, pin); // an address is no wire
                 }
-                for (const [line, pin] of Object.entries(wiring.pins || {})) lines.push({ line: named(line), to: `GPIO ${pin?.gpio ?? pin}` });
+                for (const [line, pin] of Object.entries(wiring.pins || {})) add(line, pin?.gpio ?? pin);
             };
             // each part of a module of several has its own contacts, those of the bus too
             if (pick.module.wired) for (const part of pick.module.wired) partLines(pick.module.parts[part], project.modules[pick.use].devices[part], (line) => `${part} ${line}`);

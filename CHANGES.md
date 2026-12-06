@@ -19,6 +19,11 @@
   the calibration of the touch of a module, named `<use>_<part>` as on the board, goes into that use of the module,
   and that of a touch of the board the program extends into a layer over it. Before, it wrote only into a board of the
   catalog.
+- A part of a module names the contact each of its lines is on, `contacts`, by the label a connector of the module
+  has in `pins`, and the card of a kit names the wires by these labels: `SDI(MOSI)`, `T_DIN` and `T_CS` to their
+  GPIOs for `tft28_ili9341_xpt2046`, where it said `lcd mosi`, `touch mosi` and `touch cs`. A contact two parts share
+  is one wire. The rule `contact_exists` refuses a module that names a contact none of its connectors has. A line
+  with no contact named is shown by its own name, as before.
 - Two rules for a board written by hand. `display_start` refuses a graphics display with no
   `controls.orientation.start`: before, the generator stopped on such a display of a module with a `KeyError`.
   `unselected_on_its_bus` refuses a board that puts another device on the bus of a device with no select line,

@@ -1,0 +1,20 @@
+{
+    "expect": "lcd: its line sclk is on the contact SCK, which no connector of the module has",
+    "board": {
+        "format": "jef-sure/boards",
+        "format_version": 2,
+        "kind": "module",
+        "name": "contact_not_on_a_connector",
+        "title": "contact_not_on_a_connector",
+        "devices": {
+            "lcd": {
+                "chip": "st7789",
+                "on": {"spi": {}},
+                "contacts": {"mosi": "SDA", "sclk": "SCK"},
+                "config": {"primary": true, "panel": {"width": 240, "height": 240}, "depth_bits": 16},
+                "controls": {"orientation": {"start": {"x": "left-right", "y": "top-bottom", "swap": false}}}
+            }
+        },
+        "connectors": {"J1": {"type": "7 pins", "pins": ["GND", "VCC", "SCL", "SDA", "RES", "DC", "BLK"]}}
+    }
+}

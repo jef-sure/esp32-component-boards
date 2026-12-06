@@ -6,6 +6,21 @@
     "wiring": {
         "board": "esp32_c3_zero",
         "use": "touch_panel",
-        "lines": ["lcd mosi", "lcd miso", "lcd sclk", "lcd cs", "lcd dc", "lcd rst", "lcd backlight", "touch mosi", "touch miso", "touch sclk", "touch cs", "touch int", "VCC", "GND"]
+        "lines": [
+            "SDI(MOSI)",
+            "SDO(MISO)",
+            "SCK",
+            "CS",
+            "DC",
+            "RESET",
+            "LED",
+            "T_DIN",
+            "T_DO",
+            "T_CLK",
+            "T_CS",
+            "T_IRQ",
+            "VCC",
+            "GND"
+        ]
     }
 }

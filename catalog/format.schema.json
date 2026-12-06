@@ -413,6 +413,12 @@
         "marking": { "type": "string", "minLength": 1, "description": "What the package shows, when the part is not known." },
         "ref": { "type": "string", "minLength": 1, "description": "Its designator on the schematic, as U6." },
         "used": { "const": false, "description": "On the board, its pins taken, and no use of it: no library, no glue, its board_*_init returns false. A project says this of a part of its board it leaves alone. A part of a module with this that joins no bus of the board is left unwired." },
+        "contacts": {
+          "type": "object",
+          "description": "Of a part of a module: the contact of the module each of its lines is on, by the line: the label of that contact as a connector of the module has it in pins. A card of a kit names the wire by it. A line with none is named by itself.",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
         "count": { "type": "integer", "minimum": 1, "description": "How many of this one product takes: what has no wiring of its own, as screws and cables, or the chips of one chain on the same lines. 1 when absent." },
         "price": { "$ref": "#/$defs/price" },
         "tariff": { "$ref": "#/$defs/tariff" },

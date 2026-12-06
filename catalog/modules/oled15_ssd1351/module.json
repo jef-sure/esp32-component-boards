@@ -25,6 +25,7 @@
         "lcd": {
             "chip": "ssd1351",
             "on": {"spi": {"lines": ["dc", "rst"]}},
+            "contacts": {"mosi": "DIN", "sclk": "CLK", "cs": "CS", "dc": "DC", "rst": "RST"},
             "logic": "none",
             "config": {
                 "primary": true,
@@ -81,6 +82,12 @@
             "covers": ["devices.lcd.controls.orientation.start"],
             "source": "What the SSD1351 driver starts with. At which corner of this module the first pixel lies is not tried.",
             "date": "2026-11-13"
+        },
+        "contact_names": {
+            "level": "schematic",
+            "covers": ["devices.lcd.contacts"],
+            "source": "Waveshare, 1.5inch_RGB_OLED_Module_Schematic.pdf: contact 5 of P1 and 3 of J1, DIN on the module, is the net SDA to D1 of the panel, and contact 4 of each, CLK, the net SCK to D0.",
+            "date": "2026-12-06"
         }
     }
 }

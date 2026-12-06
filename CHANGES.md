@@ -24,6 +24,11 @@
   GPIOs for `tft28_ili9341_xpt2046`, where it said `lcd mosi`, `touch mosi` and `touch cs`. A contact two parts share
   is one wire. The rule `contact_exists` refuses a module that names a contact none of its connectors has. A line
   with no contact named is shown by its own name, as before.
+- Thirteen more modules name their contacts: the SPI displays whose silkscreen says SCL and SDA, or CLK and DIN, for
+  the clock and the data of the bus, RES or RST for the reset and BLK for the backlight; the 12864 in serial mode, RS
+  the select, R/W the data and E the clock; the bare 2004; the MAX7219 matrix; the WS2812B panel, IN; and the LD2410C
+  radar, whose UART_Tx is the Tx of the module: the card now says UART_Rx to the GPIO of the tx of the board, where it
+  said tx. `checked` of each says what the names stand on: a schematic, the page of the maker, a trial, or memory.
 - Two rules for a board written by hand. `display_start` refuses a graphics display with no
   `controls.orientation.start`: before, the generator stopped on such a display of a module with a `KeyError`.
   `unselected_on_its_bus` refuses a board that puts another device on the bus of a device with no select line,

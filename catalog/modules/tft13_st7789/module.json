@@ -11,6 +11,7 @@
         "lcd": {
             "chip": "st7789",
             "on": {"spi": {"cs": "nc", "mode": 3, "lines": ["dc", "rst", "backlight"]}},
+            "contacts": {"mosi": "SDA", "sclk": "SCL", "dc": "DC", "rst": "RES", "backlight": "BLK"},
             "logic": "none",
             "config": {
                 "primary": true,
@@ -71,6 +72,12 @@
             "covers": ["power", "devices.lcd.controls.orientation.start"],
             "source": "VCC is taken as the 3.3 V of the panel. The start is what the ST7789 driver starts with, not tried.",
             "date": "2026-11-13"
+        },
+        "contact_names": {
+            "level": "community",
+            "covers": ["devices.lcd.contacts"],
+            "source": "The labels are those of the SPI modules of lcdwiki, whose pages say SCL is the clock of the SPI bus, SDA its write data, RES the reset and BLK the backlight (www.lcdwiki.com/1.14inch_IPS_Module). No document of this module.",
+            "date": "2026-12-06"
         }
     }
 }

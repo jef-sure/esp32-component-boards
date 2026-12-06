@@ -12,7 +12,25 @@
     ],
     "do": ["VO to the wiper of a potentiometer between VDD and VSS: it sets the contrast"],
     "power": [{"name": "VDD", "source": "connector", "volts": [4.5, 5.5], "feeds": ["lcd"]}],
-    "devices": {"lcd": {"chip": "hd44780", "logic": "VDD", "config": {"primary": true, "geometry": "20x4"}}},
+    "devices": {
+        "lcd": {
+            "chip": "hd44780",
+            "contacts": {
+                "rs": "RS",
+                "en": "E",
+                "d0": "D0",
+                "d1": "D1",
+                "d2": "D2",
+                "d3": "D3",
+                "d4": "D4",
+                "d5": "D5",
+                "d6": "D6",
+                "d7": "D7"
+            },
+            "logic": "VDD",
+            "config": {"primary": true, "geometry": "20x4"}
+        }
+    },
     "connectors": {
         "header": {
             "type": "16 pins in a row",
@@ -42,7 +60,7 @@
         },
         "contacts": {
             "level": "community",
-            "covers": ["connectors"],
+            "covers": ["connectors", "devices.lcd.contacts"],
             "source": "a photo by Anton of his module, 2026-11-13: 16 contacts at the top left of the front, only 1 and 16 printed; the names between are the order of the usual 2004, which the 2004 with a backpack of the same photos prints as GND VDD VO RS RW E D0-D7 BLA BLK",
             "date": "2026-11-13"
         },

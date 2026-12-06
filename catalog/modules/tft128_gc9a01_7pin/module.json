@@ -14,6 +14,7 @@
         "lcd": {
             "chip": "gc9a01",
             "on": {"spi": {"hz": 40000000, "lines": ["dc", "rst"]}},
+            "contacts": {"mosi": "SDA", "sclk": "SCL", "cs": "CS", "dc": "DC", "rst": "RST"},
             "logic": "none",
             "config": {
                 "primary": true,
@@ -68,6 +69,12 @@
             "covers": ["devices.lcd.controls.orientation.start"],
             "source": "What the GC9A01 driver starts with; the station sets left-right, top-bottom, no swap itself, and how its module sits in the case is not written down.",
             "date": "2026-11-13"
+        },
+        "contact_names": {
+            "level": "community",
+            "covers": ["devices.lcd.contacts"],
+            "source": "The labels are those of the SPI modules of lcdwiki, whose pages say SCL is the clock of the SPI bus, SDA its write data, RES the reset and BLK the backlight (www.lcdwiki.com/1.14inch_IPS_Module). No document of this module.",
+            "date": "2026-12-06"
         }
     }
 }

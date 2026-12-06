@@ -9,6 +9,7 @@
     "devices": {
         "matrix": {
             "chip": "max7219",
+            "contacts": {"mosi": "DIN", "sclk": "CLK", "cs": "CS"},
             "logic": "none",
             "provides": {"led": {"variant": "matrix"}},
             "config": {"kind": "max7219", "count": 32}
@@ -64,6 +65,12 @@
             "source": "a photo by Anton of his module, 2026-11-13",
             "notes": "On the back, at the end with the pins: VCC GND DIN CS CLK from the top, and IN with an arrow; the other end has VCC GND DOUT CS CLK, OUT, and no pins. Each matrix has its own board, joined to the next by five bridges.",
             "date": "2026-11-13"
+        },
+        "contact_names": {
+            "level": "unchecked",
+            "covers": ["devices.matrix.contacts"],
+            "source": "The names of the pins of the MAX7219: DIN its serial data input, CLK its clock, CS its LOAD. From memory of its datasheet; no document of the module.",
+            "date": "2026-12-06"
         }
     }
 }

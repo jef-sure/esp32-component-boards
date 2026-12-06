@@ -6,12 +6,12 @@
     "title": "HLK-LD2410C radar module",
     "maker": "hi-link",
     "power": [{"name": "VCC", "source": "connector", "volts": [5, 12]}],
-    "devices": {"radar": {"chip": "ld2410c"}},
+    "devices": {"radar": {"chip": "ld2410c", "contacts": {"tx": "UART_Rx", "rx": "UART_Tx"}}},
     "connectors": {"J1": {"type": "5 pin holes", "pins": ["UART_Tx", "UART_Rx", "OUT", "GND", "VCC"]}},
     "checked": {
         "facts": {
             "level": "datasheet",
-            "source": "HLK-LD2410C datasheet: pins 1 UART_Tx, 2 UART_Rx, 3 OUT, 4 GND, 5 VCC"
+            "source": "HLK-LD2410C datasheet: pins 1 UART_Tx, 2 UART_Rx, 3 OUT, 4 GND, 5 VCC; UART_Tx is the Tx of the module, so the rx of the board is wired to it, and its tx to UART_Rx"
         }
     }
 }

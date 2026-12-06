@@ -15,6 +15,7 @@
         "lcd": {
             "chip": "st7735",
             "on": {"spi": {"hz": 10000000, "lines": ["dc", "rst", "backlight"]}},
+            "contacts": {"mosi": "SDA", "sclk": "SCL", "cs": "CS", "dc": "DC", "rst": "RES", "backlight": "BLK"},
             "logic": "none",
             "config": {
                 "primary": true,
@@ -106,6 +107,12 @@
             "covers": ["devices.lcd.controls.orientation.start"],
             "source": "What the ST7735 driver starts with for ST7735_RESOLUTION_80x160; which edge of the module was up in the trial is not written down.",
             "date": "2026-11-14"
+        },
+        "contact_names": {
+            "level": "vendor-docs",
+            "covers": ["devices.lcd.contacts"],
+            "source": "the page of the MSP0961 of lcdwiki (www.lcdwiki.com/0.96inch_IPS_Module): SCL the clock of the SPI bus, SDA its write data, RES the reset, BLK the backlight",
+            "date": "2026-12-06"
         }
     }
 }

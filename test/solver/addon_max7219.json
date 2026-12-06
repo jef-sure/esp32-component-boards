@@ -24,9 +24,9 @@
         "board": "esp32_devkit",
         "use": "wall",
         "lines": [
-            "mosi",
-            "sclk",
-            "cs",
+            "DIN",
+            "CLK",
+            "CS",
             "VCC",
             "GND"
         ]

@@ -11,7 +11,13 @@
     ],
     "power": [{"name": "V+", "source": "connector", "volts": [3.5, 5.3], "feeds": ["leds"]}],
     "devices": {
-        "leds": {"chip": "ws2812b", "logic": "V+", "provides": {"led": {"variant": "matrix"}}, "config": {"count": 64}}
+        "leds": {
+            "chip": "ws2812b",
+            "contacts": {"data": "IN"},
+            "logic": "V+",
+            "provides": {"led": {"variant": "matrix"}},
+            "config": {"count": 64}
+        }
     },
     "connectors": {
         "IN": {"type": "3 pads", "pins": ["V+", "IN", "V-"]},

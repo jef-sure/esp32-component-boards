@@ -15,6 +15,7 @@
         "lcd": {
             "chip": "st7789",
             "on": {"spi": {"lines": ["dc", "rst", "backlight"]}},
+            "contacts": {"mosi": "SDA", "sclk": "SCL", "cs": "CS", "dc": "DC", "rst": "RES", "backlight": "BLK"},
             "logic": "none",
             "config": {
                 "primary": true,
@@ -102,6 +103,12 @@
             "covers": ["devices.lcd.controls.orientation.start"],
             "source": "What the ST7789 driver starts with for ST7789_RESOLUTION_135x240, not tried.",
             "date": "2026-11-13"
+        },
+        "contact_names": {
+            "level": "vendor-docs",
+            "covers": ["devices.lcd.contacts"],
+            "source": "the page of the MSP1141 of lcdwiki (www.lcdwiki.com/1.14inch_IPS_Module): SCL the clock of the SPI bus, SDA its write data, RES the reset, BLK the backlight",
+            "date": "2026-12-06"
         }
     }
 }

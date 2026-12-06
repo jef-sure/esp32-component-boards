@@ -24,6 +24,7 @@
         "epd": {
             "chip": "ssd1680",
             "on": {"spi": {"hz": 10000000, "miso": "nc", "lines": ["dc", "rst", "busy"]}},
+            "contacts": {"mosi": "SDA", "sclk": "SCL", "cs": "CS", "dc": "D/C", "rst": "RES", "busy": "BUSY"},
             "logic": "VDD33",
             "config": {
                 "primary": true,
@@ -87,7 +88,12 @@
         "trial": {
             "level": "hardware",
             "by": "Anton",
-            "covers": ["devices.epd.chip", "devices.epd.on", "devices.epd.controls.orientation.start"],
+            "covers": [
+                "devices.epd.chip",
+                "devices.epd.on",
+                "devices.epd.controls.orientation.start",
+                "devices.epd.contacts"
+            ],
             "source": "examples/ssd1680_demo of DGX 0.10.17 on SPI3 of an ESP32 at 10 MHz: BUSY 4, RES 16, D/C 17, CS 5, SCL 18, SDA 23, VCC 3.3 V; seen right in all eight orientations and in landscape with its pins on the right, a change in 19.4 s",
             "date": "2026-11-13"
         }

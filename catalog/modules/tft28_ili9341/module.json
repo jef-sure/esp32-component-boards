@@ -11,6 +11,7 @@
         "lcd": {
             "chip": "ili9341",
             "on": {"spi": {"lines": ["dc", "rst", "backlight"]}},
+            "contacts": {"mosi": "MOSI", "miso": "MISO", "sclk": "CLK", "dc": "DC", "rst": "RES", "backlight": "BLK"},
             "logic": "VCC",
             "config": {
                 "primary": true,

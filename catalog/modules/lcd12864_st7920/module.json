@@ -54,6 +54,7 @@
         "lcd": {
             "chip": "st7920",
             "on": {"spi": {"hz": 1000000}},
+            "contacts": {"cs": "RS", "mosi": "R/W", "sclk": "E"},
             "logic": "none",
             "config": {
                 "primary": true,
@@ -73,7 +74,7 @@
         },
         "contacts": {
             "level": "hardware",
-            "covers": ["connectors", "do"],
+            "covers": ["connectors", "do", "devices.lcd.contacts"],
             "by": "a photo of the module in the time clock, 12864B-V2.3: its silkscreen and the jumpers soldered to it",
             "date": "2026-11-01",
             "notes": "The names of contacts 2, 15, 19 and 20 are under the solder or hidden; their places are those of the usual module. RST is left open and DB0 to DB7 are not used. The sticker says 5 V."

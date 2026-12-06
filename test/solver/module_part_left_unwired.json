@@ -1,0 +1,12 @@
+{
+    "title": "The module with touch fixed for a display alone: its display is wired, its touch and its SD slot are left unwired, and the kit says so",
+    "answers": {"blocks": [{"role": "display", "part": "tft28_ili9341_xpt2046", "fixed": true}]},
+    "kit": {"name": "esp32_devkit", "modules": {"tft28_ili9341_xpt2046": 1}},
+    "says": "not asked and left unwired: XPT2046 resistive touch, sd",
+    "wiring": {
+        "board": "esp32_devkit",
+        "use": "display",
+        "lines": ["lcd mosi", "lcd miso", "lcd sclk", "lcd cs", "lcd dc", "lcd rst", "lcd backlight", "VCC", "GND"]
+    },
+    "project": {"board": "esp32_devkit", "at": "modules.display.devices.touch", "is": {"used": false}}
+}

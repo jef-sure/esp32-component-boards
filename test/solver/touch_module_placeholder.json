@@ -1,0 +1,11 @@
+{
+    "title": "A touch asked for alone brings the display it lies over: the module with touch on a board with one free SPI host, both parts on that host, and the kit says that the calibration of the touch is a placeholder",
+    "answers": {"blocks": [{"role": "touch_panel", "part": "tft28_ili9341_xpt2046", "fixed": true}]},
+    "kit": {"name": "esp32_c3_zero", "modules": {"tft28_ili9341_xpt2046": 1}},
+    "says": "XPT2046 resistive touch: the calibration of the touch is a placeholder: measure it on the board",
+    "wiring": {
+        "board": "esp32_c3_zero",
+        "use": "touch_panel",
+        "lines": ["lcd mosi", "lcd miso", "lcd sclk", "lcd cs", "lcd dc", "lcd rst", "lcd backlight", "touch mosi", "touch miso", "touch sclk", "touch cs", "touch int", "VCC", "GND"]
+    }
+}

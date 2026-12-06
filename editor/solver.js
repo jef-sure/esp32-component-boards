@@ -596,7 +596,7 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
             } catch {
                 continue;
             }
-            for (const [part, device] of Object.entries(module.devices)) if (isClass(device, need)) found.push({ name, part, device, title: module.title ?? name, power: module.power || [], connectors: module.connectors ?? {} });
+            for (const [part, device] of Object.entries(module.devices)) if (isClass(device, need)) found.push({ name, part, device, parts: module.devices, title: module.title ?? name, power: module.power || [], connectors: module.connectors ?? {} });
         }
         // what we checked first, then what has a price: a kit tries the first few
         const rank = ({ name }) => (catalog.modules[name].origin ? 2 : 0) + (catalog.modules[name].price ? 0 : 1);
@@ -860,7 +860,7 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
         const unplugged = (pick) => (plugsFor(pick).length ? t('{0}: its lines and its supply do not all come out on one {1}', pick.use, plugOf(pick.need))
             : t('no connector {0} on this board', plugOf(pick.need)));
         const linesOf = (pick) => (pick.way ? pick.way.lines.length : pick.transport === 'gpio' ? wayOf(pick.module.device, pick.need).lines.length
-            : KIT_BUSES[pick.transport].lines.length + (KIT_BUSES[pick.transport].select ? 1 : 0));
+            : KIT_BUSES[pick.transport].lines.length + (KIT_BUSES[pick.transport].select ? 1 : 0) * (pick.module.wired?.length ?? 1));
         const poolOf = (pick, list) => {
             const left = list.filter((pin) => !used.has(pin));
             if (plugOf(pick.need) !== undefined) {
@@ -889,6 +889,63 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
             if (primaryTaken) seconds.add(pick);
             primaryTaken = true;
         }
+        // A module of several parts, wired by part: the parts of one kind of bus join one bus of the board, each with its own
+        // select and lines, as a display and its touch on one SPI; a part nobody asked for is left alone, on no bus.
+        const placeParts = (pick, pins, reach) => {
+            const { parts, wired } = pick.module;
+            // the first part by the bus tried for the pick, the others by the bus of a part before them when they can
+            const kinds = {};
+            for (const part of wired) kinds[part] = part === pick.module.part ? pick.transport : transportsOf(parts[part]).find((kind) => Object.values(kinds).includes(kind)) ?? transportsOf(parts[part])[0];
+            const stray = wired.find((part) => !KIT_BUSES[kinds[part]]?.lines.length);
+            if (stray) return { problem: t('{0}: its part {1} is on no bus the solver wires', pick.module.title, stray) };
+            const fits = plugOf(pick.need) === undefined ? undefined : (lines) => pluggedOn(pick, lines) !== undefined;
+            const joins = {}; // the bus of the board of each kind
+            const layers = {};
+            for (const part of wired) {
+                const device = parts[part];
+                const kind = kinds[part];
+                const unselected = device.on?.[kind]?.cs === 'nc';
+                if (!joins[kind]) {
+                    // the bus is alone, and with no line back, by all the parts of the module that join it
+                    const same = wired.filter((other) => kinds[other] === kind).map((other) => parts[other]);
+                    const alone = ((same.some(isDisplay) || unselected) && KIT_BUSES[kind].select) || same.some((other) => aloneOn(other, kind));
+                    const silent = same.every((other) => other.logic === 'none' || other.on?.[kind]?.miso === 'nc');
+                    const own = busOf(board, kind, pins, buses, device.on?.[kind]?.hz, alone, kept, alone && silent, placed, spread, { ...reach, unselected, fits });
+                    if (own.problem) return own;
+                    joins[kind] = own;
+                }
+                const own = joins[kind];
+                placed[own] = (placed[own] ?? 0) + 1;
+                const wires = {};
+                if (KIT_BUSES[kind].select && !unselected) {
+                    if (!pins.length) return { problem: shortOfPins(1, 0) };
+                    wires.cs = selectOf(board, kind, own, pins);
+                }
+                if (kind === 'i2c') {
+                    held[own] ??= new Set(Object.values(board.devices).flatMap((other) => other.on?.[`i2c.${own}`]?.address ?? other.on?.[`i2c.${own}`]?.address_try?.[0] ?? []));
+                    Object.assign(wires, addressFor(device, held[own]));
+                }
+                const lines = device.on?.[kind]?.lines ?? catalog.devices[device.chip]?.on?.[kind]?.lines ?? [];
+                if (pins.length < lines.length) return { problem: shortOfPins(lines.length, pins.length) };
+                const needed = Object.fromEntries(lines.map((line) => [line, pins.shift()]));
+                layers[part] = { on: { [`${kind}.${own}`]: wires }, ...(lines.length ? { pins: needed } : {}) };
+            }
+            for (const part of Object.keys(parts).filter((name) => !wired.includes(name))) layers[part] = { used: false };
+            // the display of the module: not the primary one beside the board's, and at the depth asked
+            const shown = wired.find((part) => isDisplay(parts[part]));
+            const depth = depthAsked(pick.need);
+            const config = { ...(seconds.has(pick) ? { primary: false } : {}), ...(depth !== undefined && parts[shown]?.config?.depth_bits !== depth ? { depth_bits: depth } : {}) };
+            if (shown && Object.keys(config).length) layers[shown].config = config;
+            const busOn = ([kind, own]) => buses[kind]?.[own] ?? board.buses?.[kind]?.[own];
+            const own = Object.values(layers).flatMap((layer) => [...Object.values(layer.on ?? {}).flatMap((wires) => Object.values(wires)), ...Object.values(layer.pins ?? {})]).filter((pin) => typeof pin === 'number');
+            const plug = plugOf(pick.need) === undefined ? undefined : pluggedOn(pick, [...Object.entries(joins).flatMap((bus) => lineGpios(bus[0], busOn(bus))), ...own]);
+            if (plug === undefined && plugOf(pick.need) !== undefined) return { problem: unplugged(pick) };
+            const busPins = Object.values(busOn(Object.entries(joins)[0]) ?? {}).map((value) => value?.gpio ?? value);
+            const supply = supplyOf(board, pick.module, plug ?? places.get(busPins.find((pin) => places.has(pin)))?.connector);
+            // each wired part names its bus itself: on of the module would join the parts left alone too
+            modules[pick.use] = { ...productOf(pick), devices: layers, ...(Object.keys(supply).length ? { supply } : {}) };
+            return null;
+        };
         // one pick on its pool: pins, the free pins it may take, spare the strapping pins a part holding nothing may have, reach
         // where the IO MUX of a new host may come from; returns a problem, or null
         const place = (pick, pins, spare, reach) => {
@@ -922,6 +979,7 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
                 if (pick.way.shared) shared[pick.need.id] = { pins: Object.fromEntries(pick.way.shared.map((line) => [line, devices[pick.use].pins[line]])), uses: [...(shared[pick.need.id]?.uses ?? []), pick.use] };
                 return null;
             }
+            if (pick.module.wired) return placeParts(pick, pins, reach);
             // a part with no bus takes the lines of its way
             if (pick.transport === 'gpio') {
                 const { lines } = wayOf(pick.module.device, pick.need);
@@ -1148,10 +1206,13 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
         return lines;
     }
 
+    // The buses a use joins: those its module names, and those of the parts of a module wired by part.
+    const busesOfUse = (entry) => [...new Set([...Object.keys(entry?.on ?? {}), ...Object.values(entry?.devices ?? {}).flatMap((layer) => Object.keys(layer.on ?? {}))])];
+
     // The lines of a kit as a person wires them.
     function wiresOf(board, project, picks) {
         const rows = [];
-        const buses = new Set(picks.flatMap((pick) => Object.keys(project.modules[pick.use]?.on || {})));
+        const buses = new Set(picks.flatMap((pick) => busesOfUse(project.modules[pick.use])));
         for (const bus of buses) {
             const [kind, own] = bus.split('.');
             for (const line of KIT_BUSES[kind].lines) {
@@ -1160,8 +1221,12 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
             }
         }
         for (const pick of picks) {
-            const { on, pins } = project.modules[pick.use] ?? project.devices[pick.use];
+            const { on, pins, devices } = project.modules[pick.use] ?? project.devices[pick.use];
             for (const wires of [...Object.values(on || {}), pins || {}]) for (const [line, pin] of Object.entries(wires)) rows.push({ what: pick.use, line, pin: pin?.gpio ?? pin });
+            // a module of several parts: the select and the lines of each part, under the name of the part
+            for (const [part, layer] of Object.entries(pick.module.wired ? devices : {})) {
+                for (const wires of [...Object.values(layer.on || {}), layer.pins || {}]) for (const [line, pin] of Object.entries(wires)) rows.push({ what: pick.use, line: `${part} ${line}`, pin: pin?.gpio ?? pin });
+            }
         }
         return rows;
     }
@@ -1229,16 +1294,22 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
                 pick.way.lines.forEach((line, i) => lines.push(pick.need.output ? { line: t('channel {0}', pick.need.channel + i), to: `GPIO ${gpio(line)}${i ? `, ${t('half a period later')}` : ''}` } : { line, to: `GPIO ${gpio(line)}` }));
                 return { use: pick.use, title: pick.module.title, lines: placed(board, lines) };
             }
-            for (const [bus, wires] of Object.entries(on || {})) {
-                const [kind, own] = bus.split('.');
-                for (const line of KIT_BUSES[kind].lines) {
-                    if (line === 'miso' && (pick.module.device.logic === 'none' || pick.module.device.on?.[kind]?.miso === 'nc')) continue; // it sends nothing back
-                    const pin = project.buses?.[kind]?.[own]?.[line] ?? board.buses[kind][own][line].gpio;
-                    if (pin !== 'nc') lines.push({ line, to: `GPIO ${pin}` });
+            // the wires of one part: the lines of its bus, its select, its own lines; named, for a part of a module of several
+            const partLines = (device, wiring, named = (line) => line) => {
+                for (const [bus, wires] of Object.entries(wiring.on || {})) {
+                    const [kind, own] = bus.split('.');
+                    for (const line of KIT_BUSES[kind].lines) {
+                        if (line === 'miso' && (device.logic === 'none' || device.on?.[kind]?.miso === 'nc')) continue; // it sends nothing back
+                        const pin = project.buses?.[kind]?.[own]?.[line] ?? board.buses[kind][own][line].gpio;
+                        if (pin !== 'nc') lines.push({ line: named(line), to: `GPIO ${pin}` });
+                    }
+                    for (const [line, pin] of Object.entries(wires).filter(([, value]) => typeof value === 'number')) lines.push({ line: named(line), to: `GPIO ${pin}` }); // an address is no wire
                 }
-                for (const [line, pin] of Object.entries(wires).filter(([, value]) => typeof value === 'number')) lines.push({ line, to: `GPIO ${pin}` }); // an address is no wire
-            }
-            for (const [line, pin] of Object.entries(pins || {})) lines.push({ line, to: `GPIO ${pin?.gpio ?? pin}` });
+                for (const [line, pin] of Object.entries(wiring.pins || {})) lines.push({ line: named(line), to: `GPIO ${pin?.gpio ?? pin}` });
+            };
+            // each part of a module of several has its own contacts, those of the bus too
+            if (pick.module.wired) for (const part of pick.module.wired) partLines(pick.module.parts[part], project.modules[pick.use].devices[part], (line) => `${part} ${line}`);
+            else partLines(pick.module.device, { on, pins });
             for (const [line, from] of Object.entries(supply || {})) lines.push({ line, to: from });
             if (Object.keys(supply || {}).length) lines.push({ line: 'GND', to: 'GND' });
             const number = pick.use.match(/_(\d+)$/)?.[1];
@@ -1635,6 +1706,10 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
             return rejected();
         }
         const kits = [];
+        // The part of a module that serves a need, by name: of a module of several parts any of them, as the touch of a display
+        // module; undefined when none does.
+        const partFor = (module, need) => Object.entries(module.parts ?? { [module.part]: module.device }).find(([, device]) => isClass(device, need) && reaching(need, { device }))?.[0];
+        const several = (module) => Object.keys(module.parts ?? {}).length > 1;
         // a part chosen for one block takes the place of another whose role it gives: an SCD4x measures temperature and humidity beside CO2
         const coverOf = (choice) => {
             const gone = new Map();
@@ -1644,15 +1719,35 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
                 // a need with a fixed part is covered only by that same part: one SCD41 fixed for CO2 and for humidity is one part;
                 // two blocks of one role are two things, whatever they ask: one reader is no answer to two
                 const at = choice.findIndex((module, other) => other !== i && !gone.has(other) && !module.way && !shortfalls[other].need.output
-                    && shortfalls[other].need.id !== shortfall.need.id
-                    && (!shortfall.need.part || module.name === shortfall.need.part) && shortfalls[other].count >= shortfall.count && isClass(module.device, shortfall.need) && reaching(shortfall.need, module));
+                    && (shortfalls[other].need.id ?? shortfalls[other].need.class) !== (shortfall.need.id ?? shortfall.need.class)
+                    && (!shortfall.need.part || module.name === shortfall.need.part) && shortfalls[other].count >= shortfall.count && partFor(module, shortfall.need) !== undefined);
                 if (at >= 0) gone.set(i, at);
             });
             return gone;
         };
+        // A module of several parts as the kit wires it. Of the blocks it serves, the one its first part serves leads, a display
+        // before its touch: the kit takes the module for that block. Its parts wired are those the blocks ask and those they
+        // lie over, as the display of a touch; the rest are left alone. Returns the choice and what covers what, changed so.
+        const ledBy = (choice, gone) => {
+            const chosen = [...choice];
+            const cover = new Map(gone);
+            for (const at of shortfalls.map((_, i) => i).filter((i) => !gone.has(i) && several(choice[i]) && !choice[i].way)) {
+                const module = choice[at];
+                const order = Object.keys(module.parts);
+                const served = [at, ...[...gone].filter(([, to]) => to === at).map(([i]) => i)];
+                const asked = new Map(served.map((i) => [i, i === at ? module.part : partFor(module, shortfalls[i].need)]));
+                const lead = served.reduce((first, i) => (order.indexOf(asked.get(i)) < order.indexOf(asked.get(first)) ? i : first));
+                const wired = new Set(asked.values());
+                for (const part of wired) if (module.parts[part].config?.over in module.parts) wired.add(module.parts[part].config.over);
+                const parts = order.filter((part) => wired.has(part));
+                for (const i of served) if (i === lead) cover.delete(i); else cover.set(i, lead);
+                chosen[lead] = { ...module, part: parts[0], device: module.parts[parts[0]], wired: parts };
+            }
+            return { chosen, cover };
+        };
         const triedKits = new Map();
-        const tryChoice = (choice) => {
-            const gone = coverOf(choice);
+        const tryChoice = (given) => {
+            const { chosen: choice, cover: gone } = ledBy(given, coverOf(given));
             const kept = shortfalls.map((_, i) => i).filter((i) => !gone.has(i));
             const key = kept.map((i) => choice[i].name).join();
             if (triedKits.has(key)) return triedKits.get(key);
@@ -1723,7 +1818,7 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
                     lines.push({ level: 'do', text: there.length ? t('side {0}: {1} is not on its edge, take it from: {2}', letter, supply, there.join(', ')) : t('side {0}: {1} is not on its edge', letter, supply), judgement: sideJudgement.id });
                 }
                 const matrix = (base ?? resolved).mcu.facts.limits?.spi_matrix_mhz;
-                const hosts = new Set(ofLetter.flatMap((pick) => Object.keys((project.modules[pick.use] ?? project.devices[pick.use])?.on ?? {})).filter((bus) => bus.startsWith('spi.')).map((bus) => bus.slice(4)));
+                const hosts = new Set(ofLetter.flatMap((pick) => busesOfUse(project.modules[pick.use] ?? project.devices[pick.use])).filter((bus) => bus.startsWith('spi.')).map((bus) => bus.slice(4)));
                 for (const own of hosts) {
                     const named = (base ?? resolved).mcu.facts.iomux?.spi?.[own];
                     const wired = project.buses?.spi?.[own];
@@ -1772,6 +1867,16 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
                 if (!pick.module.device.provides?.[pick.need.id]?.variant) lines.push({ level: 'unknown', text: t('{0}: the data does not say of which variant it is', pick.module.title) });
             }
             if (project) lines.push(...addressLines(picks, project));
+            // the parts of a module of several that no block asked for
+            for (const pick of picks.filter((item) => item.module.wired)) {
+                const left = Object.keys(pick.module.parts).filter((part) => !pick.module.wired.includes(part));
+                if (left.length) lines.push({ level: 'note', text: t('{0}: not asked and left unwired: {1}', pick.module.title, left.map((part) => catalog.devices[pick.module.parts[part].chip]?.title ?? part).join(', ')) });
+            }
+            // a touch started with a calibration nobody measured
+            for (const [part, device] of Object.entries(resolved.devices)) {
+                if (device.used === false || !(device.classes || []).includes('touch') || device.config?.calibrations?.at(-1)?.measured !== false) continue;
+                lines.push({ level: 'do', text: t('{0}: the calibration of the touch is a placeholder: measure it on the board', catalog.devices[device.chip]?.title ?? part) });
+            }
             if (doc.origin) lines.push({ level: 'do', text: t('imported from {0} {1}, not checked by us', doc.origin.from, doc.origin.ref) });
             // a pack lists the parts its drivers start: what else the board has, and nobody asked for, is not known
             if (doc.origin) lines.push({ level: 'unknown', text: t('its data lists only the parts its pack starts') });

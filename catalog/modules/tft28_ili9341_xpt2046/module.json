@@ -33,7 +33,29 @@
             "controls": {"orientation": {"start": {"x": "left-right", "y": "top-bottom", "swap": false}}},
             "notes": "LED switches the backlight through Q1, an S8050: high lights it."
         },
-        "touch": {"chip": "xpt2046", "on": {"spi": {"lines": ["int"]}}, "logic": "VCC3.3", "config": {"over": "lcd"}},
+        "touch": {
+            "chip": "xpt2046",
+            "on": {"spi": {"lines": ["int"]}},
+            "logic": "VCC3.3",
+            "config": {
+                "over": "lcd",
+                "calibrations": [
+                    {
+                        "rule": "the newest",
+                        "measured": false,
+                        "notes": "A placeholder: the range of the controller spread over the glass, its axes taken as those of the display. Measure the module with dgx_di_calibrate_measure and put the places in the board of the program.",
+                        "x_max": 4095,
+                        "y_max": 4095,
+                        "width": 240,
+                        "height": 320,
+                        "left_up": {"meant": [30, 30], "device": [512, 384]},
+                        "right_up": {"meant": [209, 30], "device": [3583, 384]},
+                        "left_down": {"meant": [30, 289], "device": [512, 3711]},
+                        "right_down": {"meant": [209, 289], "device": [3583, 3711]}
+                    }
+                ]
+            }
+        },
         "sd": {
             "class": "storage",
             "on": {"sdspi": {}},

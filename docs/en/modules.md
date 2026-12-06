@@ -30,7 +30,9 @@ catalog.
 
 `on` says which bus each kind of bus of the module joins. `pins` and `config` beside it are for a
 module of one part; a module of several takes its wiring by part, in `devices`, and so does a change of
-one part, as the 2004 above that is not the primary display beside another. A part is named
+one part, as the 2004 above that is not the primary display beside another. A part of a module that is
+left unwired, as the SD slot of a display module nobody wires, says `"used": false` and joins no bus: the
+parts that are wired then name their buses themselves, and `on` of the module is left out. A part is named
 `<use>_<part>` on the board, `text_lcd`, however many parts the module has, and what its parts say of
 each other (`over`, `after`) follows the new names. A module is a board used as a part of another, with
 the same fields, and it may have a chip of its own: a C6 on the SDIO of a P4 is a module with `mcu`.

@@ -247,7 +247,8 @@ def apply_type(device):
         if "address" in connection:
             connection.pop("address_try", None)
     out["on"] = wired or {key: {k: v for k, v in value.items() if k != "required"} for key, value in (device.get("on") or {}).items()}
-    out["wants"] = {key: {"required": bool(value.get("required")), **({"lines": value["lines"]} if "lines" in value else {})} for key, value in (entry.get("on") or {}).items()}
+    idle = device.get("used") is False and not out["on"]  # a part left alone on no bus wants none: it is not wired
+    out["wants"] = {} if idle else {key: {"required": bool(value.get("required")), **({"lines": value["lines"]} if "lines" in value else {})} for key, value in (entry.get("on") or {}).items()}
     libraries = libraries_of(device["chip"])
     if "library" not in out and len(libraries) == 1:
         out["library"] = next(iter(libraries))
@@ -370,7 +371,10 @@ def member_of(doc, name, use):
     for part, template in parts.items():
         device = joined(renamed(template, names), use.get("on"))
         wiring = {key: use[key] for key in ("config", "pins") if key in use}
-        doc["devices"][names[part]] = merge(merge(device, wiring), (use.get("devices") or {}).get(part) or {})
+        made = merge(merge(device, wiring), (use.get("devices") or {}).get(part) or {})
+        if made.get("used") is False and not any("." in bus for bus in made.get("on") or {}):
+            made.pop("on", None)  # a part left alone that joins no bus of the board is not wired
+        doc["devices"][names[part]] = made
     for field in ("display_groups", "shared_pins", "connectors"):
         for own, entry in (module.get(field) or {}).items():
             doc.setdefault(field, {})[f"{name}_{own}"] = renamed(entry, names)

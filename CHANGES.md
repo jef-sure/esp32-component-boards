@@ -1,5 +1,21 @@
 # CHANGES
 
+## 0.2.8 (not released yet)
+
+- The solver wires a module of several parts, as the 2.8-inch TFT with touch and an SD slot, `tft28_ili9341_xpt2046`:
+  one module serves the display block and the touch block, its parts join one bus of the board, each with its own
+  select and lines, and the card lists the wires of each part under its name, `lcd mosi`, `touch cs`. A touch asked
+  for alone brings the display it lies over. A part no block asks for is left unwired and the kit says which. Before,
+  such a module fitted no board: the kit wrote the wiring of a module as a whole, which a module of several parts
+  does not take. Built for an ESP32 DevKit and an ESP32-C3-Zero from the boards of the program the solver wrote, with
+  ESP-IDF 6.1; not flashed, and the module itself is not tried on hardware.
+- A part of a module left unwired: `"used": false` on a part that joins no bus of the board. It is on no bus, the
+  rules ask no bus and no lines of it, and the glue does not start it. The parts that are wired then name their buses
+  themselves, without `on` of the module.
+- The touch of `tft28_ili9341_xpt2046` has a placeholder calibration, the range of the controller spread over the
+  glass, so a board with this module builds before its touch is measured. A kit says of any touch whose calibration
+  is a placeholder that it is to be measured on the board, as that of the Sunton ESP32-8048S070C.
+
 ## 0.2.7 (2026-12-06)
 
 - The solver puts a module fed by the board on a connector that holds a ground, a supply it takes and the GPIOs of its

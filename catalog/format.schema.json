@@ -412,7 +412,7 @@
         "part": { "type": "string", "minLength": 1, "description": "The maker's part number, when the chip's entry does not say it or says less." },
         "marking": { "type": "string", "minLength": 1, "description": "What the package shows, when the part is not known." },
         "ref": { "type": "string", "minLength": 1, "description": "Its designator on the schematic, as U6." },
-        "used": { "const": false, "description": "On the board, its pins taken, and no use of it: no library, no glue, its board_*_init returns false. A project says this of a part of its board it leaves alone." },
+        "used": { "const": false, "description": "On the board, its pins taken, and no use of it: no library, no glue, its board_*_init returns false. A project says this of a part of its board it leaves alone. A part of a module with this that joins no bus of the board is left unwired." },
         "count": { "type": "integer", "minimum": 1, "description": "How many of this one product takes: what has no wiring of its own, as screws and cables, or the chips of one chain on the same lines. 1 when absent." },
         "price": { "$ref": "#/$defs/price" },
         "tariff": { "$ref": "#/$defs/tariff" },
@@ -1058,6 +1058,7 @@
     },
     "isDisplay": { "required": ["classes"], "properties": { "classes": { "contains": { "const": "display" } } } },
     "isTouch": { "required": ["classes"], "properties": { "classes": { "contains": { "const": "touch" } } } },
+    "isLeftAlone": { "description": "A part with no use: one of a module may be on no bus.", "required": ["used"], "properties": { "used": { "const": false } } },
     "isAudio": { "required": ["classes"], "properties": { "classes": { "contains": { "const": "audio" } } } },
     "isButton": { "required": ["classes"], "properties": { "classes": { "contains": { "const": "button" } } } },
     "isGamepad": { "required": ["classes"], "properties": { "classes": { "contains": { "const": "gamepad" } } } },
@@ -1067,8 +1068,8 @@
     "display": {
       "$ref": "#/$defs/hasChip",
       "required": ["config"],
-      "description": "A character display may have no bus: an HD44780 is wired by its lines, in pins.",
-      "if": { "properties": { "config": { "properties": { "kind": { "const": "character" } } } } },
+      "description": "A character display may have no bus: an HD44780 is wired by its lines, in pins. So may a part left alone.",
+      "if": { "anyOf": [{ "properties": { "config": { "properties": { "kind": { "const": "character" } } } } }, { "$ref": "#/$defs/isLeftAlone" }] },
       "else": { "required": ["on"], "properties": { "on": { "minProperties": 1 } } },
       "properties": {
         "config": {
@@ -1175,9 +1176,10 @@
     },
     "touch": {
       "$ref": "#/$defs/hasChip",
-      "required": ["on", "config"],
+      "required": ["config"],
+      "if": { "$ref": "#/$defs/isLeftAlone" },
+      "else": { "required": ["on"], "properties": { "on": { "minProperties": 1 } } },
       "properties": {
-        "on": { "minProperties": 1 },
         "config": {
           "type": "object",
           "required": ["over", "x_max", "y_max"],
@@ -1870,7 +1872,7 @@
               },
               "devices": {
                 "type": "object",
-                "description": "The wiring of each part of the module, by its name there: a layer over that part.",
+                "description": "The wiring of each part of the module, by its name there: a layer over that part. A part left unwired says used: false and joins no bus: then the parts that are wired name their buses themselves, not on of the module.",
                 "additionalProperties": { "type": "object" }
               }
             }

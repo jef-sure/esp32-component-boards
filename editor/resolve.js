@@ -192,7 +192,9 @@ function boardResolver(catalog) {
             if (has(connection, 'address')) delete connection.address_try;
         }
         out.on = isFilled(wired) ? wired : mapped(on, notRequired);
-        out.wants = mapped(entry.on || {}, (value) => ({ required: Boolean(value.required), ...(has(value, 'lines') ? { lines: value.lines } : {}) }));
+        // a part left alone on no bus wants none: it is not wired
+        const idle = device.used === false && !isFilled(out.on);
+        out.wants = idle ? {} : mapped(entry.on || {}, (value) => ({ required: Boolean(value.required), ...(has(value, 'lines') ? { lines: value.lines } : {}) }));
         const libraries = librariesOf(device.chip);
         if (!has(out, 'library') && Object.keys(libraries).length === 1) out.library = Object.keys(libraries)[0];
         if (has(libraries, out.library)) {
@@ -311,7 +313,10 @@ function boardResolver(catalog) {
         for (const [part, template] of Object.entries(parts)) {
             const device = joined(renamed(template, names), use.on);
             const wiring = picked(use, ['config', 'pins']);
-            doc.devices[names.get(part)] = merge(merge(device, wiring), (use.devices || {})[part] || {});
+            const made = merge(merge(device, wiring), (use.devices || {})[part] || {});
+            // a part left alone that joins no bus of the board is not wired
+            const unwired = made.used === false && !Object.keys(made.on || {}).some((bus) => bus.includes('.'));
+            doc.devices[names.get(part)] = unwired ? without(made, (key) => key === 'on') : made;
         }
         for (const field of ['display_groups', 'shared_pins', 'connectors']) {
             for (const [key, entry] of Object.entries(module[field] || {})) {

@@ -19,6 +19,8 @@
   the calibration of the touch of a module, named `<use>_<part>` as on the board, goes into that use of the module,
   and that of a touch of the board the program extends into a layer over it. Before, it wrote only into a board of the
   catalog.
+- `tft28_ili9341_xpt2046` says what to do with its jumper: J1 closed when VCC takes 3.3 V, open when it takes 5 V, as
+  its schematic notes. A kit shows it beside the wires.
 
 ## 0.2.7 (2026-12-06)
 

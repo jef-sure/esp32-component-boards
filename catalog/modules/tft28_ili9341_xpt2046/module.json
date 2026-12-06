@@ -9,6 +9,7 @@
     "notes": [
         "The board is that of the schematic of lcdwiki for its MSP2807: the same parts by their names, Q1, U1, J1, U2, R1 to R6, and the same order of contacts. J1 is open for 5 V on VCC and closed for 3.3 V. The touch has its own clock and data contacts, T_CLK, T_DIN, T_DO, beside those of the display."
     ],
+    "do": ["J1: closed when VCC takes 3.3 V, open when it takes 5 V"],
     "power": [
         {"name": "VCC", "source": "connector", "volts": [3.3, 5.5], "why": "5 V with J1 open, 3.3 V with J1 closed."},
         {
@@ -122,7 +123,7 @@
         },
         "schematic": {
             "level": "schematic",
-            "covers": ["power", "devices"],
+            "covers": ["power", "devices", "do"],
             "source": "lcdwiki, MSP2807-2.8-SPI.pdf of 2019-06-15 (https://www.lcdwiki.com/res/MSP2807/MSP2807-2.8-SPI.pdf), for a board with the same parts and contacts; the size of the pixels is the active area of the page of the MSP2807. Not tried.",
             "date": "2026-11-13"
         },

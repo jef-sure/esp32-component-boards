@@ -1,0 +1,20 @@
+{
+    "expect": "a graphics display needs the start of its orientation",
+    "board": {
+        "format": "jef-sure/boards",
+        "format_version": 2,
+        "kind": "board",
+        "mcu": {"target": "esp32"},
+        "name": "display_without_start",
+        "title": "display_without_start",
+        "buses": {"spi": {"spi2": {"mosi": 23, "miso": 19, "sclk": 18}}},
+        "devices": {
+            "lcd": {
+                "chip": "st7789",
+                "on": {"spi.spi2": {"cs": 5}},
+                "pins": {"dc": 2, "rst": 4},
+                "config": {"primary": true, "panel": {"width": 240, "height": 320}, "depth_bits": 16}
+            }
+        }
+    }
+}

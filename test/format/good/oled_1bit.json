@@ -35,6 +35,15 @@
                     "mm_h": 11
                 },
                 "primary": true
+            },
+            "controls": {
+                "orientation": {
+                    "start": {
+                        "x": "left-right",
+                        "y": "top-bottom",
+                        "swap": false
+                    }
+                }
             }
         }
     }

@@ -19,6 +19,10 @@
   the calibration of the touch of a module, named `<use>_<part>` as on the board, goes into that use of the module,
   and that of a touch of the board the program extends into a layer over it. Before, it wrote only into a board of the
   catalog.
+- Two rules for a board written by hand. `display_start` refuses a graphics display with no
+  `controls.orientation.start`: before, the generator stopped on such a display of a module with a `KeyError`.
+  `unselected_on_its_bus` refuses a board that puts another device on the bus of a device with no select line,
+  `"cs": "nc"`; a kit already gave such a device a bus of its own.
 - `tft28_ili9341_xpt2046` says what to do with its jumper: J1 closed when VCC takes 3.3 V, open when it takes 5 V, as
   its schematic notes. A kit shows it beside the wires.
 

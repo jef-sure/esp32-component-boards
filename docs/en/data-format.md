@@ -183,7 +183,8 @@ of its chip.
 `alone: true` says the device takes this bus only with no other device on it, as the datasheet of the AHT10 asks, or as a
 part that does not let a line go needs, on any kind of bus. The rule `alone_on_its_bus` refuses a board that puts another
 device beside it, and the solver gives it a bus of its own. A layer above may set it `false`, as a project that tries
-the part on a shared bus.
+the part on a shared bus. A device with no select line, `"cs": "nc"`, is on its bus alone too: the rule
+`unselected_on_its_bus` refuses a board that puts another device on that bus.
 
 ### Display
 

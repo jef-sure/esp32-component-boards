@@ -13,7 +13,8 @@
     "devices": {"sensor": {"chip": "ov2640", "on": {"dvp": {}, "i2c": {}}}},
     "connectors": {
         "ribbon": {
-            "type": "FPC 0.5 mm, 24 contacts",
+            "type": "24 contacts",
+            "of": "fpc_0_5",
             "pins": [
                 "STROBE",
                 "AGND",
@@ -46,6 +47,12 @@
         "picture": {"file": "picture.webp", "source": "a photo by Anton of his camera, 2026-11-06", "shows": "front"}
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.ribbon.of"],
+            "source": "the pitch and the kind of contact the type of the connector gave: no document of the module names its family",
+            "date": "2026-12-06"
+        },
         "contacts": {
             "level": "vendor-docs",
             "covers": ["connectors"],

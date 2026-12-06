@@ -620,6 +620,11 @@ module repeats them, so an agent finds the connector by them. They may name anot
 specification of the JC3248W535 calls its HC 1.25 connectors `JST1.25 4P`, and its schematic calls them
 `HC1.25-4PLT`.
 
+`holes` says that the contacts are holes to solder, as on most small modules: a header goes in for a cable, or the
+wires are soldered in themselves. `"holes": {"header": true}` says that a header to solder comes with it, `false` that
+none does; with no `header` it is not known. A kit names the cable from the family of the connector of the board to that
+of the module when they differ, and the holes to solder.
+
 A standard fixes the contacts of a connector of a family, as Qwiic those of an SH 1.0 of four. A connector of a
 standard names the standard in `of`, and then needs no `type`:
 

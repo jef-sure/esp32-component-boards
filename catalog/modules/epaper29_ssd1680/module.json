@@ -35,7 +35,9 @@
     },
     "connectors": {
         "P1": {
-            "type": "2.54 mm holes, 2x4",
+            "type": "8 pins, 2x4",
+            "of": "header_2_54",
+            "holes": {},
             "pins": ["BUSY", "RES", "D/C", "CS", "SCL", "SDA", "GND", "VCC"],
             "edges": [{"edge": "right", "from": "top", "count": 8}]
         },
@@ -57,6 +59,12 @@
         }
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.P1.of", "connectors.P1.holes"],
+            "source": "the pitch and the kind of contact the type of the connector gave: no document of the module names its family",
+            "date": "2026-12-06"
+        },
         "photo": {
             "level": "hardware",
             "covers": ["connectors"],

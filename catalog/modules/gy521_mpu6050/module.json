@@ -27,7 +27,9 @@
     "devices": {"sensor": {"chip": "mpu6050", "on": {"i2c": {"address_try": ["0x68", "0x69"]}}, "logic": "VDD"}},
     "connectors": {
         "J1": {
-            "type": "2.54 mm holes, 8 pins",
+            "type": "8 pins",
+            "of": "header_2_54",
+            "holes": {},
             "pins": ["INT", "ADD", "XCL", "XDA", "SDA", "SCL", "GND", "VCC"],
             "edges": [{"edge": "top", "from": "left", "count": 8}]
         }
@@ -45,6 +47,12 @@
         }
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.J1.of", "connectors.J1.holes"],
+            "source": "the pitch and the kind of contact the type of the connector gave: no document of the module names its family",
+            "date": "2026-12-06"
+        },
         "photo": {
             "level": "hardware",
             "covers": ["connectors", "devices.sensor.chip"],

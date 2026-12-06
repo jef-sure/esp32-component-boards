@@ -2,6 +2,7 @@
     "title": "An AHT10 module that plugs into a JST1.25 4P, as the specification of the JC3248W535 and its shops name its HC 1.25 connectors: only that board fits, and the module goes to P3, the one of them with a ground, a supply and free GPIOs",
     "answers": {"blocks": [{"role": "humidity", "name": "climate", "part": "aht10_module", "asks": {"plug": "jst 1.25 4p"}}, {"role": "touch_panel", "name": "touch"}]},
     "fit": ["jc3248w535"],
+    "says": "AHT10 module: a cable from HC 1.25 mm 4P, P3 of the board, to 2.54 mm header, J1 of the module",
     "wired": {
         "board": "jc3248w535",
         "use": "climate",

@@ -23,7 +23,8 @@
     },
     "connectors": {
         "header": {
-            "type": "2.54 mm header, 8 pins",
+            "type": "8 pins",
+            "of": "header_2_54",
             "pins": ["GND", "VCC", "SCL", "SDA", "RES", "DC", "CS", "BLK"],
             "edges": [{"edge": "right", "from": "top", "count": 8}]
         }
@@ -33,6 +34,12 @@
         "back": {"file": "back.webp", "source": "a photo by Anton of his module, 2026-11-13", "shows": "back"}
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.header.of"],
+            "source": "the pitch and the kind of contact the type of the connector gave: no document of the module names its family",
+            "date": "2026-12-06"
+        },
         "photo": {
             "level": "hardware",
             "covers": ["connectors"],

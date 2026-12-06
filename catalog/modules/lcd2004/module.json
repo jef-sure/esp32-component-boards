@@ -15,7 +15,8 @@
     "devices": {"lcd": {"chip": "hd44780", "logic": "VDD", "config": {"primary": true, "geometry": "20x4"}}},
     "connectors": {
         "header": {
-            "type": "2.54 mm pins, 16 in a row",
+            "type": "16 pins in a row",
+            "of": "header_2_54",
             "pins": ["VSS", "VDD", "VO", "RS", "RW", "E", "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "A", "K"],
             "edges": [{"edge": "top", "from": "left", "count": 16}]
         }
@@ -33,6 +34,12 @@
         }
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.header.of"],
+            "source": "the pitch and the kind of contact the type of the connector gave: no document of the module names its family",
+            "date": "2026-12-06"
+        },
         "contacts": {
             "level": "community",
             "covers": ["connectors"],

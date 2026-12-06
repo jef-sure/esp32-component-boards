@@ -19,7 +19,8 @@
     },
     "connectors": {
         "J1": {
-            "type": "2.54 mm pins, 4 in a row on the backpack",
+            "type": "4 pins in a row on the backpack",
+            "of": "header_2_54",
             "pins": ["GND", "VCC", "SDA", "SCL"],
             "edges": [{"edge": "left", "from": "top", "count": 4}]
         }
@@ -46,6 +47,12 @@
         }
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.J1.of"],
+            "source": "the pitch and the kind of contact the type of the connector gave: no document of the module names its family",
+            "date": "2026-12-06"
+        },
         "photo": {
             "level": "hardware",
             "covers": ["connectors"],

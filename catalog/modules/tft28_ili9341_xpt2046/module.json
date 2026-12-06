@@ -44,7 +44,8 @@
     },
     "connectors": {
         "J2": {
-            "type": "2.54 mm header, 14 pins",
+            "type": "14 pins",
+            "of": "header_2_54",
             "pins": [
                 "VCC",
                 "GND",
@@ -64,7 +65,9 @@
             "edges": [{"edge": "top", "from": "right", "count": 14}]
         },
         "J4": {
-            "type": "2.54 mm holes, 4 pins",
+            "type": "4 pins",
+            "of": "header_2_54",
+            "holes": {},
             "pins": ["SD_CS", "SD_MOSI", "SD_MISO", "SD_SCK"],
             "edges": [{"edge": "bottom", "from": "right", "count": 4}]
         }
@@ -82,6 +85,12 @@
         }
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.J2.of", "connectors.J4.of", "connectors.J4.holes"],
+            "source": "the pitch and the kind of contact the type of the connector gave: no document of the module names its family",
+            "date": "2026-12-06"
+        },
         "photo": {
             "level": "hardware",
             "covers": ["connectors"],

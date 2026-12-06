@@ -596,7 +596,7 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
             } catch {
                 continue;
             }
-            for (const [part, device] of Object.entries(module.devices)) if (isClass(device, need)) found.push({ name, part, device, title: module.title ?? name, power: module.power || [] });
+            for (const [part, device] of Object.entries(module.devices)) if (isClass(device, need)) found.push({ name, part, device, title: module.title ?? name, power: module.power || [], connectors: module.connectors ?? {} });
         }
         // what we checked first, then what has a price: a kit tries the first few
         const rank = ({ name }) => (catalog.modules[name].origin ? 2 : 0) + (catalog.modules[name].price ? 0 : 1);
@@ -1246,8 +1246,40 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
             const gpios = lines.map((wire) => Number(/^GPIO (\d+)/.exec(wire.to)?.[1] ?? NaN)).filter((pin) => !Number.isNaN(pin));
             const near = plugOf(pick.need) === undefined ? undefined : plugsOf(board, plugOf(pick.need))
                 .find((name) => gpios.every((pin) => (board.connectors[name].pins ?? []).some((own) => (own?.gpio ?? own) === pin)) && (!supply || Object.values(supply).every((line) => board.connectors[name].pins.includes(line))));
-            return { use: pick.use, title: number ? `${pick.module.title} ${number}` : pick.module.title, lines: placed(board, lines, near) };
+            const first = near ?? edgesOf(board).places.get(gpios[0])?.connector;
+            return { use: pick.use, title: number ? `${pick.module.title} ${number}` : pick.module.title, lines: placed(board, lines, near), ...(first ? { connector: first } : {}) };
         });
+    }
+
+    // What a person does to join a module to the connector of the board its wires come out on: a cable from one family to
+    // the other when they differ, and the holes of the module to solder.
+    function cableLines(board, wiring, picks) {
+        const lines = [];
+        const familyOf = (connector) => {
+            const record = catalog.connectors[connector?.of];
+            return record?.family ? catalog.connectors[record.family] : record;
+        };
+        for (const item of wiring) {
+            const pick = picks.find((each) => each.use === item.use);
+            if (!pick || pick.way || pick.module.own) continue;
+            const names = item.lines.map((wire) => String(wire.line).toLowerCase());
+            const [ownName, own] = Object.entries(pick.module.connectors ?? {})
+                .find(([, connector]) => names.every((name) => (connector.pins ?? []).some((pin) => String(pin).toLowerCase() === name))) ?? [];
+            const theirs = board.connectors?.[item.connector];
+            // all the wires on that one connector of the board: its GPIOs, and a supply and a ground when it holds them
+            const contacts = (theirs?.pins ?? []).map((pin) => pin?.gpio ?? pin);
+            const whole = theirs && item.lines.every((wire) => contacts.includes(/^GPIO (\d+)/.test(wire.to) ? Number(wire.to.slice(5)) : wire.to));
+            const mine = familyOf(own);
+            const board_ = familyOf(theirs);
+            if (whole && mine && board_ && mine !== board_) {
+                lines.push({ level: 'do', text: t('{0}: a cable from {1} {2}P, {3} of the board, to {4}, {5} of the module', item.title, board_.title, theirs.pins.length, item.connector, mine.title, ownName) });
+            }
+            if (own?.holes) {
+                lines.push({ level: 'do', text: own.holes.header ? t('{0}: {1} is holes: solder in the header that comes with it, or the wires themselves', item.title, ownName)
+                    : t('{0}: {1} is holes: solder in a header, or the wires themselves', item.title, ownName) });
+            }
+        }
+        return lines;
     }
 
     // The wires of a part with where each comes out: a GPIO at its contact and edge; a supply or a ground at a contact of it on
@@ -1708,6 +1740,7 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
                 const depth = device.config?.depth_bits;
                 if (data && depth && depth !== data && !tried(base, `devices.${part}.config.depth_bits`, depth)) lines.push({ level: 'unknown', text: t('{0}: {1} bits of color were not tried on this board; its data starts it with {2}', catalog.devices[device.chip]?.title ?? part, depth, data) });
             }
+            if (project) lines.push(...cableLines(base, wiringOf(base, project, picks), picks));
             for (const pick of picks.filter((item) => item.count > 1 && !item.members)) lines.push({ level: 'do', text: t('{0}: {1} in one chain on the wires of one, the output of each into the input of the next', pick.module.title, pick.count) });
             for (const pick of picks.filter((item) => item.members)) lines.push({ level: 'do', text: t('{0}: {1} in one chain on the wires of the first, the output of each into the input of the next', pick.need.title, pick.members.map((member) => named({ title: member.module.title, count: member.count })).join(t(', then '))) });
             for (const [name, use] of Object.entries(plan?.used ?? {})) {

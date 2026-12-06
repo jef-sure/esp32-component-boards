@@ -20,7 +20,9 @@
     },
     "connectors": {
         "header": {
-            "type": "2.54 mm holes, 4 pins",
+            "type": "4 pins",
+            "of": "header_2_54",
+            "holes": {},
             "pins": ["VCC", "GND", "SDA", "SCL"],
             "edges": [{"edge": "top", "from": "left", "count": 4}]
         }
@@ -38,6 +40,12 @@
         }
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.header.of", "connectors.header.holes"],
+            "source": "the pitch and the kind of contact the type of the connector gave: no document of the module names its family",
+            "date": "2026-12-06"
+        },
         "photo": {
             "level": "hardware",
             "covers": ["connectors", "devices.matrix.chip"],

@@ -1930,6 +1930,12 @@
               "type": { "type": "string", "description": "What it is for and how many contacts it has, as UART1, 4 pins: its family is in of, not here." },
               "of": { "$ref": "#/$defs/name", "description": "A directory of catalog/connectors/: the family of the connector, as mx_1_25, or a standard that fixes its contacts too, as qwiic." },
               "aka": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "The names the maker's specification gives this connector, which shops copy and a person repeats: JST1.25 4P for an HC 1.25 of four. They may name another family than of does." },
+              "holes": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Its contacts are holes to solder: a header goes in for a cable, or wires are soldered in themselves.",
+                "properties": { "header": { "type": "boolean", "description": "true: a header to solder comes with it; false: none does. Absent when not known." } }
+              },
               "rows": { "type": "integer", "minimum": 1, "description": "Of a header: its rows, as 2 of a header of 2 x 13; its pins go across the rows first, contact 1 and 2 side by side." },
               "pins": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/line" }, { "type": "string" }] } },
               "edges": {

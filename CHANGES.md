@@ -22,6 +22,10 @@
   `JST1.25 4P`. The solver finds it on each board by `aka` of its connectors, then by family, and wires the module and
   its supply to that connector only; a board without one does not fit. An AHT10 module asked on a `JST1.25 4P` fits
   only the JC3248W535, on P3.
+- The card of a kit names the cable from the family of the connector of the board to that of the module when all the
+  wires of the module come out on one connector and the families differ, and the holes of a module to solder: a
+  connector of a module with `holes` takes a header or the wires soldered in, and `holes.header` says whether a header
+  comes with it. The connectors of the modules of the catalog name their families.
 
 ## 0.2.6 (2026-12-05)
 

@@ -36,7 +36,8 @@
     },
     "connectors": {
         "J1": {
-            "type": "2.54 mm header, 8 pins",
+            "type": "8 pins",
+            "of": "header_2_54",
             "pins": ["GND", "VCC", "SCL", "SDA", "RES", "DC", "CS", "BLK"],
             "edges": [{"edge": "left", "from": "bottom", "count": 8}]
         }
@@ -54,6 +55,12 @@
         }
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.J1.of"],
+            "source": "the pitch and the kind of contact the type of the connector gave: no document of the module names its family",
+            "date": "2026-12-06"
+        },
         "photo": {
             "level": "hardware",
             "covers": ["connectors"],

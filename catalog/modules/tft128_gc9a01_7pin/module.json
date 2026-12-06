@@ -26,7 +26,8 @@
     },
     "connectors": {
         "SPI": {
-            "type": "2.54 mm header, 7 pins",
+            "type": "7 pins",
+            "of": "header_2_54",
             "pins": ["VCC", "GND", "SCL", "SDA", "DC", "CS", "RST"],
             "edges": [{"edge": "bottom", "from": "right", "count": 7}]
         }
@@ -36,6 +37,12 @@
         "back": {"file": "back.webp", "source": "a photo by Anton of his module, 2026-11-13", "shows": "back"}
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.SPI.of"],
+            "source": "the pitch and the kind of contact the type of the connector gave: no document of the module names its family",
+            "date": "2026-12-06"
+        },
         "photo": {
             "level": "hardware",
             "covers": ["connectors"],

@@ -36,11 +36,13 @@
     },
     "connectors": {
         "P1": {
-            "type": "2.54 mm holes, 7 pins",
+            "type": "7 pins",
+            "of": "header_2_54",
+            "holes": {},
             "pins": ["RST", "DC", "CS", "CLK", "DIN", "GND", "VCC"],
             "edges": [{"edge": "left", "from": "bottom", "count": 7}]
         },
-        "J1": {"type": "PH2.0 socket, 7 pins, on the back", "pins": ["VCC", "GND", "DIN", "CLK", "CS", "DC", "RST"]}
+        "J1": {"type": "7 pins, on the back", "of": "ph_2_0", "pins": ["VCC", "GND", "DIN", "CLK", "CS", "DC", "RST"]}
     },
     "images": {
         "front": {
@@ -55,6 +57,12 @@
         }
     },
     "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.P1.of", "connectors.J1.of", "connectors.P1.holes"],
+            "source": "the pitch and the kind of contact the type of the connector gave: no document of the module names its family",
+            "date": "2026-12-06"
+        },
         "photo": {
             "level": "hardware",
             "covers": ["connectors"],

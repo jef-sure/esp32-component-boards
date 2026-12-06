@@ -35,6 +35,11 @@
   `"cs": "nc"`; a kit already gave such a device a bus of its own.
 - `tft28_ili9341_xpt2046` says what to do with its jumper: J1 closed when VCC takes 3.3 V, open when it takes 5 V, as
   its schematic notes. A kit shows it beside the wires.
+- `tft28_ili9341`, the 2.8-inch TFT with eight contacts, has no select line in its data, `"cs": "nc"`, as its header
+  has none: GND VCC CLK MOSI RES DC BLK MISO. Before, a kit gave it a select wire, for which the module has no
+  contact; now it gets no such wire and a bus of its own, as `tft13_st7789` does. Its title and description name the
+  missing CS. Built for an ESP32 DevKit from the board of the program the solver wrote, with ESP-IDF 6.1; not flashed,
+  and whether an ILI9341 with no select works in the SPI mode the bus starts with is not tried.
 
 ## 0.2.7 (2026-12-06)
 

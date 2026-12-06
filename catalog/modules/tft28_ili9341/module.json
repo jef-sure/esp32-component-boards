@@ -3,14 +3,14 @@
     "format_version": 2,
     "kind": "module",
     "name": "tft28_ili9341",
-    "title": "2.8-inch TFT on an ILI9341, SPI",
+    "title": "2.8-inch TFT on an ILI9341, SPI with no CS",
     "part": "2.8'TFT_LCD 240*320",
-    "description": "A 240x320 colour display on SPI, eight contacts in a row: the backlight on a line of its own, BLK, and MISO to read the controller back",
+    "description": "A 240x320 colour display on SPI with eight contacts and no CS: the backlight on a line of its own, BLK, and MISO to read the controller back; with no select it takes a bus of its own",
     "power": [{"name": "VCC", "source": "connector", "volts": [3, 3.6], "feeds": ["lcd"]}],
     "devices": {
         "lcd": {
             "chip": "ili9341",
-            "on": {"spi": {"lines": ["dc", "rst", "backlight"]}},
+            "on": {"spi": {"cs": "nc", "lines": ["dc", "rst", "backlight"]}},
             "contacts": {"mosi": "MOSI", "miso": "MISO", "sclk": "CLK", "dc": "DC", "rst": "RES", "backlight": "BLK"},
             "logic": "VCC",
             "config": {
@@ -54,6 +54,13 @@
             "source": "a photo by Anton of his module, 2026-11-13",
             "notes": "The silkscreen over the pins: GND VCC CLK MOSI RES DC BLK MISO, GND on a square pad.",
             "date": "2026-11-13"
+        },
+        "select": {
+            "level": "hardware",
+            "covers": ["devices.lcd.on.spi.cs"],
+            "source": "the eight contacts of the module, on its photos of 2026-11-13 and of 2026-12-06: GND VCC CLK MOSI RES DC BLK MISO, no CS among them",
+            "notes": "Where the select of the controller is tied on the board is not measured. The SPI mode is left as the bus starts it: whether an ILI9341 with no select takes another one is not tried.",
+            "date": "2026-12-06"
         },
         "silkscreen": {
             "level": "vendor-docs",

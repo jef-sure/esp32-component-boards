@@ -1,0 +1,5 @@
+{
+    "title": "A display module with no CS and with MISO takes a bus of its own and no select line: SPI data out, data back and clock, its DC, reset and backlight",
+    "answers": {"board": "esp32_devkit", "blocks": [{"role": "display", "name": "screen", "part": "tft28_ili9341"}]},
+    "wiring": {"board": "esp32_devkit", "use": "screen", "lines": ["MOSI", "MISO", "CLK", "DC", "RES", "BLK", "VCC", "GND"]}
+}

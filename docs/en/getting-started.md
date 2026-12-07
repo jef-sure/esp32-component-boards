@@ -168,9 +168,12 @@ The example from here is the CYD chosen by the commands. A board from the editor
 board of the program `<project>_<board>`, its computer `host_<project>_<board>`, where `<project>` is the name of
 `project(…)` of step 1.
 
-In VS Code: Ctrl+Shift+P → "CMake: Select Configure Preset" → "the computer as CYD (ESP32-2432S028R)", then F7
-("CMake: Build") and Ctrl+Shift+F5 ("CMake: Run Without Debugging"). A window opens: white, with a blue band at the
-top. The touch is the mouse, the BOOT button the key B.
+In VS Code: Ctrl+Shift+P → "CMake: Select Configure Preset" → "the computer as CYD (ESP32-2432S028R)", then:
+
+- **F7** builds ("CMake: Build");
+- **Ctrl+Shift+F5** runs ("CMake: Run Without Debugging").
+
+A window opens: white, with a blue band at the top. The touch is the mouse, the BOOT button the key B.
 
 ![The window of the computer: the display of the CYD, 320 x 240 twice as large, white with a blue band at the top](../images/getting-started-window.png)
 
@@ -249,8 +252,8 @@ the touch: 1 fingers
 the button: free
 ```
 
-The screen shows the picture of the window on the computer. The monitor holds the port: close it, Ctrl+], before the
-next flash. When the board does not build or flash, look in
+The screen shows the picture of the window on the computer. The monitor holds the port: close it, **Ctrl+]**, before
+the next flash. When the board does not build or flash, look in
 [What not to do](#what-not-to-do).
 
 ## 5. On GitHub, if you want
@@ -342,13 +345,27 @@ The archive is 83 MB; only the headers, 8 MB, are taken from it, into `lib/clang
 | `idf.py build` in a terminal of ESP-IDF while the extension takes another target for the current one | `was generated for target 'linux', but environment variable IDF_TARGET is set to 'esp32'` | `unset IDF_TARGET` in that terminal |
 | removing `build/host_<board>`, "ESP-IDF: Full Clean Project" or `idf.py fullclean` of the computer | the flash of the computer with NVS is gone, `build/host_<board>/flash.bin`; the configurations of the boards, `sdkconfig.<board>`, stay | keep that file when its NVS is needed |
 | the button with a chip at the bottom of the window ("Set Espressif Device Target"), or `idf.py set-target` as `idf.py` advises | a stop: `host_jc8012p4a1c is built for linux, and this configuration is for esp32p4`; in a project of 0.1.0, `unrecognised emulation mode: elf32lriscv` from the linker | not needed: the preset gives the board with its target and directory, `idf.py --preset <board> build flash monitor`, or the button with the name of the configuration at the bottom ("Select Project Configuration") |
-| a flash through JTAG (`idf.flashType` JTAG), or debugging on the board | UART flashes, JTAG does not: with no OpenOCD board chosen, the extension starts OpenOCD with its default, `interface/ftdi/esp_ftdi.cfg` and `target/esp32.cfg`, an ESP32 with an FTDI adapter | "ESP-IDF: Select OpenOCD Board Configuration": it lists the boards connected with their place on USB (`Location`); choose yours. It runs no set-target when the target of the configuration is known. OpenOCD tells two boards of one chip apart by that place: after the board moves to another port, choose again |
+| a flash through JTAG (`idf.flashType` JTAG), or debugging on the board | UART flashes, JTAG does not | "ESP-IDF: Select OpenOCD Board Configuration", your board in it by `Location`; see [JTAG](#jtag) |
 | the example made in a folder with files, as a clone with only a licence | `is not empty` | a new folder; the repository on GitHub last, from the folder made |
 | `editor/index.html` opened by a right click → "Open in Integrated Browser" | the editor with no catalog, naming the command of its server | `boards_mcp.py --serve` from the folder of the project, and its link |
 | CMake Tools configured the project before the first `idf.py` | `IDF_PATH is not set` | `idf.py reconfigure` in a terminal of ESP-IDF, then the configure of CMake Tools again |
 | "Build Project" of the ESP-IDF extension with no project configuration chosen | `no board chosen` and the boards of the project | "ESP-IDF: Select Project Configuration" |
 | F5 ("Run and Debug") for the program on the computer | a request for `launch.json`, a program `a.out` | Ctrl+Shift+F5, "CMake: Run Without Debugging" |
-| "ESP-IDF: Launch Debug", or its button at the bottom | a request for `launch.json` or to build the project; after the build, nothing | that is debugging on the chip: before it starts, the extension compares the program with the chip through the port by `build/<board>/flasher_args.json`, which a build for the computer does not make. `gdb build/host_cyd_s028r/my_project.elf` debugs the program on the computer; the CYD has no JTAG of its own on USB |
+| "ESP-IDF: Launch Debug", or its button at the bottom | a request for `launch.json` or to build the project; after the build, nothing | `gdb build/host_cyd_s028r/my_project.elf` debugs the program on the computer; see [Launch Debug](#launch-debug) |
 | a flash while the monitor is open | `the port is busy or doesn't exist` | close the monitor, Ctrl+] |
 | on an ESP32, drawn first and the touch started after | the end of the picture wrong | every part first, then the work: see [api.md](api.md) |
 | a kind of part on the canvas that the catalog has none of, as a character display | nothing fits | only parts of the catalog fit for now; it has no module of a character display |
+
+### JTAG
+
+With no OpenOCD board chosen, the extension starts OpenOCD with its default, `interface/ftdi/esp_ftdi.cfg` and
+`target/esp32.cfg`: an ESP32 with an FTDI adapter, so UART flashes and JTAG does not. "ESP-IDF: Select OpenOCD Board
+Configuration" lists the boards connected with their place on USB (`Location`); choose yours. It runs no set-target
+when the target of the configuration is known. OpenOCD tells two boards of one chip apart by that place: after the
+board moves to another port, choose again.
+
+### Launch Debug
+
+"ESP-IDF: Launch Debug" is debugging on the chip: before it starts, the extension compares the program with the chip
+through the port by `build/<board>/flasher_args.json`, which a build for the computer does not make.
+`gdb build/host_cyd_s028r/my_project.elf` debugs the program on the computer. The CYD has no JTAG of its own on USB.

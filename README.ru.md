@@ -5,7 +5,7 @@
 
 *[In English: README.md](README.md)*
 
-Программа для ESP-IDF пишется один раз, а плата выбирается при сборке: плата каталога, своя плата или окно на
+Программа для [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/) пишется один раз, а плата выбирается при сборке: плата каталога, своя плата или окно на
 компьютере с дисплеем выбранной платы. Компонент настраивает дисплей, тач, звук, радио, кнопки и шины этой платы;
 программа запрашивает части **по типу**, а не по имени платы:
 
@@ -29,7 +29,9 @@ if (board_touch_start(&display, &touch)) {
 ```
 
 Каждая функция `boards.h` есть на каждой плате; для части, которой у платы нет, она возвращает `false`, и программа идёт
-дальше без неё. Дескрипторы библиотек (DGX, DGX-DI, hd44780) дают заголовки их адаптеров, см. [API](docs/ru/api.md).
+дальше без неё. Дескрипторы библиотек
+([DGX](https://components.espressif.com/components/jef-sure/dgx), [DGX-DI](https://components.espressif.com/components/jef-sure/dgx-di),
+[hd44780](https://components.espressif.com/components/jef-sure/hd44780)) дают заголовки их адаптеров, см. [API](docs/ru/api.md).
 
 Когда в проекте меняется плата, программа остаётся прежней: новую плату выбирает одна команда, а программе остаётся
 самое большее подстроиться под то, чем отличаются данные, — размер дисплея или часть, которой у новой платы нет. Когда
@@ -51,7 +53,7 @@ if (board_touch_start(&display, &touch)) {
 
 ## Быстрый старт
 
-Нужен ESP-IDF 6, активированный в терминале, а для окна на компьютере — Linux с SDL2. На Windows есть два пути:
+Нужен ESP-IDF 6, активированный в терминале, а для окна на компьютере — Linux с [SDL2](https://www.libsdl.org/). На Windows есть два пути:
 
 - **WSL2**: ESP-IDF в Linux-дистрибутиве WSL2; окно показывает WSLg; для прошивки плату передаёт в WSL
   `usbipd attach --wsl`.
@@ -115,7 +117,7 @@ python3 managed_components/jef-sure__boards/tools/boards_mcp.py --install
   «страницы» редактора: `board_dgx_ui_run()` запускает его цикл на дисплее и таче платы, см.
   [examples/hello_ui](examples/hello_ui);
 - **звук**: кодек ES8311 на I2S, усилитель на I2S или собственный ЦАП ESP32;
-- **радио** рядом с чипом: ESP32-C6 двух плат на ESP32-P4, связь с ней через esp_hosted. Запускает его
+- **радио** рядом с чипом: ESP32-C6 двух плат на ESP32-P4, связь с ней через [esp_hosted](https://components.espressif.com/components/espressif/esp_hosted). Запускает его
   `board_radio_start()`, а шаг прошивки приводит его прошивку к esp_hosted сборки и ничего из неё не хранит на флеше
   платы, см. [радио](docs/ru/radio.md);
 - **Ethernet**: IP101 рядом с MAC у ESP32-P4-ETH, ESP32-P4-POE-ETH и JC1060P470C. Запускает его

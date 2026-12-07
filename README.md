@@ -5,7 +5,7 @@
 
 *[По-русски: README.ru.md](README.ru.md)*
 
-Write an ESP-IDF program once and choose the board when you build it: a board of the catalog, a board of your own, or
+Write an [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/) program once and choose the board when you build it: a board of the catalog, a board of your own, or
 a window on the computer that shows the display of the chosen board. The component sets up the display, touch, sound,
 radio, buttons and buses of that board; the program asks for parts **by kind**, never by the board's name:
 
@@ -29,7 +29,9 @@ if (board_touch_start(&display, &touch)) {
 ```
 
 Every function of `boards.h` exists on every board; for a part the board does not have it returns `false`, and the
-program goes on without it. The handles of libraries (DGX, DGX-DI, hd44780) come from the headers of their adapters,
+program goes on without it. The handles of libraries
+([DGX](https://components.espressif.com/components/jef-sure/dgx), [DGX-DI](https://components.espressif.com/components/jef-sure/dgx-di),
+[hd44780](https://components.espressif.com/components/jef-sure/hd44780)) come from the headers of their adapters,
 see [the API](docs/en/api.md).
 
 When the board of a project changes, the program stays: one command chooses the new board, and at most the program
@@ -52,7 +54,7 @@ project.
 
 ## Quick start
 
-It needs ESP-IDF 6 activated in the terminal, and for the window on the computer, Linux with SDL2. On Windows there are
+It needs ESP-IDF 6 activated in the terminal, and for the window on the computer, Linux with [SDL2](https://www.libsdl.org/). On Windows there are
 two ways:
 
 - **WSL2**: ESP-IDF in a Linux distribution of WSL2; WSLg shows the window; `usbipd attach --wsl` gives it the board
@@ -119,7 +121,7 @@ The component knows no display by itself: a board may have none, and a display i
   the editor: `board_dgx_ui_run()` runs its loop on the display and the touch of the board, see
   [examples/hello_ui](examples/hello_ui);
 - **sound**: an ES8311 codec on I2S, an amplifier on I2S, or the ESP32's own DAC;
-- a **radio** beside the chip: the ESP32-C6 of the two ESP32-P4 boards, reached through esp_hosted.
+- a **radio** beside the chip: the ESP32-C6 of the two ESP32-P4 boards, reached through [esp_hosted](https://components.espressif.com/components/espressif/esp_hosted).
   `board_radio_start()` starts it, and a step of the flash brings its firmware to the esp_hosted of the build,
   keeping nothing of it in the flash of the board, see [the radio](docs/en/radio.md);
 - **Ethernet**: the IP101 beside the MAC of the ESP32-P4-ETH, the ESP32-P4-POE-ETH and the JC1060P470C.

@@ -1,5 +1,7 @@
 # The board the program runs on, as it is
 
+*[По-русски: README.ru.md](README.ru.md)*
+
 The smallest program: it takes the board the build chose and tells what it is
 and what it has (the display by its pixels and its millimetres, the character
 display, the touch, the button, the sound), draws a frame, writes the board's

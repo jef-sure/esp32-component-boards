@@ -29,6 +29,9 @@
 - How the repository is built and adding a board moved from the READMEs to CONTRIBUTING.md and CONTRIBUTING.ru.md;
   an issue form "A problem" asks what was done, what was seen and the versions; the READMEs show the build and the
   version in the registry. The editor says "Sets of parts in all: 1" where it said "1 sets of parts".
+- Every example has a README in Russian, and `hello` and `hello_ui` hand it out from the registry. Getting started
+  gives its keys on lines of their own and tells JTAG and Launch Debug below the table, not in its cells; the READMEs
+  and the pages on the radio, the computer and the touch link ESP-IDF, SDL2, esp_hosted and the libraries.
 
 ## 0.2.8 (2026-12-06)
 

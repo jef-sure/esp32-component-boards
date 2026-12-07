@@ -160,9 +160,12 @@ python3 managed_components/jef-sure__boards/tools/board_select.py host --as cyd_
 Дальше пример — CYD, выбранный командами. Плата из редактора называется так, как её записал редактор: плата
 программы — `<проект>_<плата>`, её компьютер — `host_<проект>_<плата>`, где `<проект>` — имя из `project(…)` шага 1.
 
-В VS Code: Ctrl+Shift+P → «CMake: Select Configure Preset» → «the computer as CYD (ESP32-2432S028R)», затем F7
-(«CMake: Build») и Ctrl+Shift+F5 («CMake: Run Without Debugging»). Откроется окно: белый экран и синяя полоса сверху.
-Тач — это мышь, кнопка BOOT — клавиша B.
+В VS Code: Ctrl+Shift+P → «CMake: Select Configure Preset» → «the computer as CYD (ESP32-2432S028R)», затем:
+
+- **F7** — сборка («CMake: Build»);
+- **Ctrl+Shift+F5** — запуск («CMake: Run Without Debugging»).
+
+Откроется окно: белый экран и синяя полоса сверху. Тач — это мышь, кнопка BOOT — клавиша B.
 
 ![Окно компьютера: дисплей CYD 320 x 240, увеличенный вдвое, белый, с синей полосой сверху](../images/getting-started-window.png)
 
@@ -240,7 +243,8 @@ the touch: 1 fingers
 the button: free
 ```
 
-На экране та же картинка, что в окне на компьютере. Монитор держит порт: перед следующей прошивкой закройте его, Ctrl+].
+На экране та же картинка, что в окне на компьютере. Монитор держит порт: перед следующей прошивкой закройте его,
+**Ctrl+]**.
 Если плата не собирается или не прошивается, загляните в [Чего не делать](#чего-не-делать).
 
 ## 5. На GitHub, по желанию
@@ -330,13 +334,27 @@ Restart language server». В ESP-IDF 5.5 и 6.0 `clangd` входит в esp-cl
 | `idf.py build` в терминале ESP-IDF, когда расширение считает текущей другую цель | `was generated for target 'linux', but environment variable IDF_TARGET is set to 'esp32'` | `unset IDF_TARGET` в этом терминале |
 | удалить `build/host_<плата>`, «ESP-IDF: Full Clean Project» или `idf.py fullclean` у компьютера | пропадает флеш компьютера с NVS, `build/host_<плата>/flash.bin`; настройки плат, `sdkconfig.<плата>`, остаются | сохранить этот файл, если NVS нужна |
 | кнопка с чипом внизу окна («Set Espressif Device Target») или `idf.py set-target`, как советует `idf.py` | остановка: `host_jc8012p4a1c is built for linux, and this configuration is for esp32p4`; в проекте из 0.1.0 — `unrecognised emulation mode: elf32lriscv` у линкера | не нужен: плату с её целью и каталогом даёт пресет — `idf.py --preset <плата> build flash monitor` или кнопка с названием конфигурации внизу («Select Project Configuration») |
-| прошивка через JTAG (`idf.flashType` JTAG) или отладка на плате | UART прошивает, JTAG — нет: без выбранной платы OpenOCD расширение запускает его с умолчанием `interface/ftdi/esp_ftdi.cfg`, `target/esp32.cfg` — ESP32 с адаптером FTDI | «ESP-IDF: Select OpenOCD Board Configuration»: она показывает подключённые платы с их местом на USB (`Location`), выберите свою; set-target она не запускает, когда цель конфигурации известна. Две платы одного чипа OpenOCD различает по этому месту: после переноса платы в другой порт — выбрать снова |
+| прошивка через JTAG (`idf.flashType` JTAG) или отладка на плате | UART прошивает, JTAG — нет | «ESP-IDF: Select OpenOCD Board Configuration», в ней — своя плата по `Location`; см. [JTAG](#jtag) |
 | создали пример в непустой папке, например в клоне с одной лицензией | `is not empty` | новая папка; репозиторий на GitHub — в конце, из готовой папки |
 | открыли `editor/index.html` правым кликом → «Open in Integrated Browser» | редактор без каталога и с командой сервера | `boards_mcp.py --serve` из папки проекта и его ссылка |
 | CMake Tools сконфигурировал проект до первого `idf.py` | `IDF_PATH is not set` | `idf.py reconfigure` в терминале ESP-IDF, затем снова конфигурация CMake Tools |
 | «Build Project» расширения ESP-IDF без выбранной конфигурации | `no board chosen` и платы проекта | «ESP-IDF: Select Project Configuration» |
 | F5 («Run and Debug») для программы на компьютере | просьба создать `launch.json`, программа `a.out` | Ctrl+Shift+F5, «CMake: Run Without Debugging» |
-| «ESP-IDF: Launch Debug», и кнопкой внизу | просьба создать `launch.json` или собрать проект; после сборки — ничего | это отладка на чипе: перед стартом расширение сверяет программу с чипом через порт по `build/<плата>/flasher_args.json`, а сборка для компьютера его не делает. Программу на компьютере отлаживает `gdb build/host_cyd_s028r/my_project.elf`; у CYD нет своего JTAG по USB |
+| «ESP-IDF: Launch Debug», и кнопкой внизу | просьба создать `launch.json` или собрать проект; после сборки — ничего | программу на компьютере отлаживает `gdb build/host_cyd_s028r/my_project.elf`; см. [Launch Debug](#launch-debug) |
 | прошивка при открытом мониторе | `the port is busy or doesn't exist` | закрыть монитор, Ctrl+] |
 | на ESP32 нарисовали, а потом запустили тач | конец картинки неверный | сначала все части, потом работа: см. [api.md](api.md) |
 | положили на холст вид детали, которой в каталоге нет, например символьный дисплей | ничего не подходит | пока подходят только детали каталога; модулей символьных дисплеев в нём нет |
+
+### JTAG
+
+Без выбранной платы OpenOCD расширение запускает его с умолчанием `interface/ftdi/esp_ftdi.cfg` и `target/esp32.cfg`:
+это ESP32 с адаптером FTDI, поэтому UART прошивает, а JTAG — нет. «ESP-IDF: Select OpenOCD Board Configuration»
+показывает подключённые платы с их местом на USB (`Location`); выберите свою. Set-target она не запускает, когда цель
+конфигурации известна. Две платы одного чипа OpenOCD различает по этому месту: после переноса платы в другой порт
+выберите снова.
+
+### Launch Debug
+
+«ESP-IDF: Launch Debug» — отладка на чипе: перед стартом расширение сверяет программу с чипом через порт по
+`build/<плата>/flasher_args.json`, а сборка для компьютера этот файл не делает. Программу на компьютере отлаживает
+`gdb build/host_cyd_s028r/my_project.elf`. У CYD нет своего JTAG по USB.

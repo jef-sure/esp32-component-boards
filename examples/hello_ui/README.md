@@ -1,5 +1,7 @@
 # hello_ui
 
+*[По-русски: README.ru.md](README.ru.md)*
+
 A program of [dgx-ui](https://github.com/jef-sure/esp32-component-dgx-ui) on a board of jef-sure/boards: one page, a
 clock of the time since the start, on the display of the board and with its touch. The page is `main/home.json`, its
 appearance `main/night.json`; both are made C when the program is built, and the builder of pages edits them, on the

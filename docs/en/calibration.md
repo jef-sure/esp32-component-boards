@@ -7,7 +7,7 @@ the tuning of a MIPI-DSI bus.
 ## The touch calibration
 
 A touch panel reports raw coordinates in its own range (`x_max`, `y_max` of
-the data). DGX-DI maps them onto the display with a calibration measured on a
+the data). [DGX-DI](https://components.espressif.com/components/jef-sure/dgx-di) maps them onto the display with a calibration measured on a
 real board: an affine transform plus three correction knots per axis, and the
 timing of how a finger appears and leaves.
 

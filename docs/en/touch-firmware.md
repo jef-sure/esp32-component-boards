@@ -10,7 +10,7 @@ says why.
 
 ## Making the file
 
-DGX-DI's `tools/gsl_firmware.py` turns the vendor's array into a compact file:
+[DGX-DI](https://components.espressif.com/components/jef-sure/dgx-di)'s `tools/gsl_firmware.py` turns the vendor's array into a compact file:
 
 ```sh
 python3 managed_components/jef-sure__dgx-di/tools/gsl_firmware.py \

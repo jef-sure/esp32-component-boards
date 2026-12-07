@@ -1,5 +1,7 @@
 # LVGL on the chosen board
 
+*[По-русски: README.ru.md](README.ru.md)*
+
 `boards` sets up the display and the touch panel,
 [DGX-LVGL](https://components.espressif.com/components/jef-sure/dgx-lvgl)
 connects them to LVGL, and `main.c` names no board.

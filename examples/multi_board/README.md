@@ -1,5 +1,7 @@
 # multi_board
 
+*[По-русски: README.ru.md](README.ru.md)*
+
 One program built for two boards with different chips, each with its own defaults and build directory. See
 [choosing-a-board.md](../../docs/en/choosing-a-board.md#several-boards).
 

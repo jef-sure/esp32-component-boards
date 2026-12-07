@@ -1,5 +1,7 @@
 # The level of the sound of a board
 
+*[По-русски: README.ru.md](README.ru.md)*
+
 How loud a board's speaker is at a given level of samples is a fact of the board,
 heard on it: a program's mixer starts at that level (`board_sound_t.mixer_volume`).
 This program plays a tone of 441 Hz at levels from 5 to 100 percent of full scale,

@@ -1,5 +1,7 @@
 # What a new board says about itself
 
+*[По-русски: README.ru.md](README.ru.md)*
+
 A board the catalog does not have gets in by a report: this program prints
 what the chip knows of its board, one line of JSON, and the form
 [a board or a module](https://github.com/jef-sure/esp32-component-boards/issues/new?template=board_report.yml)

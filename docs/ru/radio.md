@@ -1,7 +1,7 @@
 # Радио рядом с чипом
 
 У ESP32-P4 нет радио. На Guition JC1060P470C, JC4880P443C и JC8012P4A1C рядом с ним стоит
-ESP32-C6 на SDIO, и P4 пользуется её Wi-Fi и Bluetooth через esp_hosted: на C6 esp_hosted
+ESP32-C6 на SDIO, и P4 пользуется её Wi-Fi и Bluetooth через [esp_hosted](https://components.espressif.com/components/espressif/esp_hosted): на C6 esp_hosted
 работает сопроцессором, в программе — хостом. Версия esp_hosted у обеих сторон должна быть
 одна; так говорит сам esp_hosted, а в новой версии есть исправления.
 

@@ -1,7 +1,7 @@
 # The radio beside the chip
 
 An ESP32-P4 has no radio. The Guition JC1060P470C, JC4880P443C and JC8012P4A1C carry an
-ESP32-C6 beside it, on SDIO, and the P4 reaches its Wi-Fi and Bluetooth through esp_hosted:
+ESP32-C6 beside it, on SDIO, and the P4 reaches its Wi-Fi and Bluetooth through [esp_hosted](https://components.espressif.com/components/espressif/esp_hosted):
 the C6 runs esp_hosted as a coprocessor, the program runs it as the host. Both sides should
 run one version of esp_hosted; esp_hosted itself says so, and the newer one has the fixes.
 

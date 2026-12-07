@@ -10,7 +10,7 @@
 
 ## Создание файла
 
-`tools/gsl_firmware.py` из DGX-DI превращает массив производителя в компактный
+`tools/gsl_firmware.py` из [DGX-DI](https://components.espressif.com/components/jef-sure/dgx-di) превращает массив производителя в компактный
 файл:
 
 ```sh

@@ -1,5 +1,7 @@
 # A board of the program
 
+*[По-русски: README.ru.md](README.ru.md)*
+
 `my_board` is not in the catalog of the component. It lies in `components/local-boards/`, a tree
 in the layout of `catalog/`: a dev board of the catalog, a module the catalog does not have (a round
 display on QSPI), the 2004 character LCD on a PCF8574 of the catalog, on I2C, and the wires between

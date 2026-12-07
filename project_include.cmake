@@ -2,7 +2,8 @@
 # and BOARD_MM (width height in millimetres, 0 0 when the data has no size), empty for a board with no pixel
 # display. ESP-IDF includes this file after it reads the configuration, so main/CMakeLists.txt sees them; the
 # early expansion of the requirements does not include it, and there they are empty.
-# The numbers are in boards/<board>/display.cmake, made by tools/boards_gen.py, here or in components/local-boards.
+# The numbers are in boards/<board>/display.cmake, made by tools/boards_gen.py, here or in components/local-boards;
+# those of the computer in its sdkconfig.
 file(GLOB _boards_displays "${COMPONENT_DIR}/boards/*/display.cmake" "${PROJECT_DIR}/components/local-boards/boards/*/display.cmake")
 foreach(_boards_display ${_boards_displays})
     get_filename_component(_boards_dir "${_boards_display}" DIRECTORY)
@@ -12,19 +13,28 @@ foreach(_boards_display ${_boards_displays})
         include("${_boards_display}")
     endif()
 endforeach()
-# the computer shows a board: its numbers, a board of the program first, as board_select.py reads it
+# the computer: the window, which board_select.py makes as large as the display of the board it shows
 if(CONFIG_BOARD_SELECT_HOST)
-    if(EXISTS "${PROJECT_DIR}/components/local-boards/boards/${CONFIG_BOARD_HOST_SHOWS}/display.cmake")
-        include("${PROJECT_DIR}/components/local-boards/boards/${CONFIG_BOARD_HOST_SHOWS}/display.cmake")
-    elseif(EXISTS "${COMPONENT_DIR}/boards/${CONFIG_BOARD_HOST_SHOWS}/display.cmake")
-        include("${COMPONENT_DIR}/boards/${CONFIG_BOARD_HOST_SHOWS}/display.cmake")
-    endif()
+    set(BOARD_PIXELS ${CONFIG_BOARD_HOST_WIDTH} ${CONFIG_BOARD_HOST_HEIGHT})
+    set(BOARD_MM ${CONFIG_BOARD_HOST_MM_W} ${CONFIG_BOARD_HOST_MM_H})
 endif()
 unset(_boards_displays)
 unset(_boards_display)
 unset(_boards_dir)
 unset(_boards_name)
 unset(_boards_upper)
+
+# DGX makes the fonts and pictures of a program for the display that dgx_fonts_board() of its project_include.cmake
+# declares: with DGX in the project the primary display above is declared, without MM when the data has no size. A
+# declaration of the program must give the same numbers. The component requires DGX for a pixel display, so ESP-IDF
+# has included the project_include.cmake of DGX before this one.
+if(BOARD_PIXELS AND COMMAND dgx_fonts_board)
+    if(BOARD_MM STREQUAL "0;0")
+        dgx_fonts_board(PIXELS ${BOARD_PIXELS})
+    else()
+        dgx_fonts_board(PIXELS ${BOARD_PIXELS} MM ${BOARD_MM})
+    endif()
+endif()
 
 # BOARD names the board a build is for (the CMake of a project board_select.py serves, its presets): the configuration
 # must have chosen it. A preset of another chip under ESP-IDF 6, an sdkconfig of another board in the build directory

@@ -259,8 +259,16 @@ Linux; Windows is not a target of ESP-IDF.
   (width and height) and `BOARD_MM` (in millimetres, `0 0` when the data has no size),
   set by the component's `project_include.cmake`. `main/CMakeLists.txt` has them before
   and after `idf_component_register`; in the early expansion of the requirements they
-  are empty, and so they are for a board with no pixel display. A game hands them to DGX
-  once: `dgx_fonts_board(PIXELS ${BOARD_PIXELS} MM ${BOARD_MM})`.
+  are empty, and so they are for a board with no pixel display. On the computer they are
+  the size of the window, `CONFIG_BOARD_HOST_WIDTH` and the other `CONFIG_BOARD_HOST_*` sizes.
+- The same display declared to DGX, when DGX is in the project:
+  `dgx_fonts_board(PIXELS ${BOARD_PIXELS} MM ${BOARD_MM})`, without `MM` when the data
+  has no size. DGX makes the fonts and pictures in millimetres for it, and a scale such as
+  `dgx_fonts_scale(FIT 320 240)` counts on it. A program that declares the display
+  itself, in its CMake or in a `board` line of its fonts file, must give the same
+  numbers: DGX stops the build at different ones and shows both. A program that holds the
+  board turned changes the orientation the display starts with in its own board, which
+  then gives the numbers.
 
 The component manager evaluates its rules against the `sdkconfig`. When the
 project has none yet, the first `idf.py build` generates it from the defaults,

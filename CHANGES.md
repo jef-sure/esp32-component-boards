@@ -1,5 +1,17 @@
 # CHANGES
 
+## 0.2.9 (not released yet)
+
+- With DGX in the project, the component declares the primary display of the board to DGX as it is shown:
+  `dgx_fonts_board(PIXELS ${BOARD_PIXELS} MM ${BOARD_MM})`, without `MM` when the data has no size. Before, DGX knew
+  the display only when the program declared it, and a scale by the display, `dgx_fonts_scale(FIT …)`, gave 1 without
+  it. A program that declares the display itself must give the same numbers, or DGX stops the build. Configured and
+  built with ESP-IDF 6.1 and DGX 0.12.19 for the JC3248W535 and for the computer showing it (`examples/hello_ui`,
+  320x480 and 49x73 mm), and configured for the ESP32 DevKit, which has no display and declares nothing.
+- On the computer `BOARD_PIXELS` and `BOARD_MM` are the size of the window, `CONFIG_BOARD_HOST_WIDTH`,
+  `CONFIG_BOARD_HOST_HEIGHT`, `CONFIG_BOARD_HOST_MM_W` and `CONFIG_BOARD_HOST_MM_H`. Before, they were read from the
+  board shown, so a size changed in the configuration was the window's and not theirs.
+
 ## 0.2.8 (2026-12-06)
 
 - The solver wires a module of several parts, as the 2.8-inch TFT with touch and an SD slot, `tft28_ili9341_xpt2046`:

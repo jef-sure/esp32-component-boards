@@ -27,6 +27,7 @@ Checks of the data format. Needs jsonschema and node: the Python of ESP-IDF has 
    registry hands out, is the skeleton filled for the registry; --fix writes it so;
 14. board_project.py --selection takes back a kit the editor wired, with its board of the program under the new name;
 15. the documents of the catalog and shops.json lie in the form resolve.dump writes; --fix writes them so.
+16. a page of docs/ru/ and README.ru.md names a button or a field of the editor as the Russian editor shows it.
 """
 import copy
 import hashlib

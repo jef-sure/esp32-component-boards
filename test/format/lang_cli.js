@@ -43,5 +43,26 @@ for (const [code, language] of Object.entries(LANGUAGES)) {
         }
     }
 }
-console.log(`languages: ${Object.keys(LANGUAGES).length}, ${texts.size} texts, ${missing} missing`);
-process.exit(missing ? 1 : 0);
+// a page in a language names a button or a field of the editor as the editor in that language shows it: a text of the
+// editor quoted in English there is not on the screen of its reader. Quoted is «…», or `…` and *…* of several words: a
+// word alone as code is a name of the data, as `select` or `none`
+const ROOT = path.join(__dirname, '../..');
+let quoted = 0;
+for (const [code, language] of Object.entries(LANGUAGES)) {
+    if (code === 'en') continue;
+    const dir = path.join(ROOT, 'docs', code);
+    const pages = [...(fs.existsSync(dir) ? fs.readdirSync(dir).filter((name) => name.endsWith('.md')).map((name) => `docs/${code}/${name}`) : []), `README.${code}.md`].filter((page) => fs.existsSync(path.join(ROOT, page)));
+    for (const page of pages) {
+        fs.readFileSync(path.join(ROOT, page), 'utf8').split('\n').forEach((line, at) => {
+            for (const [whole, ...parts] of line.matchAll(/«([^»]+)»|`([^`]+ [^`]+)`|\*([^*]+ [^*]+)\*/g)) {
+                const text = parts.find((part) => part !== undefined);
+                if (text in language.texts && language.texts[text] !== text) {
+                    console.log(`${page}:${at + 1}: ${whole} is «${language.texts[text]}» in the editor`);
+                    quoted += 1;
+                }
+            }
+        });
+    }
+}
+console.log(`languages: ${Object.keys(LANGUAGES).length}, ${texts.size} texts, ${missing} missing, ${quoted} quoted in English`);
+process.exit(missing || quoted ? 1 : 0);

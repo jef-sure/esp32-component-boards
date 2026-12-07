@@ -10,7 +10,7 @@ with ESP-IDF 6.1.
 
 ## What you need
 
--  ESP-IDF 5.5 or 6.x. The EIM installer of Espressif puts it in; in VS Code, "ESP-IDF: Open ESP-IDF Installation
+- ESP-IDF 5.5 or 6.x. The EIM installer of Espressif puts it in; in VS Code, "ESP-IDF: Open ESP-IDF Installation
   Manager".
 - VS Code with the ESP-IDF extension of Espressif. CMake Tools, which VS Code offers when it sees CMake files, does no
   harm: the component gives it the environment of ESP-IDF.

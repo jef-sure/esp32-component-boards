@@ -20,6 +20,9 @@
   asks nothing more of it; a canvas that asks more makes `<project>_<board>` in its place. Before, it wrote a board of
   the program named as the catalog board, which extended itself and failed `board_select.py --again`, or added
   `<project>_<board>` with the display and the radio off beside it.
+- The Russian pages name the buttons and fields of the editor as the Russian editor shows them, which it does in a
+  browser set to Russian; before, Getting started and tools.md quoted them in English. `examples/board_report` has a
+  README.
 
 ## 0.2.8 (2026-12-06)
 

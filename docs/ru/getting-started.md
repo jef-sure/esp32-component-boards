@@ -5,11 +5,15 @@
 и туда. Пример здесь — CYD S028R (ESP32-2432S028R, 2,8 дюйма); для другой платы вместо `cyd_s028r` подставьте её имя из
 [таблицы README](../../README.ru.md#платы).
 
+В конце у вас будет проект в VS Code, окно на компьютере с дисплеем платы и прошитая плата с той же картинкой. Шаги 1–3
+проходятся без платы: она нужна с шага 4. Слова компонента — компьютер, плата программы, редактор — объяснены в
+[«Трёх словах» README](../../README.ru.md#три-слова).
+
 Путь проверен в VS Code 1.145 с расширениями ESP-IDF 2.3.0, CMake Tools 1.24 и clangd 0.6.0 на Linux, с ESP-IDF 6.1.
 
 ## Что нужно
 
-- ESP-IDF 5.5 или 6.x. Его ставит установщик Espressif EIM, в VS Code — «ESP-IDF: Open ESP-IDF Installation Manager».
+- ESP-IDF 5.5 или 6.x. Его ставит установщик Espressif [EIM](https://docs.espressif.com/projects/idf-im-ui/en/latest/), в VS Code — «ESP-IDF: Open ESP-IDF Installation Manager».
 - VS Code с расширением ESP-IDF от Espressif. CMake Tools, который VS Code предлагает поставить, увидев файлы CMake, не
   мешает: компонент даёт ему окружение ESP-IDF.
 - Для программы на компьютере — Linux с SDL2 и libbsd (`libsdl2-dev`, `libbsd-dev`). Windows целью ESP-IDF `linux`
@@ -47,7 +51,8 @@ code my_project
 
 Папка `my_project` должна быть новой или пустой: в непустую пример не ложится. В ней уже есть `.gitignore`,
 `CMakeLists.txt`, который читает плату, и программа `main/main.c`. Компонент берётся из реестра, клон репозитория не
-нужен.
+нужен: `compote` — [менеджер компонентов](https://docs.espressif.com/projects/idf-component-manager/en/latest/) ESP-IDF, и пример он берёт
+[со страницы компонента](https://components.espressif.com/components/jef-sure/boards).
 
 Пример называется `hello`, и программа собралась бы в `hello.elf`. Своё имя задайте сразу, до выбора платы: последнюю
 строку `CMakeLists.txt`, `project(hello)`, замените на `project(my_project)`. Это имя берёт и редактор: плату программы
@@ -58,7 +63,8 @@ code my_project
 Пока это только папка на вашей машине. Отправить её на GitHub можно потом, когда проект соберётся (шаг 5). Репозиторий
 на GitHub не создают заранее и не клонируют сюда: с лицензией или README папка уже не пуста.
 
-Последняя команда открывает папку в VS Code (то же — File → Open Folder). В этом окне откройте терминал ESP-IDF,
+Последняя команда открывает папку в VS Code (то же — File → Open Folder); если `code` нет, см.
+[Command Line Interface](https://code.visualstudio.com/docs/configure/command-line). В этом окне откройте терминал ESP-IDF,
 Ctrl+Shift+P → «ESP-IDF: Open ESP-IDF Terminal», и выполните в нём:
 
 ```sh
@@ -101,6 +107,8 @@ python3 managed_components/jef-sure__boards/tools/boards_mcp.py --serve
 плат проекта у компьютера нет: он показан при своей плате, а открытый проект ставит отметку, если текущий в нём —
 компьютер. Плату проекта редактор потом показывает отдельной карточкой, а её детали — в левом списке: деталь оттуда
 ложится на холст с характеристиками этой платы. См. [tools.md](tools.md#редактор).
+
+![Редактор boards: на холсте блок «Дисплей», плата CYD закреплена; на её карточке кнопки «добавить в проект» и «сделать проект…» и отметка «добавить сборку на компьютере»](../images/getting-started-editor-ru.png)
 
 Холст редактор сразу сохраняет в браузере, но для своего адреса. Сервер при каждом запуске берёт свободный порт, и на
 новом порту холст пустой; `--serve --port 8765` держит адрес постоянным. В проект редактор пишет только по кнопке
@@ -155,6 +163,8 @@ python3 managed_components/jef-sure__boards/tools/board_select.py host --as cyd_
 В VS Code: Ctrl+Shift+P → «CMake: Select Configure Preset» → «the computer as CYD (ESP32-2432S028R)», затем F7
 («CMake: Build») и Ctrl+Shift+F5 («CMake: Run Without Debugging»). Откроется окно: белый экран и синяя полоса сверху.
 Тач — это мышь, кнопка BOOT — клавиша B.
+
+![Окно компьютера: дисплей CYD 320 x 240, увеличенный вдвое, белый, с синей полосой сверху](../images/getting-started-window.png)
 
 То же из терминала ESP-IDF:
 
@@ -213,6 +223,8 @@ void app_main(void)
 полосы на красный, `DGX_RED(dgx_rgb_to_16)` вместо `DGX_BLUE(dgx_rgb_to_16)`, нажмите F7 и Ctrl+Shift+F5 — полоса станет
 красной. Имена цветов — в `dgx_colors.h` DGX.
 
+Если окно не открылось или сборка не идёт, загляните в [Чего не делать](#чего-не-делать).
+
 ## 4. На плате
 
 Подключите плату по USB. В VS Code: Ctrl+Shift+P → «ESP-IDF: Select Project Configuration» → «CYD (ESP32-2432S028R)»,
@@ -229,6 +241,7 @@ the button: free
 ```
 
 На экране та же картинка, что в окне на компьютере. Монитор держит порт: перед следующей прошивкой закройте его, Ctrl+].
+Если плата не собирается или не прошивается, загляните в [Чего не делать](#чего-не-делать).
 
 ## 5. На GitHub, по желанию
 
@@ -269,6 +282,10 @@ git push -u origin main
 
 - Рисование: [DGX](https://components.espressif.com/components/jef-sure/dgx), его README. Экран, который даёт
   `board_dgx_screen()`, тот же на компьютере и на плате.
+- Экран из страниц: [dgx-ui](https://github.com/jef-sure/esp32-component-dgx-ui), пример из реестра —
+  `compote project create-from-example -p my_ui jef-sure/boards:hello_ui`, часы на странице, которую правит
+  конструктор страниц редактора.
+- LVGL: [examples/hello_lvgl](https://github.com/jef-sure/esp32-component-boards/tree/main/examples/hello_lvgl), кнопка через DGX-LVGL.
 - Другая плата или несколько: [choosing-a-board.md](choosing-a-board.md).
 - Своя программа, которая уже есть: [moving-a-program.md](moving-a-program.md).
 - Опции ESP-IDF и библиотек, например `CONFIG_DGX_ENABLE_VSCREEN` для виртуального экрана DGX: шестерёнка внизу окна

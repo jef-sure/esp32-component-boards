@@ -5,12 +5,16 @@ itself. The component sets the board up and the program asks for its parts by ki
 same code goes to both. The example here is the CYD S028R (ESP32-2432S028R, 2.8-inch); for another board, its name from
 the [README table](../../README.md#the-boards) goes instead of `cyd_s028r`.
 
+At the end you have a project in VS Code, a window on the computer with the display of the board, and the board flashed
+with the same picture. Steps 1 to 3 need no board: it comes in at step 4. The words of the component, the computer,
+the board of the program and the editor, are told in [Three words](../../README.md#three-words) of the README.
+
 The path was checked in VS Code 1.145 with the ESP-IDF 2.3.0, CMake Tools 1.24 and clangd 0.6.0 extensions on Linux,
 with ESP-IDF 6.1.
 
 ## What you need
 
-- ESP-IDF 5.5 or 6.x. The EIM installer of Espressif puts it in; in VS Code, "ESP-IDF: Open ESP-IDF Installation
+- ESP-IDF 5.5 or 6.x. The [EIM](https://docs.espressif.com/projects/idf-im-ui/en/latest/) installer of Espressif puts it in; in VS Code, "ESP-IDF: Open ESP-IDF Installation
   Manager".
 - VS Code with the ESP-IDF extension of Espressif. CMake Tools, which VS Code offers when it sees CMake files, does no
   harm: the component gives it the environment of ESP-IDF.
@@ -51,7 +55,8 @@ code my_project
 
 The folder `my_project` is a new one or an empty one: the example does not go into a folder with files. It has a
 `.gitignore`, a `CMakeLists.txt` that reads the board, and the program `main/main.c`. The component comes from the
-registry; no clone of the repository is needed.
+registry; no clone of the repository is needed: `compote` is the [component manager](https://docs.espressif.com/projects/idf-component-manager/en/latest/) of
+ESP-IDF, and it takes the example [from the page of the component](https://components.espressif.com/components/jef-sure/boards).
 
 The example is named `hello`, and the program would build into `hello.elf`. Give it its own name at once, before the
 board: the last line of `CMakeLists.txt`, `project(hello)`, becomes `project(my_project)`. The editor takes that name
@@ -63,7 +68,8 @@ description of the firmware.
 So far it is a folder on your machine. It goes to GitHub later, once the project builds (step 5). A repository on
 GitHub is not made first and cloned here: with a licence or a README the folder is no longer empty.
 
-The last command opens the folder in VS Code (as File → Open Folder does). In that window open a terminal of ESP-IDF,
+The last command opens the folder in VS Code (as File → Open Folder does); without `code`, see the
+[Command Line Interface](https://code.visualstudio.com/docs/configure/command-line). In that window open a terminal of ESP-IDF,
 Ctrl+Shift+P → "ESP-IDF: Open ESP-IDF Terminal", and run in it:
 
 ```sh
@@ -108,6 +114,8 @@ is current again. A computer has no line of its own in the list of the boards of
 board, and a project opened with the computer current has the mark set. The board of the project has a card of its own
 then, and its parts are in the list on the left: a part from there goes on the canvas with the characteristics it has on
 that board. See [tools.md](tools.md#the-editor).
+
+![The editor of boards: the block Display on the canvas, the CYD pinned; on its card the buttons "add to the project" and "make a project…" and the box "add the build on the computer"](../images/getting-started-editor-en.png)
 
 The editor keeps the canvas in the browser at once, but for its address. The server takes a free port each time it
 starts, and on a new port the canvas is empty; `--serve --port 8765` keeps the address. Into the project the editor
@@ -163,6 +171,8 @@ board of the program `<project>_<board>`, its computer `host_<project>_<board>`,
 In VS Code: Ctrl+Shift+P → "CMake: Select Configure Preset" → "the computer as CYD (ESP32-2432S028R)", then F7
 ("CMake: Build") and Ctrl+Shift+F5 ("CMake: Run Without Debugging"). A window opens: white, with a blue band at the
 top. The touch is the mouse, the BOOT button the key B.
+
+![The window of the computer: the display of the CYD, 320 x 240 twice as large, white with a blue band at the top](../images/getting-started-window.png)
 
 The same from a terminal of ESP-IDF:
 
@@ -221,6 +231,8 @@ Every function of `boards.h` exists on every board; one for a part the board doe
 colour of the band to red, `DGX_RED(dgx_rgb_to_16)` for `DGX_BLUE(dgx_rgb_to_16)`, press F7 and Ctrl+Shift+F5: the band
 is red. The names of the colours are in `dgx_colors.h` of DGX.
 
+When the window does not open or the build fails, look in [What not to do](#what-not-to-do).
+
 ## 4. On the board
 
 Connect the board by USB. In VS Code: Ctrl+Shift+P → "ESP-IDF: Select Project Configuration" → "CYD (ESP32-2432S028R)",
@@ -238,7 +250,8 @@ the button: free
 ```
 
 The screen shows the picture of the window on the computer. The monitor holds the port: close it, Ctrl+], before the
-next flash.
+next flash. When the board does not build or flash, look in
+[What not to do](#what-not-to-do).
 
 ## 5. On GitHub, if you want
 
@@ -281,6 +294,10 @@ then `git pull`.
 
 - Drawing: [DGX](https://components.espressif.com/components/jef-sure/dgx), its README. The screen `board_dgx_screen()`
   gives is the same on the computer and on the board.
+- A screen of pages: [dgx-ui](https://github.com/jef-sure/esp32-component-dgx-ui), an example from the registry,
+  `compote project create-from-example -p my_ui jef-sure/boards:hello_ui`: a clock on a page that the builder of pages
+  of the editor edits.
+- LVGL: [examples/hello_lvgl](https://github.com/jef-sure/esp32-component-boards/tree/main/examples/hello_lvgl), a button through DGX-LVGL.
 - Another board, or several: [choosing-a-board.md](choosing-a-board.md).
 - A program you have already: [moving-a-program.md](moving-a-program.md).
 - Options of ESP-IDF and of the libraries, as `CONFIG_DGX_ENABLE_VSCREEN` for a virtual screen of DGX: the gear at the

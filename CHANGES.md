@@ -23,6 +23,9 @@
 - The Russian pages name the buttons and fields of the editor as the Russian editor shows them, which it does in a
   browser set to Russian; before, Getting started and tools.md quoted them in English. `examples/board_report` has a
   README.
+- Getting started says what you have at its end and that steps 1 to 3 need no board, links EIM, the component manager
+  and the page of the component, leads from steps 3 and 4 to "What not to do", and names `hello_ui` and `hello_lvgl` next;
+  it shows the editor and the window of the computer.
 
 ## 0.2.8 (2026-12-06)
 

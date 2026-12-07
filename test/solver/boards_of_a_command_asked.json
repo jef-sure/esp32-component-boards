@@ -1,0 +1,21 @@
+{
+    "title": "A project a command made of a catalog board, and the canvas asks its display at 24 bits: the kit becomes a board of the program in the place of the catalog board, named by the project, never as the board it extends",
+    "answers": {
+        "blocks": [
+            {
+                "role": "display",
+                "asks": {
+                    "depth_bits": "24"
+                }
+            }
+        ]
+    },
+    "boards_of": {
+        "name": "radio_try",
+        "saved": [{ "board": "jc8012p4a1c", "modules": [] }],
+        "kit": "jc8012p4a1c",
+        "board": "radio_try_jc8012p4a1c",
+        "program": true,
+        "replaces": "jc8012p4a1c"
+    }
+}

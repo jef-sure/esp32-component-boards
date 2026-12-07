@@ -222,6 +222,18 @@ for (const name of names) {
     for (const kit of fit) if (kit.project && (given.imported ? widerChecks : checksOf)(kit.project).problems.length) say(`${kit.name}: its project does not pass the checks`);
     if (given.imported && !kits.some((kit) => kit.imported && kit.fits)) say('no imported board fits');
     if (!given.imported) holdsForEvery(kits, say);
+    // the names a write of the project gives its kits, by what selection.json had: {name, saved, kit, board, program, replaces}
+    for (const trial of [].concat(given.boards_of ?? [])) {
+        const kit = fit.find((item) => item.name === trial.kit && !item.modules.length);
+        const [got] = kit ? (given.imported ? widerSolver : solver).boardsOf([kit], trial.saved, trial.name) : [{}];
+        const wanted = { board: trial.board, program: trial.program, replaces: trial.replaces ?? null };
+        const found = { board: got.board, program: Boolean(got.project), replaces: got.replaces ?? null };
+        if (JSON.stringify(found) !== JSON.stringify(wanted)) say(`the kit of ${trial.kit} after ${JSON.stringify(trial.saved)} is ${JSON.stringify(found)}`);
+    }
+    // a board of the program never extends itself, whichever of its kits the project had, as the catalog board or as its own
+    const selfish = fit.filter((kit) => kit.project).flatMap((kit) => [[], [{ board: kit.name, modules: kit.modules }], [{ board: `case_${kit.name}`, base: kit.name, modules: kit.modules }]]
+        .map((saved) => (given.imported ? widerSolver : solver).boardsOf([kit], saved, 'case')[0]).filter((got) => got.project && got.board === got.project.extends).map((got) => got.board));
+    if (selfish.length) say(`a board of the program extends itself: ${[...new Set(selfish)].join(', ')}`);
     // the page writes a copy of the kit it chose: it is not among the others
     const selection = fit[0] && JSON.parse(JSON.stringify(solver.selectionOf([{ kit: JSON.parse(JSON.stringify(fit[0])), board: fit[0].name }], fit[0].name, kits, given.answers, 'EUR', 'case_project')));
     if (selection) for (const error of selections.errors({ $ref: '#/$defs/selection' }, selection)) say(`selection: ${error.path.join('.')}: ${error.message}`);

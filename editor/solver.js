@@ -102,6 +102,10 @@ function auditedOrder(libraries, { chip, platform, bus, several, standard }) {
         .sort((a, b) => a.high - b.high || a.medium - b.medium || b.health - a.health || a.id.localeCompare(b.id));
 }
 
+// A kit by its board and modules with their counts: so selection.json names it, and two kits that differ in the count of
+// a module stay two.
+const kitKey = (board, modules) => `${board}+${modules.map((item) => `${item.name}x${item.count ?? 1}`).sort().join(',')}`;
+
 function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: {}, byChip: {}, audits: {} }, rates, levels, checksOf, pinMap, judgements = [], t = (text, ...values) => text.replace(/\{(\d)\}/g, (_, i) => values[+i]) }) {
     // the judgements of catalog/judgements.json, by kind: each kind is a function here
     const judgementsOf = (kind) => judgements.filter((item) => item.kind === kind);
@@ -2074,6 +2078,32 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
         };
     }
 
+    // A board of the program that only leaves alone what nobody asked for: its parts, and those a module of the board brings,
+    // unused, and no module added, no bus and no setting of its own.
+    const unusedAll = (devices = {}) => Object.values(devices).every((device) => Object.keys(device).length === 1 && device.used === false);
+    const onlyUnasked = (project) => !project.buses && !project.shared_pins && unusedAll(project.devices)
+        && Object.values(project.modules ?? {}).every((entry) => Object.keys(entry).every((key) => key === 'module' || key === 'devices') && unusedAll(entry.devices));
+
+    // The boards a project writes its kits as, {kit, board, project, replaces}: project is the board of the program to write,
+    // or null. A kit the project has keeps the name of its board, a new one takes none the project has. A board of the catalog
+    // the project has by its name, as a command chose it, stays that board while its kit only leaves alone what nobody asked
+    // for: a canvas that asks nothing does not turn off the display and the radio the command took. A kit that asks more of
+    // it becomes a board of the program in its place, named by the project: never by the board it extends.
+    function boardsOf(kits, saved, name) {
+        const taken = new Set(saved.map((entry) => entry.board));
+        return kits.map((kit) => {
+            const had = saved.find((entry) => kitKey(entry.base ?? entry.board, entry.modules) === kitKey(kit.name, kit.modules));
+            const ofCatalog = had && had.board === kit.name;
+            if (had && (!ofCatalog || !kit.project || onlyUnasked(kit.project))) return { kit, board: had.board, project: ofCatalog ? null : kit.project };
+            const base = kit.project ? `${name}_${kit.name}` : kit.name;
+            let board = base;
+            for (let n = 2; taken.has(board); ++n) board = `${base}_${n}`;
+            taken.add(board);
+            if (kit.project && catalog.boards[board]) throw new Error(`the catalog has a board ${board}: give the project another name`);
+            return { kit, board, project: kit.project, ...(had ? { replaces: had.board } : {}) };
+        });
+    }
+
     // The parts of the catalog a block can have, for the person to fix one: none for a block the board itself gives.
     function partsOfBlock(block) {
         const [need] = blocksInNeeds([{ ...block, part: undefined }]);
@@ -2081,7 +2111,7 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
         return [...new Map(modulesWith(need).map((module) => [module.name, { name: module.name, title: module.title }])).values()];
     }
 
-    return { solve, holds, selectionOf, partsOfBlock, boardParts };
+    return { solve, holds, selectionOf, boardsOf, partsOfBlock, boardParts };
 }
 
-if (typeof module !== 'undefined') module.exports = { kitSolver, auditSummary, auditedOrder, within };
+if (typeof module !== 'undefined') module.exports = { kitSolver, kitKey, auditSummary, auditedOrder, within };

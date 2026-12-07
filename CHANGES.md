@@ -16,6 +16,10 @@
 - The `CMakeLists.txt` of the skeleton drops `config/sdkconfig.json` of the build when the radio was switched, so the new
   lock takes the components of the new state; `--radio` names the lines a project made before lacks.
 - With the radio off, the log of `board_radio_start()` names `--radio on`.
+- The editor keeps a catalog board a command chose (`board_project.py`, `board_select.py <board> .`) while the canvas
+  asks nothing more of it; a canvas that asks more makes `<project>_<board>` in its place. Before, it wrote a board of
+  the program named as the catalog board, which extended itself and failed `board_select.py --again`, or added
+  `<project>_<board>` with the display and the radio off beside it.
 
 ## 0.2.8 (2026-12-06)
 

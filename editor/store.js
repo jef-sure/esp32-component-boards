@@ -104,7 +104,6 @@ function presetsOrder(presets, wanted) {
     const known = [...wanted.boards.map((entry) => entry.board), ...bare.map((item) => item.board)];
     return { boards: [...wanted.boards].sort((a, b) => at(a) - at(b)), bare, ...(known.includes(current) ? { current } : {}) };
 }
-const kitKey = (board, modules) => `${board}+${modules.map((item) => `${item.name}x${item.count ?? 1}`).sort().join(',')}`;
 const SELECTION = 'selection.json';
 const ISSUES = 'https://github.com/jef-sure/esp32-component-boards/issues/new';
 
@@ -905,18 +904,11 @@ const useEditor = Pinia.defineStore('editor', {
                 const adopted = alone ? [] : await this.adoptedKits(read);
                 const kits = [...(alone ? [single] : this.chosen.map((item) => item.kit)), ...adopted];
                 if (!kits.length) throw new Error('nothing to write: no board of the project fits what is on the canvas as it is; add a board with "add to the project" on its card');
-                // a kit the project has keeps the name of its board; a new one takes none the project has
-                const taken = new Set(savedBoards.map((entry) => entry.board));
-                const chosen = kits.map((kit) => {
-                    const had = savedBoards.find((entry) => kitKey(entry.base ?? entry.board, entry.modules) === kitKey(kit.name, kit.modules));
-                    if (had) return [kit, had.board];
-                    const base = kit.project ? `${name}_${kit.name}` : kit.name;
-                    let board = base;
-                    for (let n = 2; taken.has(board); ++n) board = `${base}_${n}`;
-                    taken.add(board);
-                    if (kit.project && library.catalog.boards[board]) throw new Error(`the catalog has a board ${board}: give the project another name`);
-                    return [kit, board];
-                });
+                // the name of each board, and the board of the program to write for it, if any; a board a command chose by its
+                // name is a board the project has, as one of selection.json
+                const placed = library.solver.boardsOf(kits, [...savedBoards, ...adopted.map((kit) => ({ board: kit.name, modules: [] }))], name);
+                const chosen = placed.map((item) => [item.kit, item.board]);
+                const programOf = new Map(placed.map((item) => [item.kit, item.project]));
                 // a computer of the project that shows the base of a board of the program gets one that shows that board, with
                 // only what is on the canvas; the old one stays, as every board the page did not make
                 // with the build on the computer, each board with a graphics display gets the computer that shows it, as
@@ -927,7 +919,7 @@ const useEditor = Pinia.defineStore('editor', {
                 // the board the radio names when it has no kit here; a computer stands for the board it shows, through the board
                 // of the program made of that board, and the mark says which of the two is current
                 const named = !alone && !this.chosen.some((item) => item.headline === this.current) && this.isWithoutKit(this.current) ? this.current : null;
-                const ofProgram = new Map(chosen.filter(([kit]) => kit.project).map(([kit, board]) => [kit.name, board]));
+                const ofProgram = new Map(chosen.filter(([kit]) => programOf.get(kit)).map(([kit, board]) => [kit.name, board]));
                 const shown = shownBy(named);
                 const known = new Set([...chosen.map(([, board]) => board), ...this.withoutKit().map((item) => item.board)]);
                 const kitBoard = chosen.find(([kit]) => kit === currentKit)?.[1] ?? chosen[0][1];
@@ -939,15 +931,18 @@ const useEditor = Pinia.defineStore('editor', {
                 const files = {};
                 const boards = [...chosen.map(([, board]) => board), ...hosts];
                 for (const [kit, board] of chosen) {
-                    if (kit.project) files[LOCAL_BOARD(board)] = `${catalogJson({ ...kit.project, name: board, title: kit.modules.length ? `${kit.title} with ${kit.modules.map((item) => item.title).join(', ')}` : kit.title })}\n`;
+                    if (programOf.get(kit)) files[LOCAL_BOARD(board)] = `${catalogJson({ ...programOf.get(kit), name: board, title: kit.modules.length ? `${kit.title} with ${kit.modules.map((item) => item.title).join(', ')}` : kit.title })}\n`;
                 }
                 for (const board of boards) files[`sdkconfig.defaults.${board}`] = `${STUB(board)}\n# The page wrote this line only: board_select.py --again . makes the defaults of the board.\n`;
                 if (mode === 'create') Object.assign(files, await skeletonOf(chosen, current, name, this.installed?.component));
                 if (this.description) files[DESCRIPTION] = `${this.description.trim()}\n`;
                 const selection = library.solver.selectionOf(chosen.map(([kit, board]) => ({ kit, board })), current, this.kits, copied(this.answers), this.currency, name);
-                // the boards the project had stay where they were, those planned now in their place, the new ones after them
+                // the boards the project had stay where they were, those planned now in their place, the new ones after them; a
+                // board of the program that takes the place of a board of the catalog stands where that one stood
                 const fresh = new Map(selection.boards.map((entry) => [entry.board, entry]));
-                selection.boards = [...savedBoards.map((entry) => fresh.get(entry.board) ?? entry), ...selection.boards.filter((entry) => !savedBoards.some((had) => had.board === entry.board))];
+                const instead = new Map(placed.filter((item) => item.replaces).map((item) => [item.replaces, item.board]));
+                const nowOf = (board) => instead.get(board) ?? board;
+                selection.boards = [...savedBoards.map((entry) => fresh.get(nowOf(entry.board)) ?? entry), ...selection.boards.filter((entry) => !savedBoards.some((had) => nowOf(had.board) === entry.board))];
                 files[SELECTION] = `${JSON.stringify(selection, null, 4)}\n`;
                 // the radio as the person set it here: theirs to change, so ticked
                 const radio = await this.radioFiles(read, [...new Set([...boards, ...this.withoutKit().map((item) => item.board)])], files);

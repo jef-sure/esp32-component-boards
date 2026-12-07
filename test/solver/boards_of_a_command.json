@@ -1,0 +1,27 @@
+{
+    "title": "A project a command made of a catalog board, with nothing asked on the canvas: a write keeps the board of the catalog, as the command chose it, and does not turn off its display and radio, which nobody asked for; a kit the page made before keeps its name, a new one takes the project's",
+    "answers": {},
+    "boards_of": [
+        {
+            "name": "radio_try",
+            "saved": [{ "board": "jc8012p4a1c", "modules": [] }],
+            "kit": "jc8012p4a1c",
+            "board": "jc8012p4a1c",
+            "program": false
+        },
+        {
+            "name": "radio_try",
+            "saved": [{ "board": "radio_try_jc8012p4a1c", "base": "jc8012p4a1c", "modules": [] }],
+            "kit": "jc8012p4a1c",
+            "board": "radio_try_jc8012p4a1c",
+            "program": true
+        },
+        {
+            "name": "radio_try",
+            "saved": [],
+            "kit": "jc8012p4a1c",
+            "board": "radio_try_jc8012p4a1c",
+            "program": true
+        }
+    ]
+}

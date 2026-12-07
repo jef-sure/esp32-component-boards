@@ -105,6 +105,7 @@ function auditedOrder(libraries, { chip, platform, bus, several, standard }) {
 function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: {}, byChip: {}, audits: {} }, rates, levels, checksOf, pinMap, judgements = [], t = (text, ...values) => text.replace(/\{(\d)\}/g, (_, i) => values[+i]) }) {
     // the judgements of catalog/judgements.json, by kind: each kind is a function here
     const judgementsOf = (kind) => judgements.filter((item) => item.kind === kind);
+    const radioOfBoard = new Map(); // a board of the catalog by its name: whether it has a radio the program turns on
     const shortOfPins = (wanted, left) => t('it takes {0} more pins and {1} free ones come out of this board', wanted, left);
     const valueAt = (node, path) => path.split('.').reduce((at, key) => (at === undefined || at === null ? undefined : at[key]), node);
     // A part of a need: by its class, or by the role it names. A variant it does not name stays in: the kit can only say so.
@@ -1797,6 +1798,20 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
         const reasons = [...new Set(kits.flatMap((item) => item.says.filter((line) => line.level === 'no').map((line) => line.text)))];
         return [{ ...kits[0], says: [...says, ...reasons.map((text) => ({ level: 'no', text }))] }];
 
+        // A radio beside the chip whose firmware the program keeps, as the C6 of an ESP32-P4, by the data of the board, asked for
+        // or not: board_select.py --radio turns it on.
+        function hasRadio(boardName) {
+            if (!radioOfBoard.has(boardName)) {
+                let found = false;
+                try {
+                    found = Object.values(loader.resolve(loader.load('boards', boardName)).devices).some((device) => (device.classes || []).includes('radio') && device.firmware?.set === 'program');
+                } catch (error) {
+                    if (!(error instanceof loader.Refused)) throw error;
+                }
+                radioOfBoard.set(boardName, found);
+            }
+            return radioOfBoard.get(boardName);
+        }
         function kit(boardName, source, resolved, reasons, project, picks, base, sides = new Map()) {
             const counted = new Map();
             for (const pick of picks.filter((item) => !item.way)) {
@@ -2006,7 +2021,8 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
             const headline = [title, ...modules.map(named), ...addons.map(named)].join(' + ');
             const pictures = Object.values(board.images || {});
             const picture = pictures.find((item) => item.shows === 'front') ?? pictures[0];
-            return { name: boardName, title, headline, libraries, addons, cost: { ...price.full, currency: price.currency }, unasked: unasked.length, unaskedWorth: had ? 0 : cents(unasked.reduce((sum, [, device]) => sum + worthOf(device), 0)), imported: Boolean(doc.origin), writable: !doc.origin && platform?.writes_projects !== false, picture: picture ? `boards/${boardName}/${picture.file}` : null, fits, says: lines, held, modules, wires: project ? wiresOf(base, project, picks) : [], wiring: project ? wiringOf(base, project, picks) : [], price, project, free: freePins(resolved).length };
+            return { name: boardName, title, headline, libraries, addons, cost: { ...price.full, currency: price.currency }, unasked: unasked.length, unaskedWorth: had ? 0 : cents(unasked.reduce((sum, [, device]) => sum + worthOf(device), 0)), imported: Boolean(doc.origin), writable: !doc.origin && platform?.writes_projects !== false, picture: picture ? `boards/${boardName}/${picture.file}` : null, fits, says: lines, held, modules, wires: project ? wiresOf(base, project, picks) : [], wiring: project ? wiringOf(base, project, picks) : [], price, project, free: freePins(resolved).length,
+                radio: hasRadio(boardName) };
         }
     }
 

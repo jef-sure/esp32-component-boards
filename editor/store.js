@@ -34,6 +34,33 @@ const presetCurrent = (text) => {
 const COMPUTER = (board) => `host_${board}`; // the computer that shows a board, as board_select.py host --as <board> names it
 const shownBy = (name) => (name?.startsWith(COMPUTER('')) ? name.slice(COMPUTER('').length) : null); // the board a computer shows
 const GRAPHICS = 'jef-sure/dgx'; // the library of a graphics display: the window of the computer is a screen of it
+// The radio beside the chip, as board_select.py --radio on|off sets it: a line of the project's sdkconfig.defaults, which every
+// board reads; the sdkconfig of each board drops its own, so the next configuration takes it and keeps the rest.
+const PROGRAM_DEFAULTS = 'sdkconfig.defaults';
+const RADIO_LINE = /^\s*(CONFIG_BOARD_RADIO=.*|# CONFIG_BOARD_RADIO is not set)\s*$/;
+const RADIO_LINES = { on: 'CONFIG_BOARD_RADIO=y', off: '# CONFIG_BOARD_RADIO is not set' };
+const RADIO_HEAD = '# The radio beside the chip, for Wi-Fi and Bluetooth: board_select.py --radio on|off sets it';
+const radioIsOn = (text) => (text ?? '').split('\n').some((line) => line.trim() === RADIO_LINES.on);
+// sdkconfig.defaults with the line of the radio put where it was, else at the end
+function withRadioLine(text, on) {
+    const wanted = on ? RADIO_LINES.on : RADIO_LINES.off;
+    const lines = (text ?? `${RADIO_HEAD}\n`).replace(/\n$/, '').split('\n');
+    const places = lines.flatMap((line, at) => (RADIO_LINE.test(line) ? [at] : []));
+    if (!places.length) return `${[...lines, wanted].join('\n')}\n`;
+    return `${lines.flatMap((line, at) => (at === places[0] ? [wanted] : places.includes(at) ? [] : [line])).join('\n')}\n`;
+}
+// an sdkconfig without the line of the radio and the mark "# default:" ESP-IDF 6 puts before an option nobody set
+function withoutRadioLine(text) {
+    const kept = [];
+    for (const line of text.split('\n')) {
+        if (RADIO_LINE.test(line)) {
+            if (kept.length && kept[kept.length - 1].trim() === '# default:') kept.pop();
+            continue;
+        }
+        kept.push(line);
+    }
+    return kept.join('\n');
+}
 // a block with nothing chosen in it, as the palette puts one: the board selected fills it
 const isAny = (block) => !block.variant && !block.part && !block.from && !Object.values(block.asks ?? {}).some((value) => value !== undefined && value !== '');
 const SKELETON = 'skeleton/files.json'; // the files of a new project, which tools/board_project.py writes too
@@ -233,6 +260,8 @@ const useEditor = Pinia.defineStore('editor', {
         projectName: 'my_project',
         plan: null, // what a project is about to get, shown before anything is written
         withComputer: localStorage.getItem(PREFERENCES.computer) !== 'no', // the build on the computer: the computer of each board with a display, current
+        radio: null, // the radio beside the chip as the person set it here; null leaves the project's as it is
+        projectRadio: false, // CONFIG_BOARD_RADIO=y in sdkconfig.defaults of the project the server has
         kits: [],
         solving: false,
         agent: null, // the token of tools/boards_mcp.py, when the page came from it
@@ -383,6 +412,7 @@ const useEditor = Pinia.defineStore('editor', {
                 this.projectName = nameOf(project.name);
                 const saved = await this.agentCall('project/file?path=selection.json').catch(() => null);
                 const presets = await this.agentCall(`project/file?path=${PRESETS}`).catch(() => null);
+                this.projectRadio = radioIsOn((await this.agentCall(`project/file?path=${PROGRAM_DEFAULTS}`).catch(() => null))?.text);
                 if (saved?.text) this.takeSelection(saved.text, presets?.text);
                 else this.takePresets(presets?.text);
                 // the boards and modules of the program, edited as those of the catalog and saved through the server
@@ -818,6 +848,29 @@ const useEditor = Pinia.defineStore('editor', {
             this.withComputer = on;
             localStorage.setItem(PREFERENCES.computer, on ? 'yes' : 'no');
         },
+        // Whether a board of the project has a radio beside the chip that the program turns on; a board with no kit here by
+        // the kit of its card.
+        hasRadio() {
+            const plain = new Map(this.kits.filter((kit) => !kit.modules.length).map((kit) => [kit.name, kit]));
+            return this.chosen.some((item) => item.kit.radio) || this.withoutKit().some((item) => plain.get(item.board)?.radio);
+        },
+        radioShown() {
+            return this.radio ?? this.projectRadio;
+        },
+        setRadio(on) {
+            this.radio = on;
+        },
+        // The files a change of the radio writes: sdkconfig.defaults with its line, and the sdkconfig of each board without
+        // its own. Nothing while the person has not changed it here.
+        async radioFiles(read, boards, files) {
+            if (this.radio === null) return {};
+            const changed = { [PROGRAM_DEFAULTS]: withRadioLine(files[PROGRAM_DEFAULTS] ?? (await read(PROGRAM_DEFAULTS)), this.radio) };
+            for (const board of boards) {
+                const config = await read(`sdkconfig.${board}`);
+                if (config !== null && withoutRadioLine(config) !== config) changed[`sdkconfig.${board}`] = withoutRadioLine(config);
+            }
+            return changed;
+        },
         // A kit with a graphics display, which the window of the computer shows.
         hasDisplay(kit) {
             return kit.libraries.some((item) => item.name === GRAPHICS);
@@ -896,15 +949,20 @@ const useEditor = Pinia.defineStore('editor', {
                 const fresh = new Map(selection.boards.map((entry) => [entry.board, entry]));
                 selection.boards = [...savedBoards.map((entry) => fresh.get(entry.board) ?? entry), ...selection.boards.filter((entry) => !savedBoards.some((had) => had.board === entry.board))];
                 files[SELECTION] = `${JSON.stringify(selection, null, 4)}\n`;
+                // the radio as the person set it here: theirs to change, so ticked
+                const radio = await this.radioFiles(read, [...new Set([...boards, ...this.withoutKit().map((item) => item.board)])], files);
+                Object.assign(files, radio);
                 let rows = [];
-                if (bridge) rows = await this.plannedRows(files, read);
-                else {
+                if (bridge) {
+                    rows = await this.plannedRows(files, read);
+                    for (const row of rows) if (row.path in radio && row.state === 'changed') row.replace = true;
+                } else {
                     for (const [path, text] of Object.entries(files)) {
                         const old = await host.readIn(folder, path);
                         // a file of defaults made from its first line is that file
                         const made = path.startsWith('sdkconfig.defaults.') && old?.startsWith(`${text.split('\n')[0]}\n`);
-                        const state = old === null ? 'new' : old === text || made ? 'same' : path === SELECTION || path === DESCRIPTION || path.startsWith('components/local-boards/') ? 'changes' : 'kept';
-                        rows.push({ path, text, old, state, replace: false });
+                        const state = old === null ? 'new' : old === text || made ? 'same' : path === SELECTION || path === DESCRIPTION || path in radio || path.startsWith('components/local-boards/') ? 'changes' : 'kept';
+                        rows.push({ path, text, old, state, replace: path in radio });
                     }
                 }
                 const manifest = mode === 'update' ? await read('main/idf_component.yml') : null;
@@ -959,6 +1017,7 @@ const useEditor = Pinia.defineStore('editor', {
                     }
                     if (plan.allow === 'for ever') this.project.for_ever = true;
                     plan.written = done.written;
+                    this.radioWritten(plan);
                     const saved = plan.saves && library.entries[plan.saves];
                     if (saved) {
                         saved.text = plan.files[`${LOCAL_ROOT}/${saved.path}`];
@@ -976,7 +1035,14 @@ const useEditor = Pinia.defineStore('editor', {
                     if ((await host.readIn(plan.folder, row.path)) !== row.text) throw new Error(`${row.path}: what lies there is not what was written`);
                 }
                 plan.written = chosen.map((row) => row.path);
+                this.radioWritten(plan);
             });
+        },
+        // Once sdkconfig.defaults is written, the radio is the project's again.
+        radioWritten(plan) {
+            if (!plan.written?.includes(PROGRAM_DEFAULTS) || !(PROGRAM_DEFAULTS in plan.files)) return;
+            this.projectRadio = radioIsOn(plan.files[PROGRAM_DEFAULTS]);
+            this.radio = null;
         },
         // A field a layer takes out of what it inherits stays in the file as null.
         removeInherited(path) {

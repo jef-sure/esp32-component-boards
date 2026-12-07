@@ -11,6 +11,11 @@
 - On the computer `BOARD_PIXELS` and `BOARD_MM` are the size of the window, `CONFIG_BOARD_HOST_WIDTH`,
   `CONFIG_BOARD_HOST_HEIGHT`, `CONFIG_BOARD_HOST_MM_W` and `CONFIG_BOARD_HOST_MM_H`. Before, they were read from the
   board shown, so a size changed in the configuration was the window's and not theirs.
+- `board_select.py --radio on|off .` and the box "the radio: Wi-Fi and Bluetooth" of the editor turn the radio on or
+  off on every board of the project that has one, a board configured before too.
+- The `CMakeLists.txt` of the skeleton drops `config/sdkconfig.json` of the build when the radio was switched, so the new
+  lock takes the components of the new state; `--radio` names the lines a project made before lacks.
+- With the radio off, the log of `board_radio_start()` names `--radio on`.
 
 ## 0.2.8 (2026-12-06)
 

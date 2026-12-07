@@ -9,7 +9,7 @@ bool board_radio_start(void)
     static bool started;
     if (started) return true;
     if (board_radio_table.off) {
-        ESP_LOGW(TAG, "the radio of the board is off: CONFIG_BOARD_RADIO=y in sdkconfig.defaults turns it on");
+        ESP_LOGW(TAG, "the radio of the board is off: tools/board_select.py --radio on . of jef-sure/boards turns it on");
         return false;
     }
     for (int i = 0; i < board_radio_table.count; ++i) {

@@ -33,6 +33,14 @@ if(NOT SDKCONFIG_DEFAULTS AND BOARD)
             # a lock of its own: the component manager solves its rules again only for a lock it has not seen
             set(_boards_lock ".radio")
         endif()
+        # the component manager solves a new lock by the configuration of the build before, which has the radio as it was:
+        # with the radio turned on or off since, that configuration goes, and the new state is solved
+        if(EXISTS ${CMAKE_BINARY_DIR}/config/sdkconfig.json)
+            file(STRINGS ${CMAKE_BINARY_DIR}/config/sdkconfig.json _boards_was REGEX "\"BOARD_RADIO\": ")
+            if((_boards_was MATCHES "true" AND NOT _boards_lock) OR (_boards_was MATCHES "false" AND _boards_lock))
+                file(REMOVE ${CMAKE_BINARY_DIR}/config/sdkconfig.json)
+            endif()
+        endif()
     endif()
     if(EXISTS ${CMAKE_CURRENT_LIST_DIR}/sdkconfig.defaults)
         list(APPEND SDKCONFIG_DEFAULTS "sdkconfig.defaults")

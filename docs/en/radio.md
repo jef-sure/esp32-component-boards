@@ -7,16 +7,28 @@ run one version of esp_hosted; esp_hosted itself says so, and the newer one has 
 
 ## Turning it on
 
-The radio is off until the program turns it on, in its `sdkconfig.defaults`:
+The radio is off until the program turns it on, for every board of the project that has
+one:
 
 ```
-CONFIG_BOARD_RADIO=y
+python3 managed_components/jef-sure__boards/tools/board_select.py --radio on .
 ```
 
-or in menuconfig, Boards, "The radio beside the chip". esp_hosted starts itself before
-`app_main()` once it is in the build, so while the radio is off it is not built at all: on
-the JC4880P443C, `hello_board` is 201 KB smaller without it. `board_radio_start()` then
-returns `false` and the log says how to turn the radio on.
+or with "the radio: Wi-Fi and Bluetooth" beside the boards of the project in the editor;
+`--radio off` and the same box turn it off. Either sets `CONFIG_BOARD_RADIO=y` in the
+project's `sdkconfig.defaults`, which every board reads, and takes the line of the radio out
+of the `sdkconfig.<board>` of each board, so the next configuration takes the new state and
+keeps every other option. A board with no radio has no such option and builds as before.
+The next build takes the components of the new state by itself; in a `CMakeLists.txt` made
+before 0.2.9 the command names the lines of the skeleton it lacks for that.
+
+Without the command, the line in `sdkconfig.defaults` turns the radio on only for a board
+with no `sdkconfig.<board>` yet: ESP-IDF reads the defaults only into a new one. menuconfig,
+Boards, "The radio beside the chip", turns it on for the current board.
+
+esp_hosted starts itself before `app_main()` once it is in the build, so while the radio is
+off it is not built at all: on the JC4880P443C, `hello_board` is 201 KB smaller without it.
+`board_radio_start()` then returns `false` and the log says how to turn the radio on.
 
 ## What comes when it is on
 

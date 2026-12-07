@@ -29,6 +29,8 @@ LANGUAGES.ru = {
         'make the project of these boards…': 'сделать проект этих плат…',
         'from the board': 'с платы',
         'add the build on the computer': 'добавить сборку на компьютере',
+        'the radio: Wi-Fi and Bluetooth': 'радио: Wi-Fi и Bluetooth',
+        'The radio beside the chip, as the ESP32-C6 of an ESP32-P4 board: on, esp_hosted comes into the build, some 200 KB. The same as board_select.py --radio on|off.': 'Радио рядом с чипом, как ESP32-C6 у платы на ESP32-P4: включённое добавляет в сборку esp_hosted, около 200 КБ. То же делает board_select.py --radio on|off.',
         'The current board is {0} now: in VS Code reload the window, Developer: Reload Window, so that the ESP-IDF extension and CMake Tools take it, and open a new terminal of ESP-IDF.': 'Текущая плата теперь {0}: в VS Code перезагрузите окно, Developer: Reload Window, чтобы её взяли расширение ESP-IDF и CMake Tools, и откройте новый терминал ESP-IDF.',
         'The computer shows the display of the board in a window: Linux with SDL2.': 'Компьютер показывает дисплей платы в окне: Linux с SDL2.',
         'A board the program is built for: a project may have several.': 'Плата, для которой собирается программа: у проекта их может быть несколько.',

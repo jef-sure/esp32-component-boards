@@ -331,6 +331,8 @@ const KitCard = {
             <button v-if="canWrite && kit.writable && !store.chosen.length" @click="store.planProject(kit)">{{ t('make a project…') }}</button>
             <label v-if="canWrite && kit.writable && !store.chosen.length && store.hasDisplay(kit)" class="hint" :title="t('The computer shows the display of the board in a window: Linux with SDL2.')">
                 <input type="checkbox" :checked="store.withComputer" @change="store.setComputer($event.target.checked)"> {{ t('add the build on the computer') }}</label>
+            <label v-if="canWrite && kit.writable && !store.chosen.length && kit.radio" class="hint" :title="t('The radio beside the chip, as the ESP32-C6 of an ESP32-P4 board: on, esp_hosted comes into the build, some 200 KB. The same as board_select.py --radio on|off.')">
+                <input type="checkbox" :checked="store.radioShown()" @change="store.setRadio($event.target.checked)"> {{ t('the radio: Wi-Fi and Bluetooth') }}</label>
             <button v-if="store.answers.board !== kit.name" :title="t('Pin this board: the solver and the model try no other.')" @click="store.answers.board = kit.name">{{ t('pin this board') }}</button>
             <span v-if="kit.imported" class="hint">{{ t('imported: no project until this board is in the catalog') }}</span>
             <span v-else-if="!kit.writable" class="hint">{{ t('The editor writes projects for ESP-IDF only for now.') }}</span>
@@ -686,6 +688,8 @@ const SelectPage = {
                     <button v-if="canWrite" @click="store.planProject()">{{ t('make the project of these boards…') }}</button>
                     <label v-if="canWrite && store.chosen.some((item) => store.hasDisplay(item.kit))" class="hint" :title="t('The computer shows the display of the board in a window: Linux with SDL2.')">
                         <input type="checkbox" :checked="store.withComputer" @change="store.setComputer($event.target.checked)"> {{ t('add the build on the computer') }}</label>
+                    <label v-if="canWrite && store.hasRadio()" class="hint" :title="t('The radio beside the chip, as the ESP32-C6 of an ESP32-P4 board: on, esp_hosted comes into the build, some 200 KB. The same as board_select.py --radio on|off.')">
+                        <input type="checkbox" :checked="store.radioShown()" @change="store.setRadio($event.target.checked)"> {{ t('the radio: Wi-Fi and Bluetooth') }}</label>
                     <kit-card v-if="currentCard" class="current" :kit="currentCard.first" :rest="currentCard.rest" :helpers="cardHelpers"></kit-card>
                     <article v-else-if="currentMiss" class="kit current"><h3>{{ currentMiss.title }}</h3>
                         <ul><li v-for="line in currentMiss.says" :key="line.text" :class="line.level"><span class="mark">{{ MARKS[line.level] }}</span> {{ line.text }}</li></ul></article>

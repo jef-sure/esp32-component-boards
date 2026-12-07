@@ -8,6 +8,7 @@ Usage: board_select.py BOARD [--module MODULE ...] [--revision R] [--current BOA
        board_select.py --again PROJECT_DIR
        board_select.py --keep PROJECT_DIR
        board_select.py --auto-keep BOARD PROJECT_DIR
+       board_select.py --radio on|off PROJECT_DIR
 
 BOARD is a board of the catalog, or a board of the program: components/local-boards/boards/BOARD/board.json in the
 project, whose glue is made there, beside its data. host is the computer: the linux target of ESP-IDF, a window of
@@ -56,6 +57,11 @@ sets, the chip and the choice of the board among it. An option of the board chan
 save-defconfig of ESP-IDF writes the lines of the board too, so every board would take this one's. Each configuration
 does the same for what changed in sdkconfig.<BOARD> since the one before, by --auto-keep, so what is set with the editor
 reaches every board at the next build; a snapshot of each sdkconfig is kept in PROJECT_DIR/.boards/.
+
+board_select.py --radio on PROJECT_DIR turns on the radio beside the chip, for Wi-Fi and Bluetooth, on every board of
+the project that has one, as an ESP32-P4 with its ESP32-C6; off turns it off. The line goes to the project's
+sdkconfig.defaults, and the sdkconfig of each board drops its own, so the next configuration takes the new one and
+keeps the rest; a board without a radio has no such option and ignores it.
 
 The data is found beside this script (the component's catalog/), wherever the component lies: a checkout beside the
 project or managed_components/jef-sure__boards/.
@@ -674,6 +680,94 @@ def target_of(path):
     return found[1]
 
 
+RADIO_OPTION = "CONFIG_BOARD_RADIO"
+RADIO_LINES = {"on": f"{RADIO_OPTION}=y", "off": f"# {RADIO_OPTION} is not set"}
+RADIO_HEAD = "# The radio beside the chip, for Wi-Fi and Bluetooth: board_select.py --radio on|off sets it"
+
+
+def without_option(text, name):
+    """The text of an sdkconfig without the line of one option, and without the mark "# default:" before it."""
+    kept = []
+    for line in text.splitlines():
+        matched = OPTION_LINE.match(line.strip())
+        if matched and (matched[1] or matched[2]) == name:
+            if kept and kept[-1].strip() == DEFAULT_MARK:
+                kept.pop()
+            continue
+        kept.append(line)
+    return "\n".join(kept) + ("\n" if text.endswith("\n") else "")
+
+
+def set_option(path, line, head):
+    """One option in a file of defaults: its line put where the file names it, else added at the end, under head when
+    the file is new. True when the file changed."""
+    name = next(iter(options_of(line)))
+    lines = (path.read_text() if path.exists() else f"{head}\n").splitlines()
+    places = [at for at, old in enumerate(lines) if name in options_of(old)]
+    if places and all(lines[at].strip() == line for at in places):
+        return False
+    if places:
+        lines[places[0]] = line
+        lines = [old for at, old in enumerate(lines) if at not in places[1:]]
+    else:
+        lines.append(line)
+    path.write_text("\n".join(lines) + "\n")
+    return True
+
+
+def radio_cmake_lacks(project):
+    """What the CMakeLists.txt of a project lacks to switch the radio, as the skeleton has it: an empty list when it lacks
+    nothing. Before jef-sure/boards 0.2.4 it read no radio; before 0.2.9 a lock solved after a switch could keep the
+    components of the state before."""
+    cmake = project / "CMakeLists.txt"
+    text = cmake.read_text(errors="replace") if cmake.exists() else ""
+    lacks = []
+    if "sdkconfig.defaults.${BOARD}.radio" not in text:
+        lacks.append("the lines that add sdkconfig.defaults.${BOARD}.radio to SDKCONFIG_DEFAULTS when CONFIG_BOARD_RADIO=y")
+    if not re.search(r"dependencies\.lock\.\$\{BOARD\}\$\{\w+\}", text):
+        lacks.append("the lock of the radio, dependencies.lock.${BOARD}${_boards_lock}")
+    if "config/sdkconfig.json" not in text:
+        lacks.append("the lines that remove the configuration of the build before when the radio changed, config/sdkconfig.json")
+    return lacks
+
+
+def radio_switch(project, state):
+    """--radio on|off: the radio of the boards that have one, for the whole program. The line goes to the project's
+    sdkconfig.defaults, which every board reads; the sdkconfig of each board drops its line, so the next configuration
+    takes it from there and keeps every other option it has. The settings of each radio are written beside the board's
+    defaults, and the CMakeLists.txt of the project reads them and chooses the lock of the radio."""
+    if not (project / "CMakeLists.txt").exists():
+        raise SystemExit(f"{project}: no CMakeLists.txt there, is it a project?")
+    boards = boards_of(project)
+    if not boards:
+        raise SystemExit(f"{project}: no board chosen yet: board_select.py BOARD {project} first")
+    local = resolve.add_project(project)
+    with_radio = [board for board in boards if write_radio(project, local, board)]
+    defaults = project / "sdkconfig.defaults"
+    changed = set_option(defaults, RADIO_LINES[state], RADIO_HEAD)
+    print(f"{defaults}: {RADIO_LINES[state]}" + ("" if changed else ", as it was"))
+    for board in boards:
+        config = project / f"sdkconfig.{board}"
+        if config.exists():
+            text = config.read_text()
+            without = without_option(text, RADIO_OPTION)
+            if without != text:
+                config.write_text(without)
+                print(f"{config}: its line of the radio removed, the next configuration takes the one of {defaults.name}; the other options stay")
+    if not with_radio:
+        print(f"None of the boards of the project ({', '.join(boards)}) has a radio beside the chip: the line changes nothing there")
+        return 0
+    others = [board for board in boards if board not in with_radio]
+    print(f"The radio {state}: {', '.join(with_radio)}" + (f"; no radio on {', '.join(others)}" if others else "")
+          + (": esp_hosted comes into the build, and dependencies.lock.<board>.radio keeps its versions" if state == "on"
+             else ": esp_hosted leaves the build, and dependencies.lock.<board> keeps the versions"))
+    lacks = radio_cmake_lacks(project)
+    if lacks:
+        print(f"{project / 'CMakeLists.txt'}: it lacks {'; '.join(lacks)}. Take them from {ROOT / 'editor' / 'skeleton' / 'CMakeLists.txt'}")
+        return 1
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("names", nargs="+", metavar="BOARD ... PROJECT_DIR", help="one board or several, each a directory name in catalog/boards/ or in components/local-boards/boards/ of the project, then the project's directory")
@@ -685,7 +779,12 @@ def main():
     parser.add_argument("--current", metavar="BOARD", help="the board idf.py builds when no preset is named; alone with the project, it changes only that")
     parser.add_argument("--keep", action="store_true", help="the options set for the current board into the project's sdkconfig.defaults")
     parser.add_argument("--auto-keep", metavar="BOARD", help="the options changed in sdkconfig.BOARD since its last configuration, into sdkconfig.defaults")
+    parser.add_argument("--radio", choices=sorted(RADIO_LINES), help="the radio beside the chip, for Wi-Fi and Bluetooth, on or off on every board of the project that has one")
     args = parser.parse_intermixed_args()  # options may stand between the boards and the project, as board_select.py b --module m .
+    if args.radio:
+        if len(args.names) != 1 or args.module or args.revision or args.shows or args.current or args.again or args.keep or args.auto_keep:
+            parser.error("--radio takes only the project's directory")
+        return radio_switch(pathlib.Path(args.names[0]), args.radio)
     if args.again:
         if len(args.names) != 1 or args.module or args.revision or args.shows or args.current:
             parser.error("--again takes only the project's directory")

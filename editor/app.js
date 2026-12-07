@@ -703,7 +703,7 @@ const SelectPage = {
                 <template v-else>
                 <p class="summary"><b>{{ t(boards.length === 1 ? '{0} board fits' : '{0} boards fit', boards.length) }}</b>
                     <span v-if="store.solving" class="hint">{{ t('counting…') }}</span>
-                    <span class="hint">{{ t('{0} sets of parts in all: the others of a board are in its card.', fit.length) }}</span>
+                    <span class="hint">{{ t('Sets of parts in all: {0}; the others of a board are in its card.', fit.length) }}</span>
                     <span class="hint">{{ t(asked ? 'The fewest unknowns first, then the least worth of what you did not ask for, the fewest modules and the fewest wires; the price counts last, or after the unknowns with a budget.' : 'Nothing is asked yet, so every board fits.') }}</span></p>
                 <p v-if="store.project?.mode" class="hint">{{ t(store.project.mode === 'create' ? 'The project: {0}, a new one.' : 'The project: {0}, a program: it gets only its boards.', store.project.path) }}</p>
                 <p v-else class="hint">{{ t('An empty folder gets a whole project. A folder with a program gets only its board.') }}</p>

@@ -18,8 +18,8 @@ with ESP-IDF 6.1.
   Manager".
 - VS Code with the ESP-IDF extension of Espressif. CMake Tools, which VS Code offers when it sees CMake files, does no
   harm: the component gives it the environment of ESP-IDF.
-- For the program on the computer: Linux with SDL2 and libbsd (`libsdl2-dev`, `libbsd-dev`). Windows is not a target of
-  the `linux` target of ESP-IDF; the [README](../../README.md#quick-start) gives two ways there, WSL2 and a
+- For the program on the computer: Linux with SDL2 and libbsd (`libsdl2-dev`, `libbsd-dev`). The `linux` target of ESP-IDF
+  does not build on Windows; the [README](../../README.md#quick-start) gives two ways there, WSL2 and a
   devcontainer.
 - For the second half: the board on USB.
 

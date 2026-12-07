@@ -26,6 +26,9 @@
 - Getting started says what you have at its end and that steps 1 to 3 need no board, links EIM, the component manager
   and the page of the component, leads from steps 3 and 4 to "What not to do", and names `hello_ui` and `hello_lvgl` next;
   it shows the editor and the window of the computer.
+- How the repository is built and adding a board moved from the READMEs to CONTRIBUTING.md and CONTRIBUTING.ru.md;
+  an issue form "A problem" asks what was done, what was seen and the versions; the READMEs show the build and the
+  version in the registry. The editor says "Sets of parts in all: 1" where it said "1 sets of parts".
 
 ## 0.2.8 (2026-12-06)
 

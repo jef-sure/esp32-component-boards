@@ -1,0 +1,35 @@
+name: A problem
+description: A program of boards that does not build, does not flash, or does not do what the docs say.
+title: "problem: "
+labels: [problem]
+body:
+  - type: markdown
+    attributes:
+      value: The table "What not to do" at the end of Getting started (docs/en/getting-started.md) has the most common ones with what to do.
+  - type: textarea
+    id: did
+    attributes:
+      label: What you did
+      description: The commands, or the buttons of VS Code or of the editor, in order.
+    validations:
+      required: true
+  - type: textarea
+    id: saw
+    attributes:
+      label: What you saw
+      description: The error, or the end of the log from the first error on.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: Board
+      description: Its name as board_select.py takes it, such as cyd_s028r or host_cyd_s028r, or a board of your program.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: ESP-IDF (idf.py --version), boards (in dependencies.lock.<board>), the system (Linux, Windows, macOS).
+    validations:
+      required: true

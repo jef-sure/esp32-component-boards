@@ -47,7 +47,7 @@ LANGUAGES.ru = {
         '{0} file(s) written, nothing else touched.': 'Записано файлов: {0}, больше ничего не тронуто.',
         '{0} board fits': 'Подходит плат: {0}',
         '{0} boards fit': 'Подходит плат: {0}',
-        '{0} sets of parts in all: the others of a board are in its card.': 'Всего наборов деталей: {0}; остальные наборы платы — в её карточке.',
+        'Sets of parts in all: {0}; the others of a board are in its card.': 'Всего наборов деталей: {0}; остальные наборы платы — в её карточке.',
         'Put on the canvas what the device needs: click a role on the left, or drag it. The boards that fit it come here.': 'Положите на холст то, что нужно устройству: нажмите на роль слева или перетащите её. Сюда придут платы, которые подходят.',
         'show every board anyway': 'всё равно показать все платы',
         'steps and notes ({0})': 'шаги и заметки ({0})',

@@ -396,7 +396,7 @@ A handle function returns `NULL` for a sensor of another chip or one not started
 AHT10 module on P3 of the JC3248W535 and measured through `ahtxx_get_measurement`. The BME280 and the BMP280 have the
 same registers and tell themselves apart only by their chip ID, 0x60 and 0x58, and each library refuses the other chip:
 the log of a refused start says so. Their adapters were built with ESP-IDF 6.1 and 5.5.5; with no such sensor wired, the
-start returns `false` and the log says that nothing answers; with a sensor they were not tried yet. The MPU-6050 is the same: built, and run with none wired.
+start returns `false` and the log says that nothing answers. The MPU-6050 does the same.
 Its temperature is that of its own die, so it fills no role of temperature.
 
 ## What to include, what to link

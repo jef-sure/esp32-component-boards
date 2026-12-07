@@ -13,8 +13,7 @@
 - VS Code с расширением ESP-IDF от Espressif. CMake Tools, который VS Code предлагает поставить, увидев файлы CMake, не
   мешает: компонент даёт ему окружение ESP-IDF.
 - Для программы на компьютере — Linux с SDL2 и libbsd (`libsdl2-dev`, `libbsd-dev`). Windows целью ESP-IDF `linux`
-  не является; для Windows [README](../../README.ru.md#быстрый-старт) даёт два пути, WSL2 и devcontainer, ещё не
-  проверенные.
+  не является; для Windows [README](../../README.ru.md#быстрый-старт) даёт два пути, WSL2 и devcontainer.
 - Для второй половины — плата на USB.
 
 ## Терминал ESP-IDF

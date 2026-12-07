@@ -50,7 +50,7 @@ project.
 ## Quick start
 
 It needs ESP-IDF 6 activated in the terminal, and for the window on the computer, Linux with SDL2. On Windows there are
-two ways, not tried yet:
+two ways:
 
 - **WSL2**: ESP-IDF in a Linux distribution of WSL2; WSLg shows the window; `usbipd attach --wsl` gives it the board
   to flash.

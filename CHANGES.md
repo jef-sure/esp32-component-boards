@@ -1,6 +1,6 @@
 # CHANGES
 
-## 0.2.9 (not released yet)
+## 0.2.9 (2026-12-08)
 
 - With DGX in the project, the component declares the primary display of the board to DGX as it is shown:
   `dgx_fonts_board(PIXELS ${BOARD_PIXELS} MM ${BOARD_MM})`, without `MM` when the data has no size. Before, DGX knew

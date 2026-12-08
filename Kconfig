@@ -102,6 +102,15 @@ config BOARD_SELECT_ESP32_P4_POE_ETH
     help
         The ESP32-P4-ETH sold with a PoE module on its header H7.
 
+config BOARD_SELECT_ESP32_S31_ZERO
+    bool "Waveshare ESP32-S31-Zero"
+    depends on IDF_TARGET_ESP32S31
+    help
+        A small ESP32-S31 board: 32 MB flash, 16 MB PSRAM in the chip,
+        castellated holes, USB-C to the chip, a WS2812B, BOOT and RESET buttons,
+        a ceramic antenna and an IPEX connector, a 40-contact connector for an
+        RGB display.
+
 config BOARD_SELECT_ESP32_S3_TOUCH_AMOLED_1_32
     bool "Waveshare ESP32-S3-Touch-AMOLED-1.32: 466x466 CO5300, CST820 touch, ES8311 sound"
     depends on IDF_TARGET_ESP32S3
@@ -334,6 +343,11 @@ config BOARD_ESP32_P4_ETH
 config BOARD_ESP32_P4_POE_ETH
     int
     default 1 if BOARD_SELECT_ESP32_P4_POE_ETH
+    default 0
+
+config BOARD_ESP32_S31_ZERO
+    int
+    default 1 if BOARD_SELECT_ESP32_S31_ZERO
     default 0
 
 config BOARD_ESP32_S3_TOUCH_AMOLED_1_32

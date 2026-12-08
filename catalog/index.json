@@ -14,6 +14,7 @@
     "boards/esp32_oled_096/board.json",
     "boards/esp32_p4_eth/board.json",
     "boards/esp32_p4_poe_eth/board.json",
+    "boards/esp32_s31_zero/board.json",
     "boards/esp32_s3_touch_amoled_1_32/board.json",
     "boards/esp32_s3_zero/board.json",
     "boards/esp32_wrover_dev/board.json",

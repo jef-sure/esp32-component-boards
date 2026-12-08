@@ -1,0 +1,10 @@
+# The Waveshare ESP32-S31-Zero, N32R16: what its chip and its memory need, read before the program's own
+# defaults. The first two lines are the choice of the board.
+CONFIG_IDF_TARGET="esp32s31"
+CONFIG_BOARD_SELECT_ESP32_S31_ZERO=y
+
+# GD25Q256: 32 MB of quad flash
+CONFIG_ESPTOOLPY_FLASHSIZE_32MB=y
+
+# 16 MB of PSRAM in the package of the ESP32-S31NRV16
+CONFIG_SPIRAM=y

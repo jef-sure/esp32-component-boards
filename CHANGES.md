@@ -34,6 +34,14 @@
   and the pages on the radio, the computer and the touch link ESP-IDF, SDL2, esp_hosted and the libraries.
 - The data of the JC1060P470C records Guition's word on its two 7-inch panels: the old one is no longer sold, and the
   label on the box and the factory firmware tell them apart. The page for board makers says so.
+- New board: the Waveshare ESP32-S31-Zero, `esp32_s31_zero`, the first of the ESP32-S31, with 32 MB of flash and
+  16 MB of PSRAM (N32R16), a WS2812B on GPIO 60, BOOT on GPIO 61, castellated holes, a ceramic antenna and an IPEX
+  connector, and a 40-contact connector for an RGB display, touch and an SD card. Its pins are those of Waveshare's
+  schematic. ESP-IDF 6.1 builds the ESP32-S31 as a preview target; `examples/hello_board` built with it ran on the
+  board: 16 MB of PSRAM found, the CPU at 320 MHz, the BOOT button read.
+- The CI matrix leaves a board out of a version of ESP-IDF its chip is not in, by the versions the catalog gives the
+  chip: the ESP32-S31 is in ESP-IDF 6.1, as a preview, and not in 5.5. `tools/make_mcu.py` keeps the versions a chip's
+  file has when COMPATIBILITY.md of ESP-IDF does not name the chip.
 
 ## 0.2.8 (2026-12-06)
 

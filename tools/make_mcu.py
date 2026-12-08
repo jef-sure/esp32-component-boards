@@ -404,6 +404,13 @@ def main():
         if target in supported:
             entry["platforms"] = {"esp_idf": supported[target]}
             entry["checked"]["platforms"] = {"level": "vendor-docs", "covers": ["platforms"], "source": "COMPATIBILITY.md of ESP-IDF"}
+        else:
+            # a chip COMPATIBILITY.md does not name, as one ESP-IDF builds only as a preview, keeps the versions its file has
+            kept = ROOT / "catalog/mcu" / target / "mcu.json"
+            kept = json.loads(kept.read_text()) if kept.exists() else {}
+            if "platforms" in kept:
+                entry["platforms"] = kept["platforms"]
+                entry["checked"]["platforms"] = kept["checked"]["platforms"]
         path = ROOT / "catalog/mcu" / target / "mcu.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(resolve.dump(entry) + "\n")  # as the page and the other tools write a document

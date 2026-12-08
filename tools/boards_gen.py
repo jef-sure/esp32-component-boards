@@ -1877,9 +1877,32 @@ def gen_manifest_block(boards):
     return "\n".join(L)
 
 
-def gen_workflow_boards(boards):
-    """The line of the matrix of the workflow that names every board, between its markers."""
-    return "\n".join([WORKFLOW_BEGIN, f"        board: [{', '.join(board['name'] for board in boards)}]", WORKFLOW_END])
+def gen_workflow_boards(boards, idfs=()):
+    """The lines of the matrix of the workflow between its markers: every board, and the versions of ESP-IDF of the matrix
+    the chip of a board is not in, which it leaves out."""
+    L = [WORKFLOW_BEGIN, f"        board: [{', '.join(board['name'] for board in boards)}]"]
+    out = [(board["name"], idf) for board in boards for idf in idfs if not idf_takes(board, idf)]
+    if out:
+        L.append("        exclude:")
+        L.extend(f"          - {{board: {name}, idf: {idf}}}" for name, idf in out)
+    L.append(WORKFLOW_END)
+    return "\n".join(L)
+
+
+def workflow_idfs(text):
+    """The versions of ESP-IDF the matrix of the workflow builds with, its idf line after the boards: release-v5.5, v6.1."""
+    found = re.search(r"^ {8}idf: \[([^\]]*)\]", text[text.find(WORKFLOW_END):], re.M)
+    return [idf.strip() for idf in found[1].split(",")] if found else []
+
+
+def idf_takes(board, idf):
+    """Whether a version of ESP-IDF, a branch or a tag as release-v5.5 or v6.1, has the chip of the board, by the first
+    version the catalog gives it, preview or not. A chip with no versions in the catalog is taken."""
+    platform = (board["mcu"].get("facts") or {}).get("platforms", {}).get("esp_idf") or {}
+    first = platform.get("since") or platform.get("preview")
+    if first is None or first == "initial":
+        return True
+    return tuple(map(int, first.split(".")[:2])) <= tuple(map(int, re.search(r"(\d+)\.(\d+)", idf).groups()))
 
 
 def gen_workflow_window(boards):
@@ -2048,7 +2071,8 @@ def generated_texts(root, boards, modules):
     texts[manifest] = replace_between(manifest.read_text(), MANIFEST_BEGIN, MANIFEST_END, gen_manifest_block(boards), str(manifest))
     workflow = root / WORKFLOW
     if workflow.exists():
-        text = replace_between(workflow.read_text(), WORKFLOW_BEGIN, WORKFLOW_END, gen_workflow_boards(boards), str(WORKFLOW))
+        text = workflow.read_text()
+        text = replace_between(text, WORKFLOW_BEGIN, WORKFLOW_END, gen_workflow_boards(boards, workflow_idfs(text)), str(WORKFLOW))
         texts[workflow] = replace_between(text, WINDOW_BEGIN, WINDOW_END, gen_workflow_window(boards), str(WORKFLOW))
     for readme, lang in (("README.md", "en"), ("README.ru.md", "ru")):
         path = root / readme

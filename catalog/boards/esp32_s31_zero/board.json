@@ -1,0 +1,182 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "board",
+    "name": "esp32_s31_zero",
+    "title": "Waveshare ESP32-S31-Zero",
+    "maker": "waveshare",
+    "part": "ESP32-S31-Zero-N32R16",
+    "description": "A small ESP32-S31 board: 32 MB flash, 16 MB PSRAM in the chip, castellated holes, USB-C to the chip, a WS2812B, BOOT and RESET buttons, a ceramic antenna and an IPEX connector, a 40-contact connector for an RGB display",
+    "notes": [
+        "USB-C goes to the USB Serial/JTAG of the chip on GPIO 33 (D-) and 34 (D+), which are also LCD R4 and R5 on J2: a program that drives an RGB display there loses the USB port, and the board is reached in download mode, BOOT held at reset.",
+        "GPIO 60 drives the WS2812B through Q1, which shifts its level to 5 V. It is a strapping pin, pulled up by R16, 10 kOhm.",
+        "GPIO 61 is BOOT (S1), pulled up by R28, 10 kOhm; S2 resets the chip (EN).",
+        "GPIO 58 reaches the TX hole through R14, 499 ohm; GPIO 59 is RX.",
+        "GPIO 36 is pulled up by R15, 10 kOhm, for a 3.3 V flash; the pulls of GPIO 37, 52, 53 and 60 to ground are not fitted.",
+        "The USB OTG of the chip, USB_DM and USB_DP, comes out on the pads DM (P8) and DP (P9) on the back, through R19 and R20, 0 ohm.",
+        "J2 is a board-to-board connector of 40 contacts, GT-B0401FSV08-40B1101, for an RGB display with a GT911 touch panel and an SD card.",
+        "Waveshare makes the board with 16 or 32 MB of flash and 16 or 32 MB of PSRAM (N16R16, N32R16, N16R32, N32R32), and with header pins soldered (-M). This one is N32R16, with no header."
+    ],
+    "mcu": {
+        "target": "esp32s31",
+        "part": "ESP32-S31NRV16",
+        "flash_mb": 32,
+        "psram_mb": 16,
+        "antenna": {
+            "kind": "on_board",
+            "form": "ceramic",
+            "quality": 4,
+            "external": {"connector": "ANT1", "by": "resistor", "ref": "R8"}
+        }
+    },
+    "devices": {
+        "boot": {"class": "button", "ref": "S1", "pins": {"in": {"gpio": 61, "active": "low"}}},
+        "usb": {
+            "class": "usb",
+            "pins": {"d_minus": 33, "d_plus": 34},
+            "notes": "The USB-C: D- and D+ go to the USB Serial/JTAG of the chip (USB_N on GPIO33, USB_P on GPIO34) through the common-mode choke L2, the console and the flashing."
+        },
+        "led": {
+            "class": "led",
+            "ref": "LED1",
+            "chip": "ws2812b",
+            "part": "WS2812B-1010",
+            "provides": {"led": {"variant": "addressable"}},
+            "pins": {"data": 60},
+            "config": {"kind": "ws2812", "count": 1}
+        },
+        "reg_3v3": {"class": "other", "ref": "U1", "part": "MP1605GTF-Z"}
+    },
+    "power": [
+        {
+            "name": "5V",
+            "source": "usb",
+            "mv": 5000,
+            "plug": "usb_c",
+            "feeds": ["led"],
+            "why": "VBUS of the USB-C through the Schottky diode D1, also on the 5V hole and on contacts 2 and 4 of J2."
+        },
+        {"name": "3V3", "from": "5V", "through": "reg_3v3", "regulator": "buck", "mv": 3300, "feeds": ["mcu"]}
+    ],
+    "connectors": {
+        "H2": {
+            "type": "castellated, 18 along two edges",
+            "of": "header_2_54",
+            "holes": {},
+            "pins": [58, 59, 51, 50, 49, 48, 47, 46, 6, 5, 4, 3, 2, 1, 0, "3V3", "GND", "5V"],
+            "edges": [{"edge": "left", "from": "bottom", "count": 9}, {"edge": "right", "from": "top", "count": 9}]
+        },
+        "J2": {
+            "type": "board-to-board, 40 contacts, GT-B0401FSV08-40B1101",
+            "pins": [
+                "3V3",
+                "5V",
+                "GND",
+                "5V",
+                40,
+                "GND",
+                "GND",
+                8,
+                37,
+                9,
+                39,
+                10,
+                42,
+                11,
+                43,
+                12,
+                44,
+                13,
+                45,
+                14,
+                52,
+                15,
+                53,
+                16,
+                7,
+                17,
+                38,
+                18,
+                20,
+                19,
+                21,
+                33,
+                22,
+                34,
+                23,
+                35,
+                24,
+                36,
+                25,
+                54
+            ]
+        }
+    },
+    "images": {
+        "front": {
+            "file": "front.webp",
+            "source": "a photo by Anton of his board, 2026-12-08, straightened",
+            "shows": "front"
+        },
+        "back": {
+            "file": "back.webp",
+            "source": "a photo by Anton of his board, 2026-12-08, straightened",
+            "shows": "back"
+        }
+    },
+    "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.H2.of", "connectors.H2.holes"],
+            "source": "the pitch and the holes the type of the connector gave: no document of the board names its family",
+            "date": "2026-12-08"
+        },
+        "pins": {
+            "level": "schematic",
+            "source": "ESP32-S31-Zero-schematic.pdf of Waveshare, github.com/waveshareteam/ESP32-S31-Zero, hardware/schematic, commit 8feb078",
+            "date": "2026-12-08"
+        },
+        "connectors": {
+            "level": "schematic",
+            "covers": ["connectors"],
+            "source": "H2 and J2 of the schematic; the labels of the holes on the photos of both sides of Anton's board",
+            "date": "2026-12-08"
+        },
+        "chip": {
+            "level": "hardware",
+            "covers": ["mcu.target", "mcu.flash_mb"],
+            "by": "esptool 5.5.0, flash-id",
+            "unit": "MAC 1c:29:04:d0:b9:68",
+            "date": "2026-12-08",
+            "notes": "ESP32-S31 revision v0.0; flash maker 0xc8 (GigaDevice), device 0x4019, 32 MB. The markings ESP32-S31 NRV16 and GD25Q256EYIG are on the photos."
+        },
+        "psram": {
+            "level": "hardware",
+            "covers": ["mcu.psram_mb", "mcu.part"],
+            "by": "examples/hello_board built with ESP-IDF 6.1: its boot log",
+            "unit": "MAC 1c:29:04:d0:b9:68",
+            "date": "2026-12-08",
+            "notes": "esp_psram: Found 16MB PSRAM device, octal AP, 200 MHz, the memory test OK; the CPU at 320 MHz. The marking NRV16 is on the photo of the chip."
+        },
+        "led": {
+            "level": "hardware",
+            "covers": ["devices.led"],
+            "by": "the factory firmware of Waveshare (FactoryOnly_20261020), which cycles GPIO 60 through red, green and blue",
+            "unit": "MAC 1c:29:04:d0:b9:68",
+            "date": "2026-12-08",
+            "notes": "Anton saw the LED go red, green, blue."
+        },
+        "antenna": {
+            "level": "schematic",
+            "covers": ["mcu.antenna"],
+            "source": "J6 (CA-C03, ceramic) and ANT1 (IPEX) of the schematic with their matching network, R8 choosing one; both on the photo of the front",
+            "date": "2026-12-08"
+        },
+        "edges": {
+            "level": "vendor-docs",
+            "covers": ["connectors.H2.edges"],
+            "source": "the labels of the holes on front.webp, the photo of the front of Anton's board, USB-C at the bottom",
+            "date": "2026-12-08"
+        }
+    }
+}

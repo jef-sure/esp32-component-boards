@@ -68,6 +68,13 @@
             "date": "2026-12-05"
         },
         "pins": {"level": "schematic", "source": "JC1060P470C_I_W_Y-V1.0.pdf, vendor archive", "date": "2026-10-28"},
+        "panel_version": {
+            "level": "vendor-docs",
+            "covers": ["devices.lcd"],
+            "source": "Guition, by email",
+            "date": "2026-12-08",
+            "notes": "The board has shipped with two 7-inch panels that take different JD9165 initialization, Old_Panel and New_Panel of the demo package. Guition: the old panel is no longer sold, and the panel version is on the label of the box and in the factory firmware. The data and the JD9165 driver of DGX use the new panel's initialization."
+        },
         "touch": {
             "level": "hardware",
             "covers": ["devices.touch"],

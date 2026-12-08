@@ -32,6 +32,8 @@
 - Every example has a README in Russian, and `hello` and `hello_ui` hand it out from the registry. Getting started
   gives its keys on lines of their own and tells JTAG and Launch Debug below the table, not in its cells; the READMEs
   and the pages on the radio, the computer and the touch link ESP-IDF, SDL2, esp_hosted and the libraries.
+- The data of the JC1060P470C records Guition's word on its two 7-inch panels: the old one is no longer sold, and the
+  label on the box and the factory firmware tell them apart. The page for board makers says so.
 
 ## 0.2.8 (2026-12-06)
 

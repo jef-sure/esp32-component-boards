@@ -116,8 +116,9 @@ Data from your documents is marked with its level and the document's name. See
   panel, touch controller or wiring, a user needs a way to know which one they
   have: a version printed on the board, a revision of the schematic, a
   register the chip can read. The JC1060P470C, for example, has shipped with
-  two 7-inch panels that need different init sequences, and the vendor
-  package gives no way to tell them apart without flashing.
+  two 7-inch panels that need different init sequences. The maker tells them
+  apart by the label on the box and by the factory firmware, and both are gone
+  once the box is thrown away and the board is flashed with another program.
 - **Connectors named as on the schematic.** Name the connector family
   (MX 1.25, SH 1.0, JST 1.25, 2.54 mm header) and mark pin 1, in the schematic
   and in the specification, and keep the two consistent. Problems we have met

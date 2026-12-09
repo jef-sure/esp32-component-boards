@@ -26,6 +26,13 @@ format is in [data-format.md](data-format.md). Where the data comes from, in ord
 board's schematic, the vendor's examples, a well-kept community pin list, and
 measuring the board itself.
 
+When the maker sells versions of a board that differ in hardware, as another
+panel or another revision of the chip, each version is a board of its own with
+the version in its name, as `myboard_v2`. It takes what it shares with the
+other by `extends` ([data-format.md](data-format.md#how-a-board-is-put-together)).
+A board named before its maker made a second version keeps its name and says in
+`notes` which version it is.
+
 Write `catalog/boards/myboard/sdkconfig.defaults` by hand. Its first two lines
 choose the chip and the board; the rest is what the chip, its memory and its
 flash need, with the reason for every line in a comment. The reasons matter:

@@ -8,6 +8,9 @@
     "part": "JC4880P443C",
     "revision": "V1.0",
     "description": "4.3-inch 480x800 ST7701S on MIPI-DSI, GT911 touch, ES8311 sound: an ESP32-P4 with Wi-Fi and BLE in an ESP32-C6 on the same module",
+    "notes": [
+        "The version on an ESP32-P4 of revision 3: Guition's factory firmware for it is P4-JC4880P443C_I_W_V2.3(P4_V3X). The firmware V2.1 and V2.2 of the same archive are for a chip of revision 1.x."
+    ],
     "mcu": {
         "target": "esp32p4",
         "flash_mb": 16,

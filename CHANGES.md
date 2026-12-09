@@ -1,5 +1,15 @@
 # CHANGES
 
+## 0.2.10 (not released yet)
+
+- Guition has made the JC1060P470C, the JC8012P4A1C and the JC4880P443C in versions with an ESP32-P4 of revision
+  1.x and of revision 3, and the first two also with two panels that take different initialization. The `notes` of
+  each board say which version its data describes, by Guition and by the factory firmware files of its archive. The
+  factory firmware tells the versions apart; the label on the box, named in 0.2.9, does not. The page for board
+  makers says so.
+- A new version of a board already in the catalog that differs in hardware is a board of its own, with the version in
+  its name, and shares the rest by `extends`: [docs/en/adding-a-board.md](docs/en/adding-a-board.md).
+
 ## 0.2.9 (2026-12-08)
 
 - With DGX in the project, the component declares the primary display of the board to DGX as it is shown:

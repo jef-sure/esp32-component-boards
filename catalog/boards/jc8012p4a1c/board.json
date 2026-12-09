@@ -8,6 +8,7 @@
     "part": "JC8012P4A1C",
     "description": "10.1-inch 800x1280 JD9365 on MIPI-DSI (shown 1280x800), GSL3680 touch (firmware written into it at start), ES8311 sound",
     "notes": [
+        "The version with the newer 10.1-inch panel on an ESP32-P4 of revision 3: Guition's factory firmware for it is JC8012P4A1C_I_W_Y_V4.4(P4V3x). The earlier versions, by the firmware files of the same archive, have a chip of revision 1.x, and one of them an older panel that takes another JD9365 initialization (JC8012P4A1C_I_W_Y-V3.3_Old_Panel).",
         "BOOT (GPIO35) is under the cover.",
         "The nets named ES7210_* on the schematic are lines of the ES8311: its sheets have no ES7210 chip.",
         "A start can fail before app_main, about one in ten after a reset over USB: a store access fault while ESP-IDF sets up, or in the ROM. The chip restarts or the next start goes through. The cause is not known."
@@ -17,7 +18,7 @@
         "flash_mb": 16,
         "psram_mb": 32,
         "revision": "3.2",
-        "notes": "The display reads 160 MB/s from the PSRAM within a row: at 200 MHz a moving picture leaves it short now and then and the screen flashes light blue for a frame. 250 MHz leaves it enough, so revision 3 is needed here."
+        "notes": "The display reads 160 MB/s from the PSRAM within a row. With one frame buffer and the PSRAM at 200 MHz a moving picture leaves it short now and then, and the screen flashes light blue for a frame; at 250 MHz, which needs revision 3, it does not. With two frame buffers, as the component starts the display, no flash was seen at 200 MHz either. Both were seen on this chip of revision 3.2."
     },
     "price": {
         "aliexpress": {

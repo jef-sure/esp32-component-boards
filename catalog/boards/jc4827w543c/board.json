@@ -119,6 +119,15 @@
             "result": "pending",
             "notes": "starts without errors; the picture not judged"
         },
+        "picture": {
+            "level": "hardware",
+            "covers": ["devices.lcd"],
+            "by": "Anton",
+            "source": "docs/nv3041a-en.md of jef-sure/esp32-component-dgx, table 3",
+            "date": "2026-10-29",
+            "result": "confirmed",
+            "notes": "DGX 0.8.2 to 0.9.1 under ESP-IDF 6.1, QSPI at 40 MHz: the picture right, colors and orientation as meant (MADCTL 0xC0, INVON)."
+        },
         "power": {
             "level": "schematic",
             "covers": ["power"],

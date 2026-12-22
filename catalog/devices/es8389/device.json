@@ -1,0 +1,19 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "device",
+    "name": "es8389",
+    "title": "Everest ES8389 codec",
+    "maker": "everest",
+    "part": "ES8389",
+    "class": "audio",
+    "on": {"i2c": {"required": true, "address": "0x10", "role": "control"}, "i2s": {"required": true, "role": "data"}},
+    "config": {"direction": "both"},
+    "controls": {"volume": {"how": "codec_volume", "min": 0, "max": 100, "read": "command"}},
+    "checked": {
+        "facts": {
+            "level": "vendor-code",
+            "source": "es8389_codec.h of espressif/esp_codec_dev 1.6.2: ES8389_CODEC_DEFAULT_ADDR 0x20, the 8-bit form of 0x10, with AD0 and AD1 low"
+        }
+    }
+}

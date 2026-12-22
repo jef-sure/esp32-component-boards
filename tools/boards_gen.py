@@ -40,7 +40,7 @@ The shape of the data:
   touch      on a bus of the board, with the calibration measured on it (measured: false
              marks a placeholder); x_max and y_max are the largest coordinates, and
              esp_lcd_touch_config_t takes one more, the number of coordinates
-  sound      a codec on a bus (es8311), an amplifier on I2S (i2s) or the chip's own DAC on a pin (dac)
+  sound      a codec on a bus (codec: an ES8311 or an ES8389), an amplifier on I2S (i2s) or the chip's own DAC on a pin (dac)
   button     its pin, active_low
   sd         the slot, a device on a bus of the board, its cs its own
   module     true: not a board but a device any board's bus can carry (the 2004 backpack);
@@ -265,8 +265,8 @@ def touch_part(name, device):
 def sound_part(name, device):
     pins, config = device.get("pins", {}), device["config"]
     started = started_by(device)
-    part = {"name": name, "kind": started["entry"]["adapter"]["kind"], **started,
-            **{key: config[key] for key in ("sample_rate", "pa_voltage", "codec_dac_voltage", "mixer_volume") if key in config}}
+    part = {"name": name, "kind": started["entry"]["adapter"]["kind"], "chip": device.get("chip"), **started,
+            **{key: config[key] for key in ("sample_rate", "pa_voltage", "codec_dac_voltage", "mixer_volume", "clock") if key in config}}
     if part["kind"] == "dac":
         part.update({"out": number(pins["out"]), "pa": number(pins["pa"])})
     elif part["kind"] == "i2s":
@@ -488,8 +488,6 @@ def not_started(device):
         found.append("chip_try: a chip found at start")
     if "timing" in config:
         found.append("config.timing")
-    if config.get("clock", "mclk") != "mclk":
-        found.append("config.clock of bclk")
     if any(connection.get("format", "std") != "std" for connection in connections):
         found.append("an I2S format other than std")
     if any(connection.get("sio") for connection in connections):
@@ -769,7 +767,7 @@ def read_board(path):
                 if not isinstance(touch.get(line), int):
                     raise ValueError(f'the touch lacks its "{line}" pin')
     for sound in data["sounds"]:
-        if sound.get("kind") not in ("es8311", "dac", "i2s"):
+        if sound.get("kind") not in ("codec", "dac", "i2s"):
             raise ValueError(f'sound of a kind not known: "{sound.get("kind")}"')
         if not isinstance(sound.get("sample_rate"), int):
             raise ValueError("the sound lacks its sample_rate")
@@ -790,8 +788,8 @@ def read_board(path):
                 raise ValueError('the codec comes on a board\'s I2C bus: bus is its name, "i2c.<own>"')
             if bus_of(data, sound.get("i2s_bus", "")) is None or bus_parts(sound.get("i2s_bus", ""))[0] != "i2s":
                 raise ValueError('the codec streams over a board\'s I2S bus: i2s_bus is its name, "i2s.i2s0"')
-            if not isinstance(bus_of(data, sound["i2s_bus"]).get("mclk"), int):
-                raise ValueError(f'the codec needs the mclk of {sound["i2s_bus"]}')
+            if sound.get("clock", "mclk") == "mclk" and not isinstance(bus_of(data, sound["i2s_bus"]).get("mclk"), int):
+                raise ValueError(f'the codec needs the mclk of {sound["i2s_bus"]}, or config.clock bclk')
             if i2c_address(sound.get("address")) is None:
                 raise ValueError('the codec needs its 7-bit I2C address, e.g. "0x18"')
             if not isinstance(sound.get("volume"), int):
@@ -1300,9 +1298,11 @@ def glue_of(board):
             rate = sound["sample_rate"]
             pa = c_gpio(sound.get("pa"))
             iown = bus_parts(sound.get("i2s_bus", ""))[1]
-            out(f"/* {sound['name']}: {sound['kind']} at {rate} Hz. */")
-            if sound["kind"] == "es8311":
-                out(f"static const struct board_sound_es8311 sound{i}_es8311 = {{.i2s = &board_i2s_{iown}, .i2c_port = I2C_NUM_{port_of(bus_parts(sound['bus'])[1], 'i2c')}, .address = {i2c_address(sound['address']):#04x}, .pa = {pa},")
+            out(f"/* {sound['name']}: {sound['chip'] if sound['kind'] == 'codec' else sound['kind']} at {rate} Hz. */")
+            if sound["kind"] == "codec":
+                chip = f".chip = BOARD_CODEC_{sound['chip'].upper()}, " if sound["chip"] != "es8311" else ""  # zero is the ES8311, as glue made before has it
+                chip += ".no_mclk = true, " if sound.get("clock") == "bclk" else ""
+                out(f"static const struct board_sound_es8311 sound{i}_es8311 = {{{chip}.i2s = &board_i2s_{iown}, .i2c_port = I2C_NUM_{port_of(bus_parts(sound['bus'])[1], 'i2c')}, .address = {i2c_address(sound['address']):#04x}, .pa = {pa},")
                 out(f"                                                      .pa_voltage = {float(sound.get('pa_voltage', 5.0))}f, .codec_dac_voltage = {float(sound.get('codec_dac_voltage', 3.3))}f, .volume = {sound['volume']}}};")
                 data = f".es8311 = &sound{i}_es8311"
             elif sound["kind"] == "i2s":
@@ -1666,7 +1666,7 @@ def menu_text(board):
     elif is_character(display):
         parts.append(f"{display['geometry']} {display['driver'].upper()}")
     parts += [touch["chip"].upper() + " touch" for touch in board["touches"]]
-    parts += [{"es8311": "ES8311 sound", "i2s": "I2S amplifier sound"}.get(sound["kind"], "DAC sound") for sound in board["sounds"]]
+    parts += [{"codec": f"{sound.get('chip', '').upper()} sound", "i2s": "I2S amplifier sound"}.get(sound["kind"], "DAC sound") for sound in board["sounds"]]
     return f"{board['title']}: {', '.join(parts)}" if parts else board["title"]
 
 
@@ -2055,7 +2055,7 @@ def gen_table(boards, lang="en"):
         cells += [f"{board['devices'][name]['chip'].upper()} ({NOT_STARTED[lang]})" for name in board["kept"] if "touch" in board["devices"][name]["classes"]
                   and board["devices"][name].get("chip")]
         t = ", ".join(cells) or none
-        s = ", ".join({"es8311": "ES8311", "i2s": {"en": "I2S amplifier", "ru": "усилитель I2S"}[lang]}.get(sound["kind"], f"DAC, GPIO{sound.get('out')}") for sound in board["sounds"]) or none
+        s = ", ".join({"codec": sound.get("chip", "").upper(), "i2s": {"en": "I2S amplifier", "ru": "усилитель I2S"}[lang]}.get(sound["kind"], f"DAC, GPIO{sound.get('out')}") for sound in board["sounds"]) or none
         b = {"en": "yes", "ru": "да"}[lang] if board["buttons"] else none
         L.append(f"| {board['title']} | {board['mcu']['target'].upper().replace('ESP32', 'ESP32-').rstrip('-')} | {disp} | {t} | {s} | {b} | {tried(board, lang)} |")
     L.append(TABLE_END)

@@ -33,7 +33,7 @@
                     "ok": {"equals": "ESP_CODEC_DEV_OK"}
                 }
             },
-            "adapter": {"kind": "es8311", "function": "board_glue_sound_es8311_init"}
+            "adapter": {"kind": "codec", "function": "board_glue_sound_es8311_init"}
         },
         "aw88298": {"header": "esp_codec_dev_defaults.h"},
         "cjc8910": {"header": "esp_codec_dev_defaults.h"},
@@ -43,7 +43,27 @@
         "es8156": {"header": "esp_codec_dev_defaults.h"},
         "es8374": {"header": "esp_codec_dev_defaults.h"},
         "es8388": {"header": "esp_codec_dev_defaults.h"},
-        "es8389": {"header": "esp_codec_dev_defaults.h"},
+        "es8389": {
+            "header": "esp_codec_dev_defaults.h",
+            "on": ["i2c", "i2s"],
+            "init": [
+                {"call": "audio_codec_new_i2s_data", "ok": {"not": "NULL"}},
+                {"call": "audio_codec_new_i2c_ctrl", "ok": {"not": "NULL"}},
+                {"call": "audio_codec_new_gpio", "ok": {"not": "NULL"}},
+                {"call": "es8389_codec_new", "ok": {"not": "NULL"}},
+                {"call": "esp_codec_dev_new", "ok": {"not": "NULL"}},
+                {"call": "esp_codec_dev_open", "ok": {"equals": "ESP_CODEC_DEV_OK"}}
+            ],
+            "setup": [{"control": "volume"}],
+            "controls": {
+                "volume": {
+                    "call": "esp_codec_dev_set_out_vol",
+                    "args": ["{speaker}", "{volume}"],
+                    "ok": {"equals": "ESP_CODEC_DEV_OK"}
+                }
+            },
+            "adapter": {"kind": "codec", "function": "board_glue_sound_es8311_init"}
+        },
         "tas5805m": {"header": "esp_codec_dev_defaults.h"},
         "zl38063": {"header": "esp_codec_dev_defaults.h"}
     },

@@ -265,7 +265,10 @@ entry of the chip; a board writes it only when it differs.
 | `i2s_amp` | an amplifier on I2S with no codec and no volume: a program scales its samples; `pins.pa`, when it has one, is its enable, high once I2S runs, as CTRL of an NS4168 |
 
 Samples are 16-bit mono in all cases. `config.clock` says what a codec takes its
-clock from: `mclk`, or `bclk` when it derives it from the bit clock.
+clock from: `mclk`, or `bclk` when it derives it from the bit clock; then the I2S bus has no `mclk`, and the glue
+clocks I2S from the APLL of a chip that has one: an ES8389 so clocked by the default source of an ESP32-S31 hisses
+and clicks. A codec on `esp_codec_dev` is an `es8311` or an `es8389`; an ES8389 with no MCLK takes 48000 Hz in
+`sample_rate`, not 22050.
 
 ### Camera
 

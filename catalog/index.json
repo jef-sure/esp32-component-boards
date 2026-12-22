@@ -52,6 +52,7 @@
     "devices/cst820/device.json",
     "devices/ek9716/device.json",
     "devices/es8311/device.json",
+    "devices/es8389/device.json",
     "devices/esp32_dac/device.json",
     "devices/esp32c6/device.json",
     "devices/gc9a01/device.json",

@@ -1,6 +1,6 @@
 # CHANGES
 
-## 0.2.10 (not released yet)
+## 0.2.10 (2026-12-22)
 
 - Guition has made the JC1060P470C, the JC8012P4A1C and the JC4880P443C in versions with an ESP32-P4 of revision
   1.x and of revision 3, and the first two also with two panels that take different initialization. The `notes` of

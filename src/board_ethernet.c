@@ -9,7 +9,7 @@ bool board_ethernet_start(struct esp_netif_obj **netif_out)
     for (int i = 0; !started && i < board_ethernet_table.count; ++i) {
         const struct board_ethernet_entry *entry = &board_ethernet_table.entries[i];
         struct esp_netif_obj              *netif = NULL;
-        if (entry->start(entry, &netif)) {
+        if (board_glue_power_for(entry->name) && entry->start(entry, &netif)) {
             started                = netif;
             board_glue_ethernet_on = true;
         }

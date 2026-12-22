@@ -10,9 +10,9 @@
                     "id": "display",
                     "text": "Display",
                     "class": "display",
-                    "words": "\\b(oled|lcd|tft|ips|e-?ink|e-?paper|display|retina|thinkink)\\b|ssd13\\d\\d|sh110\\d|st77\\d\\d|ili9\\d\\d\\d|ra8875|gc9a01|hub75|rgb (led )?matrix panel|\\bp[2-6] .*matrix",
+                    "words": "\\b(oled|lcd|tft|ips|e-?ink|e-?paper|display|retina|thinkink)\\b|ssd13\\d\\d|sh110\\d|st77\\d\\d|ili9\\d\\d\\d|ra8875|gc9a01|gc9b72|hub75|rgb (led )?matrix panel|\\bp[2-6] .*matrix",
                     "variants": [
-                        {"id": "tft", "text": "TFT", "words": "\\b(tft|ips)\\b|st77\\d\\d|ili9\\d\\d\\d|gc9a01"},
+                        {"id": "tft", "text": "TFT", "words": "\\b(tft|ips)\\b|st77\\d\\d|ili9\\d\\d\\d|gc9a01|gc9b72"},
                         {"id": "oled", "text": "OLED", "words": "\\boled\\b|ssd13\\d\\d|sh110\\d"},
                         {"id": "epaper", "text": "E-paper", "words": "e-?ink|e-?paper|thinkink"},
                         {

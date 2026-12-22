@@ -234,7 +234,7 @@ def display_part(name, device, module):
         part["bus"]["pins"] = {line: number(value) for line, value in pins.items()}
     else:
         part["panel"] = config["panel"]
-        part.update({field: config[field] for field in ("depth_bits", "color_order", "external_vcc") if field in config})
+        part.update({field: config[field] for field in ("depth_bits", "color_order", "external_vcc", "upside_down") if field in config})
         part["original_orientation"] = device["controls"]["orientation"]["start"]
     return part
 
@@ -271,6 +271,8 @@ def sound_part(name, device):
         part.update({"out": number(pins["out"]), "pa": number(pins["pa"])})
     elif part["kind"] == "i2s":
         part["i2s_bus"] = next(iter(device["on"]))
+        if "pa" in pins:
+            part["pa"] = number(pins["pa"])  # the enable of the amplifier, as CTRL of an NS4168
     else:
         bus = next(key for key in device["on"] if key.startswith("i2c."))
         part.update({"bus": bus, "i2s_bus": next(key for key in device["on"] if key.startswith("i2s.")), "address": device["on"][bus]["address"], "pa": number(pins["pa"]),
@@ -499,6 +501,52 @@ def not_started(device):
     return found
 
 
+def display_init(display, driver):
+    """The start of a display: the first init whose `for` names a field of its config that is true, else the first with no
+    `for`. A field asked for that no init of the library names refuses the display."""
+    steps = display["entry"]["init"]
+    asked = [field for field in ("upside_down",) if display.get(field)]
+    for step in steps:
+        if step.get("for") in asked:
+            return step
+    if asked:
+        raise ValueError(f"the library of {driver} starts no panel {asked[0].replace('_', ' ')}")
+    return next(step for step in steps if "for" not in step)
+
+
+def line_gpio(line):
+    """The GPIO of a line: a number, or the gpio of an object; None for a bit of an expander or a rail of a PMIC."""
+    return line if isinstance(line, int) else line.get("gpio") if isinstance(line, dict) else None
+
+
+def power_lines_of(path, resolved):
+    """The steps of power a GPIO switches, in the order of the start, each with the parts it feeds, through the steps
+    that take from it as well."""
+    steps = resolved.get("power") or []
+
+    def sources(step):
+        given = step.get("from")
+        return [item if isinstance(item, str) else item.get("name") for item in (given if isinstance(given, list) else [given] if given else [])]
+
+    lines = []
+    for at, step in enumerate(steps):
+        if "line" not in step:
+            continue
+        gpio = line_gpio(step["line"])
+        if not step.get("name") or not isinstance(gpio, int):
+            raise ValueError(f"{path}: the glue sets only a line of supply on a GPIO yet: {step.get('name', f'step {at}')}")
+        if step.get("level") not in (0, 1):
+            raise ValueError(f"{path}: {step['name']}: the level that turns it on is not given")
+        names, fed = {step["name"]}, set(step.get("feeds") or ())
+        for later in steps[at + 1:]:
+            if later.get("name") and names & set(sources(later)):
+                names.add(later["name"])
+                fed.update(later.get("feeds") or ())
+        parts = sorted(part for part in fed if part in resolved["devices"])
+        lines.append({"name": step["name"], "gpio": gpio, "level": step["level"], "delay_ms": step.get("delay_ms", 0), "feeds": parts})
+    return lines
+
+
 def read_board(path):
     """The data of a board, checked: what the generator needs is there and of a kind it knows."""
     data = json.loads(path.read_text())
@@ -513,9 +561,7 @@ def read_board(path):
     found = rules.check(resolved, RULES)
     if found:
         raise ValueError(f"{path}: " + "; ".join(item["message"] for item in found))
-    switched = [step.get("name", f"step {at}") for at, step in enumerate(resolved.get("power") or []) if "line" in step]
-    if switched:
-        raise ValueError(f"{path}: the glue cannot set the lines of power yet: {', '.join(switched)}")
+    power_lines = power_lines_of(path, resolved)
     for name, device in resolved["devices"].items():
         if device.get("used") is False:
             continue
@@ -643,6 +689,7 @@ def read_board(path):
                 ratio_mm = panel["mm_w"] / panel["mm_h"]
                 if abs(ratio_px - ratio_mm) / max(ratio_px, ratio_mm) > 0.2:
                     raise ValueError(f"the panel's pixels ({panel['width']}x{panel['height']}) and its millimetres ({panel['mm_w']}x{panel['mm_h']}) are not near one proportion")
+            display["init"] = display_init(display, driver)
             orientation = display.get("original_orientation")
             names = resolve.library(display["library"])["values"]
             if not orientation or orientation.get("x") not in names["dir_x"] or orientation.get("y") not in names["dir_y"]:
@@ -661,7 +708,7 @@ def read_board(path):
                 if chosen is not None and chosen not in names:
                     raise ValueError(f'{chosen} is not a panel of {driver} for {size}: {", ".join(names)}')
                 display["panel_value"] = chosen or names[0]  # the first of the size when the board names none
-                if display["panel_value"] is None and "{panel}" in display["entry"]["init"][0]["args"]:
+                if display["panel_value"] is None and "{panel}" in display["init"]["args"]:
                     raise ValueError(f"the panel {size} of {driver} has no value for the {{panel}} of its init")
             kind = bus_parts(bus_name)[0]
             if kind == "dsi":
@@ -749,6 +796,7 @@ def read_board(path):
                 raise ValueError('the codec needs its 7-bit I2C address, e.g. "0x18"')
             if not isinstance(sound.get("volume"), int):
                 raise ValueError("the codec needs its volume, 0..100")
+    data["power_lines"] = power_lines
     data["data_file"] = path  # read again with a library pinned to an older version: gen_c
     return data
 
@@ -772,8 +820,8 @@ def pins_of(board):
                     continue
                 pins.append((value, f"{kind}.{own}.{key}", "in" if inbound or key in ("miso", "din") else "bus"))
     for step in board.get("power") or []:
-        if isinstance(step.get("line"), dict) and "gpio" in step["line"]:
-            pins.append((step["line"]["gpio"], f"power.{step.get('name', 'strobe')}", "out"))
+        if isinstance(line_gpio(step.get("line")), int):
+            pins.append((line_gpio(step["line"]), f"power.{step.get('name', 'strobe')}", "out"))
     for name, device in board["devices"].items():
         for line, value in sorted((device.get("pins") or {}).items()):
             if isinstance(value, dict) and "gpio" in value:
@@ -1181,7 +1229,7 @@ def glue_of(board):
                       "external_vcc": "true" if shown.get("external_vcc") else "false", "panel": shown.get("panel_value")}
             out(f"static dgx_screen_t *display{i}_screen(dgx_bus_protocols_t *bus)")
             out("{")
-            out(f"    return {fill_call(entry['init'][0], values)};")
+            out(f"    return {fill_call(shown['init'], values)};")
             out("}")
             out("")
             light = backlight if lit_low or any(step.get("line") == "backlight" for step in entry.get("setup", ())) else "GPIO_NUM_NC"
@@ -1259,6 +1307,9 @@ def glue_of(board):
                 data = f".es8311 = &sound{i}_es8311"
             elif sound["kind"] == "i2s":
                 data = f".i2s = &board_i2s_{iown}"
+                if sound.get("pa") is not None:
+                    out(f"static const struct board_sound_i2s_amp sound{i}_amp = {{.pa = {pa}}};")
+                    data += f", .amp = &sound{i}_amp"
             else:
                 out(f"static const struct board_sound_dac sound{i}_dac = {{.out = {c_gpio(sound.get('out'))}, .pa = {pa}}};")
                 data = f".dac = &sound{i}_dac"
@@ -1296,6 +1347,20 @@ def glue_of(board):
         else:
             out("const struct board_radio_table board_radio_table = {.count = 0};")
         out("")
+        lines = board.get("power_lines") or []
+        if lines:
+            out(f"/* The lines of supply the chip switches, in the order of the start: {', '.join(line['name'] for line in lines)}. */")
+            for i, line in enumerate(lines):
+                if line["feeds"]:
+                    out(f"static const char *const power_feeds{i}[] = {{{', '.join(chr(34) + part + chr(34) for part in line['feeds'])}}};")
+            entries = ", ".join(
+                f'{{.gpio = {line["gpio"]}, .level = {line["level"]}, .delay_ms = {line["delay_ms"]}, '
+                f'.feeds = {f"power_feeds{i}" if line["feeds"] else "NULL"}, .feeds_count = {len(line["feeds"])}}}'
+                for i, line in enumerate(lines))
+            out(f"static const struct board_power_line power_lines[] = {{{entries}}};")
+            out(f"static bool power_on[{len(lines)}];")
+            out(f"const struct board_power_table board_power_table = {{.lines = power_lines, .count = {len(lines)}, .on = power_on}};")
+            out("")
         ethernets = board["ethernets"]
         for i, ethernet in enumerate(ethernets):
             lines = ethernet["lines"]

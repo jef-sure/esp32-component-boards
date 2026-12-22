@@ -180,6 +180,7 @@ version of each range and the newest of each older line, see [versions](docs/en/
 | Guition JC4880P443C | ESP32-P4 | 480x800 ST7701, MIPI-DSI, 56x94 mm | GT911 | ES8311 | yes | display, touch; only started: sound |
 | Guition JC8012P4A1C | ESP32-P4 | 1280x800 JD9365, MIPI-DSI, 217x136 mm | GSL3680 (firmware embedded by the program) | ES8311 | yes | display, touch, sound |
 | NodeMCU ESP-32S V1.1, 38 pins | ESP32 | none | none | none | yes | — |
+| VIEWE UEP4S070 | ESP32-P4 | 1024x600 JD9165, MIPI-DSI, 154.21x85.92 mm | GT911 | I2S amplifier | yes | display; only started: sound |
 <!-- boards:end -->
 
 The last column comes from the `checked` entries of level `hardware` in each `board.json`: the parts a unit of

@@ -13,7 +13,8 @@
     "fit": [
         "jc1060p470c",
         "jc4880p443c",
-        "jc8012p4a1c"
+        "jc8012p4a1c",
+        "uep4s070"
     ],
     "project": {
         "board": "jc8012p4a1c",

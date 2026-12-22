@@ -1,0 +1,25 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "device",
+    "name": "gc9b72",
+    "title": "GC9B72",
+    "maker": "galaxycore",
+    "part": "GC9B72",
+    "class": "display",
+    "provides": {"display": {"variant": "tft"}},
+    "on": {"spi": {}},
+    "config": {"kind": "graphics"},
+    "controls": {"orientation": {"how": "driver", "read": "none"}},
+    "checked": {
+        "facts": {
+            "level": "vendor-code",
+            "source": "include/drivers/gc9b72.h of DGX at commit 96dbadd, after 0.12.21: a round panel of 360x360 on SPI, 16 or 18 bits"
+        },
+        "datasheet": {
+            "level": "datasheet",
+            "source": "GC9B72NA datasheet V0 of GalaxyCore: 360RGBx360, 8-bit 8080, 3- and 4-line SPI, QSPI, RGB and one lane of MIPI; VDDI of the logic 1.65 to 3.3 V",
+            "date": "2026-12-19"
+        }
+    }
+}

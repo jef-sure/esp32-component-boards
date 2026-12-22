@@ -295,6 +295,7 @@
             "github/liyanboy74/gc9a01-esp-idf",
             "github/lvgl/lvgl_esp32_drivers"
         ],
+        "gc9b72": ["esp-idf/jef-sure/dgx"],
         "gls3680": ["esp-idf/espressif/esp_lcd_touch_gt911"],
         "gp8403": ["arduino/adafruit/adafruit-gp8403", "arduino/dfrobot/dfrobot_gp8403", "arduino/robtillaart/gp8403"],
         "gsl3680": ["esp-idf/jef-sure/dgx-di"],

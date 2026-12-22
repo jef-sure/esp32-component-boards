@@ -1,0 +1,92 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "module",
+    "name": "tft210_gc9b72",
+    "title": "Round 2.1-inch TFT on a GC9B72",
+    "part": "TFT 2.10 1.0",
+    "description": "A round 360x360 colour display on SPI with ten contacts: the backlight on a line of its own, BL, the frame signal TE, and SDO to read the controller back",
+    "notes": [
+        "The glass comes on a ribbon marked T210B10-C12-04 into a socket on the back; U3 beside it is a second, empty socket."
+    ],
+    "power": [{"name": "VCC", "source": "connector", "volts": [3, 3.6], "feeds": ["lcd"]}],
+    "devices": {
+        "lcd": {
+            "chip": "gc9b72",
+            "on": {"spi": {"lines": ["dc", "rst", "backlight", "te"]}},
+            "contacts": {
+                "mosi": "SDA",
+                "miso": "SDO",
+                "sclk": "SCL",
+                "cs": "CS",
+                "dc": "DC",
+                "rst": "RST",
+                "backlight": "BL",
+                "te": "TE"
+            },
+            "logic": "VCC",
+            "config": {
+                "primary": true,
+                "panel": {"width": 360, "height": 360, "mm_w": 53.3, "mm_h": 53.3, "round": true},
+                "depth_bits": 16
+            },
+            "controls": {"orientation": {"start": {"x": "left-right", "y": "top-bottom", "swap": false}}},
+            "notes": "The size in mm is the diameter of 2.1 inches the module is marked with, not measured."
+        }
+    },
+    "connectors": {
+        "header": {
+            "type": "10 pins",
+            "of": "header_2_54",
+            "pins": ["GND", "VCC", "SCL", "SDA", "RST", "DC", "CS", "BL", "SDO", "TE"],
+            "edges": [{"edge": "right", "from": "bottom", "count": 10}]
+        }
+    },
+    "images": {
+        "front": {
+            "file": "front.webp",
+            "source": "a photo by Anton of his module, 2026-12-19, cropped",
+            "shows": "front"
+        },
+        "back": {
+            "file": "back.webp",
+            "source": "a photo by Anton of his module, 2026-12-19, cropped and turned a quarter round",
+            "shows": "back"
+        }
+    },
+    "checked": {
+        "families_unchecked": {
+            "level": "unchecked",
+            "covers": ["connectors.header.of"],
+            "source": "the holes of a 2.54 mm header by the photo: no document of the module names its family",
+            "date": "2026-12-19"
+        },
+        "photo": {
+            "level": "hardware",
+            "covers": ["connectors"],
+            "source": "a photo by Anton of his module, 2026-12-19",
+            "notes": "GND VCC SCL SDA RST DC CS BL SDO TE from the bottom of the right edge of the front; the square pad is GND.",
+            "date": "2026-12-19"
+        },
+        "silkscreen": {
+            "level": "vendor-docs",
+            "covers": ["devices.lcd.chip", "devices.lcd.config.panel.width", "devices.lcd.config.panel.height"],
+            "source": "the back: VER:TFT 2.10 1.0, Driver IC:GC9B72, Resolution:360*360",
+            "date": "2026-12-19"
+        },
+        "dgx": {
+            "level": "hardware",
+            "covers": ["devices.lcd.on", "devices.lcd.contacts", "devices.lcd.config.depth_bits"],
+            "by": "the author of DGX, on the bench",
+            "source": "docs/panels-en.md of esp32-component-dgx at commit 96dbadd",
+            "notes": "The module on an ESP32-S3 over 20 cm jumper leads drew right at 40 and 80 MHz, at 16 and 18 bits, in all eight orientations.",
+            "date": "2026-12-19"
+        },
+        "levels": {
+            "level": "unchecked",
+            "covers": ["power", "devices.lcd.logic", "devices.lcd.controls.orientation.start"],
+            "source": "VDDI of the GC9B72 is 1.65 to 3.3 V by its datasheet; what U2 on the back is was not read, so VCC is taken as the 3.3 V of the logic. The start is what the GC9B72 driver of DGX starts with, MADCTL 0; where the top of the picture lies against the contacts was not written down.",
+            "date": "2026-12-19"
+        }
+    }
+}

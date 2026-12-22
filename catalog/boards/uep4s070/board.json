@@ -1,0 +1,297 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "board",
+    "name": "uep4s070",
+    "title": "VIEWE UEP4S070",
+    "maker": "viewe",
+    "part": "UEP4S070",
+    "description": "7-inch 1024x600 JD9165 on MIPI-DSI, GT911 touch, an NS4168 amplifier and a PDM microphone: an ESP32-P4 with Wi-Fi and BLE in an ESP32-C6-WROOM-1 beside it",
+    "notes": [
+        "VIEWE calls the board ESP32-P4-SmartDisplay in its documents.",
+        "The panel lies turned half round against the one of the Guition JC1060P470C: the same JD9165 panel, scanned from the opposite corner.",
+        "Two LDOs feed the panel, switched by GPIO 4 (1.8 V) and GPIO 5 (3.3 V); the component turns them on before it starts the display.",
+        "Besides the 7-inch connector the board has room for other panels: a 32-pin connector U12, with its reset on GPIO 22 and TE on GPIO 13, and the MIPI connectors J3 and J8; the touch connector J11 of a 10.1-inch panel has the lines of J9."
+    ],
+    "mcu": {
+        "target": "esp32p4",
+        "part": "ESP32-P4NRW32",
+        "flash_mb": 16,
+        "psram_mb": 32,
+        "revision": "1.3",
+        "notes": "The chip of the board measured is of revision 1.3: a chip of revision 3 needs board_select.py --revision. The flash is a Puya chip, id 0x852018."
+    },
+    "checked": {
+        "pins": {"level": "schematic", "source": "ESP32-P4-SmartDisplay.sch.pdf of VIEWE", "date": "2026-12-20"},
+        "panel": {
+            "level": "vendor-docs",
+            "covers": ["devices.lcd.config.panel"],
+            "source": "ALL-UE070WS-RB30-A106A_SPEC_V1.0.pdf: active area 154.21 x 85.92 mm, JD9165BA, GT911",
+            "date": "2026-12-20"
+        },
+        "dgx": {
+            "level": "hardware",
+            "covers": ["devices.lcd", "buses.dsi", "power"],
+            "by": "the author of DGX, on the bench",
+            "source": "docs/dsi-display-en.md and examples/dsi_demo of esp32-component-dgx 0.12.22",
+            "notes": "The supplies of the panel by GPIO 4, then GPIO 5 30 ms later; the backlight on GPIO 23; two lanes at 600 and 750 Mbit/s, dark at 1000; the panel turned half round by dgx_jd9165_init_with with upside_down.",
+            "date": "2026-12-20"
+        },
+        "touch_lines": {
+            "level": "hardware",
+            "covers": ["devices.touch.pins"],
+            "by": "a test firmware",
+            "notes": "The GT911 answers at 0x14 after power-up and is silent while GPIO 20 is held low; reset with GPIO 21 low it answers at 0x5D, with GPIO 21 high at 0x14. Product 911, firmware 0x1060, 1024x600. VIEWE's code has neither line.",
+            "date": "2026-12-22"
+        },
+        "reset": {
+            "level": "hardware",
+            "covers": ["devices.lcd.pins.rst"],
+            "by": "Anton, by eye, with a test firmware",
+            "notes": "The panel started with no reset line; a 20 ms low pulse on GPIO 22 left the picture as it was. On the schematic LCD-RST of the 7-inch connector is pulled up to 1.8 V with a capacitor to ground, and GPIO 22 goes to U12 only.",
+            "date": "2026-12-22"
+        },
+        "flash": {
+            "level": "hardware",
+            "covers": ["mcu"],
+            "by": "a test firmware",
+            "notes": "The flash runs on four lines at 80 MHz.",
+            "date": "2026-12-22"
+        },
+        "picture": {
+            "level": "hardware",
+            "covers": ["devices.lcd"],
+            "by": "Anton",
+            "date": "2026-12-22",
+            "result": "confirmed",
+            "notes": "hello_board: a white field with a blue bar at the top, the board held upright."
+        },
+        "sound": {
+            "level": "hardware",
+            "covers": ["devices.sound"],
+            "by": "log of hello_board",
+            "date": "2026-12-22",
+            "result": "pending",
+            "notes": "The I2S channel starts and a second of a tone is written. No speaker on J6, so nothing was heard."
+        },
+        "touch": {
+            "level": "hardware",
+            "covers": ["devices.touch.config.calibrations"],
+            "by": "Anton, with dgx_di_calibrate_measure",
+            "date": "2026-12-22",
+            "notes": "Three rounds of nine targets: the touch reports both axes turned half round against the picture."
+        }
+    },
+    "buses": {
+        "dsi": {"dsi0": {"lanes": 2, "lane_mbps": 750, "phy_ldo_chan": 3, "phy_ldo_mv": 2500}},
+        "csi": {"csi0": {"lanes": 2, "phy_ldo_chan": 3, "phy_ldo_mv": 2500}},
+        "i2c": {"i2c0": {"sda": 7, "scl": 8}},
+        "i2s": {"i2s0": {"mclk": "nc", "bclk": 33, "ws": 32, "dout": 34, "din": "nc"}},
+        "sdio": {"sdio0": {"clk": 18, "cmd": 19, "d0": 14, "d1": 15, "d2": 16, "d3": 17, "reset": 54}},
+        "uart": {"uart0": {"tx": 37, "rx": 38}, "uart1": {"tx": 12, "rx": 11}},
+        "sdmmc": {"sdmmc0": {"clk": 43, "cmd": 44, "d0": 39, "d1": 40, "d2": 41, "d3": 42}}
+    },
+    "power": [
+        {"name": "USB-5V", "source": "usb", "mv": 5000, "plug": "usb_c", "why": "Any of the three USB-C connectors."},
+        {
+            "name": "ESP-3.3V",
+            "from": "USB-5V",
+            "regulator": "buck",
+            "mv": 3300,
+            "feeds": ["mcu", "radio", "touch", "microphone", "usb_serial"]
+        },
+        {
+            "name": "LCM-1.8V",
+            "from": "USB-5V",
+            "through": "reg_lcm_1v8",
+            "regulator": "ldo",
+            "mv": 1800,
+            "line": 4,
+            "level": 1,
+            "delay_ms": 30,
+            "feeds": ["lcd"]
+        },
+        {
+            "name": "LCM-3.3V",
+            "from": "USB-5V",
+            "through": "reg_lcm_3v3",
+            "regulator": "ldo",
+            "mv": 3300,
+            "line": 5,
+            "level": 1,
+            "feeds": ["lcd"]
+        },
+        {
+            "name": "LEDA",
+            "from": "USB-5V",
+            "through": "led_driver",
+            "regulator": "boost",
+            "feeds": ["lcd"],
+            "why": "PWM of U3 is the backlight line of the display on GPIO 23."
+        },
+        {
+            "name": "VDD_3V3",
+            "from": "USB-5V",
+            "through": "reg_audio",
+            "regulator": "ldo",
+            "mv": 3300,
+            "feeds": ["sound"]
+        },
+        {"name": "ESP-LDO-VO4", "from": "ESP-3.3V", "why": "LDO channel 4 of the chip."},
+        {
+            "name": "SD1-3V3",
+            "from": "ESP-LDO-VO4",
+            "through": "q_sd",
+            "feeds": ["sd"],
+            "why": "GPIO 45 is the gate of the P-channel Q3, held low by R11: the card is fed until GPIO 45 goes high."
+        }
+    ],
+    "connectors": {
+        "J5": {
+            "type": "20 pins",
+            "pins": ["GND", "USB-5V", "LCM-3.3V", "LCM-1.8V", 20, 21, 23, 22, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 54]
+        },
+        "J7": {
+            "type": "20 pins",
+            "pins": ["ESP-3.3V", "GND", 53, 52, 51, 50, 49, 48, 47, 46, 38, 37, 36, 35, 29, 28, 30, 27, 26, 45]
+        },
+        "J9": {"type": "touch, 8 pins", "pins": ["ESP-3.3V", 8, 7, "GND", 21, 20, "GND", "GND"]},
+        "J6": {"type": "speaker, 2 pins", "aka": ["HC-1.25-2PWT"], "of": "hc_1_25", "pins": ["VON", "VOP"]},
+        "X1": {"type": "RS-485, 6 pins", "pins": ["USB-5V", "B", "A", "GND", "GND", "GND"]},
+        "J2": {
+            "type": "C6, 14 pins",
+            "pins": [
+                "ESP-3.3V",
+                "C6_IO13",
+                "C6_IO12",
+                "C6_IO11",
+                "C6_IO10",
+                "C6_GPIO8",
+                "C6_IO1",
+                "C6_IO0",
+                "C6_IO7",
+                "C6_IO6",
+                "C6_U0RXD",
+                "C6_U0TXD",
+                "C6_GPIO9",
+                "GND"
+            ]
+        }
+    },
+    "devices": {
+        "lcd": {
+            "chip": "jd9165",
+            "on": {"dsi.dsi0": {}},
+            "pins": {"rst": "nc", "backlight": {"gpio": 23, "active": "high"}},
+            "config": {
+                "primary": true,
+                "panel": {"width": 1024, "height": 600, "mm_w": 154.21, "mm_h": 85.92},
+                "depth_bits": 16,
+                "upside_down": true
+            },
+            "controls": {"orientation": {"start": {"x": "left-right", "y": "top-bottom", "swap": false}}}
+        },
+        "touch": {
+            "chip": "gt911",
+            "on": {"i2c.i2c0": {}},
+            "pins": {"rst": 20, "int": 21},
+            "config": {
+                "over": "lcd",
+                "x_max": 1023,
+                "y_max": 599,
+                "calibrations": [
+                    {
+                        "rule": "the newest",
+                        "measured_with": {"esp-idf/jef-sure/dgx-di": "0.2.2"},
+                        "notes": "The places are the medians of the touches in the log.",
+                        "x_max": 1023,
+                        "y_max": 599,
+                        "width": 1024,
+                        "height": 600,
+                        "left_up": {"meant": [48, 48], "device": [972, 548]},
+                        "right_up": {"meant": [975, 48], "device": [56, 526]},
+                        "left_down": {"meant": [48, 551], "device": [974, 42]},
+                        "right_down": {"meant": [975, 551], "device": [49, 24]},
+                        "up": {"meant": [512, 48], "device": [508, 535]},
+                        "down": {"meant": [512, 551], "device": [508, 30]},
+                        "left": {"meant": [48, 300], "device": [981, 286]},
+                        "right": {"meant": [975, 300], "device": [44, 288]},
+                        "middle": {"meant": [512, 300], "device": [508, 288]},
+                        "libraries": {
+                            "esp-idf/jef-sure/dgx-di": {
+                                "rounds": 3,
+                                "blink_ms": 60,
+                                "gap_ms": 0,
+                                "off_tenths": 141,
+                                "worst_tenths": 250,
+                                "left_tenths": 39,
+                                "left_worst_tenths": 70
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "sound": {
+            "chip": "i2s_amp",
+            "ref": "U9",
+            "part": "NS4168",
+            "on": {"i2s.i2s0": {}},
+            "pins": {"pa": 31},
+            "config": {"sample_rate": 22050},
+            "notes": "CTRL of the NS4168 on GPIO 31: low turns it off. A speaker goes on J6."
+        },
+        "microphone": {
+            "class": "other",
+            "ref": "U11",
+            "part": "MSM261D",
+            "pins": {"clk": 26, "data": 27},
+            "notes": "A PDM microphone, L/R to ground: the program reads it by the PDM mode of I2S."
+        },
+        "boot": {"class": "button", "ref": "K1", "pins": {"in": {"gpio": 35, "active": "low"}}},
+        "sd": {
+            "class": "storage",
+            "ref": "TF1",
+            "on": {"sdmmc.sdmmc0": {}},
+            "pins": {"power": {"gpio": 45, "active": "low"}},
+            "config": {"media": "microsd"}
+        },
+        "led": {
+            "class": "led",
+            "ref": "D4",
+            "chip": "ws2812b",
+            "provides": {"led": {"variant": "addressable"}},
+            "pins": {"data": 30},
+            "config": {"kind": "ws2812", "count": 1}
+        },
+        "rs485": {
+            "class": "network",
+            "ref": "U16",
+            "part": "MS1285",
+            "on": {"uart.uart1": {}},
+            "config": {"transceiver": "MS1285", "direction": "auto"},
+            "notes": "Q6 makes the direction from TX: no GPIO sets it. U16 is fed by 5 V, so RO may bring 5 V to GPIO 11."
+        },
+        "radio": {
+            "chip": "esp32c6",
+            "ref": "U6",
+            "part": "ESP32-C6-WROOM-1",
+            "on": {"sdio.sdio0": {}},
+            "pins": {"io2": 6},
+            "antenna": {"kind": "on_board", "form": "trace"},
+            "notes": "An ESP32-C6-WROOM-1 beside the P4: Wi-Fi and BLE. J2 brings its free lines out, and K3 is its BOOT."
+        },
+        "usb_serial": {"class": "other", "ref": "U1", "maker": "wch", "part": "CH340C", "on": {"uart.uart0": {}}},
+        "clock_32k": {
+            "class": "other",
+            "ref": "Y1",
+            "pins": {"xtal_p": 0, "xtal_n": 1},
+            "notes": "A 32.768 kHz crystal."
+        },
+        "reg_lcm_1v8": {"class": "other", "ref": "U8", "part": "LP3987H-18B5F"},
+        "reg_lcm_3v3": {"class": "other", "ref": "U7", "part": "LP3987H-33B5F"},
+        "reg_audio": {"class": "other", "ref": "U13", "part": "LP3987H-33B5F"},
+        "led_driver": {"class": "other", "ref": "U3", "part": "LP3321B6F"},
+        "q_sd": {"class": "other", "ref": "Q3", "part": "AO3401A"}
+    }
+}

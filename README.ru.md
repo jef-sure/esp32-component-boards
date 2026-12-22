@@ -175,6 +175,7 @@ python3 managed_components/jef-sure__boards/tools/boards_mcp.py --install
 | Guition JC4880P443C | ESP32-P4 | 480x800 ST7701, MIPI-DSI, 56x94 mm | GT911 | ES8311 | да | дисплей, тач; только запуск: звук |
 | Guition JC8012P4A1C | ESP32-P4 | 1280x800 JD9365, MIPI-DSI, 217x136 mm | GSL3680 (прошивку встраивает программа) | ES8311 | да | дисплей, тач, звук |
 | NodeMCU ESP-32S V1.1, 38 pins | ESP32 | нет | нет | нет | да | — |
+| VIEWE UEP4S070 | ESP32-P4 | 1024x600 JD9165, MIPI-DSI, 154.21x85.92 mm | GT911 | усилитель I2S | да | дисплей; только запуск: звук |
 <!-- boards:end -->
 
 Последний столбец берётся из записей `checked` уровня `hardware` в `board.json` каждой платы: части, которые на

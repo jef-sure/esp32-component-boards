@@ -13,6 +13,24 @@
   skeleton and keeps the project's `project()`, `MINIMAL_BUILD` and comments. A file with lines of its own is not
   changed, and the command says what to add. Before, it wrote the presets and said nothing, and the build stopped with
   "the board … was asked for, but the configuration chose none". `board_select.py --again .` mends such a project.
+- New module: the round 2.1-inch TFT on a GC9B72, `tft210_gc9b72`, 360x360 on SPI, with ten contacts: the backlight on
+  a line of its own, BL, the frame signal TE, and SDO. DGX starts the GC9B72 from 0.12.22, so a kit with it needs that
+  version, and the solver says so. A program with the module on the ESP32-S3 DevKit built with ESP-IDF 6.1 and
+  DGX 0.12.22.
+- The record of DGX describes 0.12.23: the GC9B72 is added, and no call or name the glue uses changed since 0.12.13.
+- New board: the VIEWE UEP4S070, `uep4s070`, which VIEWE calls ESP32-P4-SmartDisplay: a 7-inch 1024x600 JD9165 on
+  MIPI-DSI, a GT911 touch, an NS4168 amplifier, a PDM microphone, an SD slot, RS-485, a WS2812B and an
+  ESP32-C6-WROOM-1 for Wi-Fi and BLE. Its pins are those of VIEWE's schematic. On the board the touch answers with its
+  reset on GPIO 20 and its interrupt on GPIO 21, which VIEWE's code leaves out, and the panel takes no reset from a
+  GPIO; `examples/hello_board` ran on it with the picture upright and the touch calibrated.
+- The glue switches the lines of supply of a board: a step of `power` with a GPIO in `line` is turned on before the
+  first part it feeds starts, in the order of the list, with its `delay_ms` after it. Before, the generator refused
+  such a board.
+- `config.upside_down` of a display: the panel lies turned half round on the board, and the glue starts it by the
+  `init` of the library whose `for` is `upside_down`. The record of DGX has it for the JD9165 from 0.12.22,
+  `dgx_jd9165_init_with`.
+- An amplifier on I2S can have an enable line, `pins.pa` of an `i2s_amp`, set high once I2S runs, as CTRL of the
+  NS4168.
 
 ## 0.2.9 (2026-12-08)
 

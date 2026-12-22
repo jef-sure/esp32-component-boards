@@ -214,7 +214,10 @@ A display on I2C, such as an SSD1306 OLED, is on the board's bus at its address:
 `board_glue_i2c`, so other parts can share it. `panel.memory_width`, `memory_height`,
 `offset_x` and `offset_y` give the window of the controller's memory that the glass
 shows. `config.external_vcc` is true when the high voltage of an OLED comes from
-outside, not from the charge pump of its controller. When the library entry of a chip
+outside, not from the charge pump of its controller. `config.upside_down` is true when the panel lies turned half
+round on the board, so its controller scans it from the opposite corner: the glue starts it by the `init` of the
+library whose `for` is `upside_down`, as `dgx_jd9165_init_with` of DGX 0.12.22, and refuses a library that has none. A
+touch over such a panel keeps its own axes, which its calibration turns. When the library entry of a chip
 has no orientation call, the panel stays as the driver starts it, and the generator
 refuses any other `start`.
 
@@ -259,7 +262,7 @@ entry of the chip; a board writes it only when it differs.
 |---|---|
 | `es8311` | a codec on I2C and I2S; `pins.pa` is its amplifier's enable; `controls.volume` |
 | `esp32_dac` | the ESP32's own DAC, `pins.out` on GPIO 25 or 26 |
-| `i2s_amp` | an amplifier on I2S with no codec and no volume: a program scales its samples |
+| `i2s_amp` | an amplifier on I2S with no codec and no volume: a program scales its samples; `pins.pa`, when it has one, is its enable, high once I2S runs, as CTRL of an NS4168 |
 
 Samples are 16-bit mono in all cases. `config.clock` says what a codec takes its
 clock from: `mclk`, or `bclk` when it derives it from the bit clock.
@@ -357,7 +360,10 @@ takes only from a step before it, so the list cannot make a loop.
 A step with a name is a line of supply and owns its GPIO. A step with no name is a
 strobe on a line a device owns. A line a device already owns stays with the device,
 and `why` says so: on the JC1060P470C the boost converter of the backlight is enabled
-by the backlight line of the display.
+by the backlight line of the display. The glue turns a line of supply on once, before the first part it feeds starts,
+and with it the lines before it in the list that feed the same part, each followed by its `delay_ms`: on the VIEWE
+UEP4S070 GPIO 4 turns on the 1.8 V of the panel and, 30 ms later, GPIO 5 its 3.3 V. A part the component does not
+start gets no line turned on; its program sets it.
 
 The list is one array, so a layer replaces it whole. A layer that removes a device
 with `null` needs no new list: the device goes from `feeds` by itself. The steps of a
@@ -478,7 +484,9 @@ libraries, and a board names a library by that path: `esp-idf/jef-sure/pn5180`.
 parameters (`controls`) and what it can do (`standards`, `modes`, `supports`, `limits`).
 `{name}` in `args` is a value the caller gives, the rest goes into the call as it stands. A
 step is a `call`, a `control` applied or a `line` set: a step `"line": "backlight"` says the
-driver does not light it by itself. A backlight lit by a low level the glue lights too, as a driver
+driver does not light it by itself. A step with `for` serves only that use; of the `init` of a display the glue
+takes the first whose `for` names a field of the display's `config` that is true, else the first with no `for`. A
+backlight lit by a low level the glue lights too, as a driver
 that takes `{backlight}` lights it by a high one. `transports` says how the library sets a bus up:
 `init` creates it, `shared` joins one set up before. An `init` that takes its lines in a structure, as
 `dgx_rgb_init` does, names it in `pins`, its type and its fields: the glue makes a constant of it, `{pins}`

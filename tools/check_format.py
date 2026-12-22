@@ -1198,10 +1198,11 @@ def main():
         failed += 1
     try:
         boards_gen.read_board(TESTS / "good" / "physical_switched_rail.json")
-        print("the generator took a line of power it cannot set")
+        print("the generator took a strobe of power it cannot set")
         failed += 1
     except ValueError as error:
-        if "cannot set the lines of power" not in str(error):
+        # the named step on GPIO 14 the glue switches; the strobe on GPIO 10 it does not yet
+        if "sets only a line of supply on a GPIO yet: step 2" not in str(error):
             print(f"the generator refused for another reason: {error}")
             failed += 1
 

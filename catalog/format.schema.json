@@ -1126,6 +1126,7 @@
             "hsync_active": { "enum": ["high", "low"] }, "vsync_active": { "enum": ["high", "low"] }, "de_active": { "enum": ["high", "low"] }
           }
         },
+        "upside_down": { "type": "boolean", "description": "The panel lies turned half round on the board: its controller scans it from the opposite corner, which the library sets at the start, by the init whose for is upside_down." },
         "depth_bits": { "enum": [1, 2, 4, 8, 12, 16, 18, 24] },
         "color_order": { "enum": ["rgb", "bgr"] },
         "external_vcc": { "type": "boolean", "description": "The high voltage of an OLED comes from outside, not from the charge pump of its controller. false when absent." },

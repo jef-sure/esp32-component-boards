@@ -111,16 +111,20 @@ function boardResolver(catalog) {
     }
 
     // The version of a library a device needs at least when the range of the adapter starts lower: where the oldest part of
-    // the range begins whose record has the chip, and its glass when the chip lists glass. null: the whole range.
-    function neededFrom(record, chip, panel) {
+    // the range begins whose record has the chip, its glass when the chip lists glass, and the init its config asks for by
+    // `for`. null: the whole range.
+    function neededFrom(record, chip, config) {
         const known = rangeVersions(record);
         if (!known.length) return null;
+        const panel = config?.panel;
+        const asked = (record.chips?.[chip]?.init || []).map((step) => step.for).filter((name) => name && config?.[name] === true);
         const starts = [...new Set((record.history || []).map((step) => step.before)
             .filter((before) => compareVersions(known[0], before) < 0 && compareVersions(before, known.at(-1)) <= 0))].sort(compareVersions);
         for (const start of [null, ...starts]) {
             const entry = libraryAt(record, start ?? known[0]).chips[chip];
             const rows = entry?.panels;
-            if (entry && (rows == null || !panel || rows.some((row) => row.width === panel.width && row.height === panel.height))) return start;
+            const inits = (entry?.init || []).map((step) => step.for);
+            if (entry && (rows == null || !panel || rows.some((row) => row.width === panel.width && row.height === panel.height)) && asked.every((name) => inits.includes(name))) return start;
         }
         return null;
     }
@@ -203,7 +207,7 @@ function boardResolver(catalog) {
             const chips = libraryAt(record, out.library_at).chips;
             delete libraries[out.library];
             if (has(chips, device.chip)) libraries[out.library] = chips[device.chip];
-            const since = neededFrom(record, device.chip, out.config?.panel);
+            const since = neededFrom(record, device.chip, out.config);
             if (since) out.library_from = since;
         }
         out.libraries = libraries;

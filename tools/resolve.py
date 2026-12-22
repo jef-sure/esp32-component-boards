@@ -127,18 +127,23 @@ def range_versions(record):
                    and version_key(version) <= version_key(record["described"]) and in_range(version, spec)), key=version_key)
 
 
-def needed_from(record, chip, panel):
+def needed_from(record, chip, config):
     """The version of a library a device needs at least when the range of the adapter starts lower: where the oldest part of
-    the range begins whose record has the chip, and its glass when the chip lists glass. None: the whole range."""
+    the range begins whose record has the chip, its glass when the chip lists glass, and the init its config asks for by
+    `for`. None: the whole range."""
     known = range_versions(record)
     if not known:
         return None
+    config = config or {}
+    panel = config.get("panel")
+    asked = {step["for"] for step in ((record.get("chips") or {}).get(chip) or {}).get("init") or () if step.get("for") and config.get(step["for"]) is True}
     starts = sorted({step["before"] for step in record.get("history") or ()
                      if version_key(known[0]) < version_key(step["before"]) <= version_key(known[-1])}, key=version_key)
     for start in [None, *starts]:
         entry = library_at(record, start or known[0])["chips"].get(chip)
         rows = (entry or {}).get("panels")
-        if entry and (rows is None or panel is None or any(row["width"] == panel.get("width") and row["height"] == panel.get("height") for row in rows)):
+        if entry and (rows is None or panel is None or any(row["width"] == panel.get("width") and row["height"] == panel.get("height") for row in rows)) \
+                and asked <= {step.get("for") for step in entry.get("init") or ()}:
             return start
     return None
 
@@ -259,7 +264,7 @@ def apply_type(device):
         libraries.pop(out["library"])
         if device["chip"] in chips:
             libraries[out["library"]] = chips[device["chip"]]
-        since = needed_from(record, device["chip"], (out.get("config") or {}).get("panel"))
+        since = needed_from(record, device["chip"], out.get("config"))
         if since:
             out["library_from"] = since
     out["libraries"] = libraries

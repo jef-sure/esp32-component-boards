@@ -1,6 +1,7 @@
 /* Sound through an I2S amplifier with no codec to set up. It has no volume of its own: a program scales its samples. */
 #include "board_sound_i2s.h"
 #include "boards_esp_driver_i2s.h"
+#include "driver/gpio.h"
 #include "driver/i2s_std.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
@@ -47,6 +48,16 @@ bool board_glue_sound_i2s_init(int index, const struct board_sound_entry *entry)
         ESP_LOGE(TAG, "i2s_channel_enable: %s", esp_err_to_name(err));
         i2s_del_channel(tx);
         return false;
+    }
+    if (entry->amp) {
+        err = gpio_set_level((gpio_num_t)entry->amp->pa, 1);
+        if (err == ESP_OK) err = gpio_set_direction((gpio_num_t)entry->amp->pa, GPIO_MODE_OUTPUT);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "gpio_set_direction(%d): %s", entry->amp->pa, esp_err_to_name(err));
+            i2s_channel_disable(tx);
+            i2s_del_channel(tx);
+            return false;
+        }
     }
     sound_tx    = tx;
     sound_index = index;

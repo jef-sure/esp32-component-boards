@@ -12,7 +12,7 @@
         {"via": "registry"},
         {"via": "git", "url": "https://github.com/jef-sure/esp32-component-dgx.git", "ref": "{version}"}
     ],
-    "described": "0.12.13",
+    "described": "0.12.23",
     "description": "Graphics on displays of SPI, QSPI, 8-bit parallel, parallel RGB, MIPI-DSI and I2C, with its own panel drivers.",
     "values": {
         "color_order": {"rgb": "DgxScreenRGB", "bgr": "DgxScreenBGR"},
@@ -211,6 +211,36 @@
                 }
             ]
         },
+        "gc9b72": {
+            "header": "drivers/gc9b72.h",
+            "on": ["spi"],
+            "select": ["DGX_ENABLE_GC9B72"],
+            "init": [
+                {
+                    "call": "dgx_gc9b72_init",
+                    "args": ["{bus}", "{rst}", "{backlight}", "{depth}", "{color}"],
+                    "returns": "screen",
+                    "ok": {"not": "NULL"}
+                }
+            ],
+            "supports": {"depth_bits": [16, 18]},
+            "controls": {
+                "orientation": {
+                    "call": "dgx_screen_orientation",
+                    "args": ["{screen}", "{dir_x}", "{dir_y}", "{swap_xy}"],
+                    "ok": {"equals": "ESP_OK"}
+                }
+            },
+            "setup": [{"control": "orientation"}],
+            "adapter": {"kind": "panel"},
+            "panels": [
+                {
+                    "width": 360,
+                    "height": 360,
+                    "notes": "the one panel its init makes, dgx_panel_gc9b72 of src/drivers/gc9b72.c in 0.12.22; another panel is a copy of it for dgx_panel_init()"
+                }
+            ]
+        },
         "ili9341": {
             "header": "drivers/ili9341.h",
             "on": ["spi", "p8"],
@@ -251,6 +281,21 @@
                     "args": ["{bus}", "{rst}", "{backlight}", "{depth}", "{color}", "DgxDsiTwoFrames"],
                     "returns": "screen",
                     "ok": {"not": "NULL"}
+                },
+                {
+                    "call": "dgx_jd9165_init_with",
+                    "args": [
+                        "{bus}",
+                        "{rst}",
+                        "{backlight}",
+                        "{depth}",
+                        "{color}",
+                        "DgxDsiTwoFrames",
+                        "&(const dgx_jd9165_options_t){.upside_down = true}"
+                    ],
+                    "returns": "screen",
+                    "ok": {"not": "NULL"},
+                    "for": "upside_down"
                 }
             ],
             "supports": {"depth_bits": [16, 24]},
@@ -850,7 +895,7 @@
         "version": ">=0.10.12,<0.13.0",
         "symbol": "BOARD_DISPLAY_GRAPHICS",
         "requires": ["esp_driver_gpio"],
-        "notes": "0.10.0 is not in the registry. 0.10.8 is the first that builds for the linux target of ESP-IDF: the window of the board host; 0.10.9 turns its glass as the board is held, 0.10.10 gives its mouse, 0.10.11 its keys and a window on no bus. 0.10.12 turns the SSD1306, SSD1309 and SH1106. 0.10.13 draws straight segments by the pen, 0.10.14 a filled circle with a soft edge and gives a screen its user_data. 0.10.16 has the 1.14-inch glass of the ST7789 and the NV3041A at 18 bits, 0.10.17 the SSD1680 of e-paper, whose glue calls dgx_ssd1680_init. 0.11.0 takes the backlight line in the constructor of every display that has one and lights it once the display is set up; it has the 0.96-inch glass of the ST7735. The range starts at 0.10.12: src/ and adapters/ built with it, and with 0.10.17 and 0.11.0, in hello_board on cyd_s028r and jc8012p4a1c on 2026-11-14. 0.11.5 has the ST7701S of the 4.3-inch JC4880P443C, which turns only by dgx_screen_orientation(), the call of every display since 0.11.1. 0.11.6 has the parallel RGB bus and the 7-inch glass of the Sunton ESP32-8048S070. From 0.11.1 every display turns by dgx_screen_orientation() and the glass has a name with DGX_; the glue uses them from there, as 0.12.0 warns at the calls named after a driver and the names without DGX_. 0.12.0 takes the reset line before the resolution in the constructors of the SSD1306, SH1106, SSD1309, SSD1322 and SSD1680. 0.12.4 adds the CO5300, 0.12.7 the ST7796S and the AXS15231B, 0.12.9 the NV3007: a board with one of them needs that version.",
+        "notes": "0.10.0 is not in the registry. 0.10.8 is the first that builds for the linux target of ESP-IDF: the window of the board host; 0.10.9 turns its glass as the board is held, 0.10.10 gives its mouse, 0.10.11 its keys and a window on no bus. 0.10.12 turns the SSD1306, SSD1309 and SH1106. 0.10.13 draws straight segments by the pen, 0.10.14 a filled circle with a soft edge and gives a screen its user_data. 0.10.16 has the 1.14-inch glass of the ST7789 and the NV3041A at 18 bits, 0.10.17 the SSD1680 of e-paper, whose glue calls dgx_ssd1680_init. 0.11.0 takes the backlight line in the constructor of every display that has one and lights it once the display is set up; it has the 0.96-inch glass of the ST7735. The range starts at 0.10.12: src/ and adapters/ built with it, and with 0.10.17 and 0.11.0, in hello_board on cyd_s028r and jc8012p4a1c on 2026-11-14. 0.11.5 has the ST7701S of the 4.3-inch JC4880P443C, which turns only by dgx_screen_orientation(), the call of every display since 0.11.1. 0.11.6 has the parallel RGB bus and the 7-inch glass of the Sunton ESP32-8048S070. From 0.11.1 every display turns by dgx_screen_orientation() and the glass has a name with DGX_; the glue uses them from there, as 0.12.0 warns at the calls named after a driver and the names without DGX_. 0.12.0 takes the reset line before the resolution in the constructors of the SSD1306, SH1106, SSD1309, SSD1322 and SSD1680. 0.12.4 adds the CO5300, 0.12.7 the ST7796S and the AXS15231B, 0.12.9 the NV3007, 0.12.22 the GC9B72: a board with one of them needs that version.",
         "headers": ["board_display.h"],
         "public": "boards_dgx.h",
         "sources": {"BOARD_DISPLAY_GRAPHICS": ["board_display.c"]}
@@ -1017,6 +1062,24 @@
             "source": "include/drivers/st7796s.h, nv3007.h, axs15231b.h and co5300.h, include/dgx_screen.h, Kconfig and CHANGES.md of esp32-component-dgx 0.12.1 to 0.12.13, and git diff of include/ from 0.12.0: four drivers added, no call the record names changed; dgx_screen_rgb() of a 4-bit screen gives 0x00 .. 0xF0 from 0.12.12, which the glue does not call",
             "date": "2026-11-27"
         },
+        "api_0_12_22": {
+            "level": "vendor-code",
+            "source": "include/drivers/gc9b72.h, include/drivers/jd9165.h, Kconfig and CHANGES.md of esp32-component-dgx 0.12.14 to 0.12.22, and the declarations in include/ of 0.12.13 and 0.12.22 of every call and name the record uses: the GC9B72 added, none of them changed; dgx_jd9165_init_with() with upside_down added, the init of a JD9165 panel that lies upside down",
+            "date": "2026-12-20"
+        },
+        "api_0_12_23": {
+            "level": "vendor-code",
+            "source": "git diff of include/ and Kconfig of esp32-component-dgx from 0.12.22 to 0.12.23, and its CHANGES.md: only include/dgx_tcl_draw.h changed, pictures and charts of Tcl scripts, which the glue does not call",
+            "date": "2026-12-22"
+        },
+        "gc9b72": {
+            "level": "hardware",
+            "covers": ["chips.gc9b72"],
+            "by": "the author of the library, on the bench",
+            "source": "CHANGES.md of DGX, 0.12.22",
+            "notes": "A 2.1-inch module of 360x360 on an ESP32-S3 drew right at 40 and 80 MHz, at 16 and 18 bits and in all eight orientations.",
+            "date": "2026-12-20"
+        },
         "co5300": {
             "level": "hardware",
             "covers": ["chips.co5300"],
@@ -1051,6 +1114,22 @@
         }
     },
     "history": [
+        {
+            "before": "0.12.22",
+            "chips": {
+                "gc9b72": null,
+                "jd9165": {
+                    "init": [
+                        {
+                            "call": "dgx_jd9165_init",
+                            "args": ["{bus}", "{rst}", "{backlight}", "{depth}", "{color}", "DgxDsiTwoFrames"],
+                            "returns": "screen",
+                            "ok": {"not": "NULL"}
+                        }
+                    ]
+                }
+            }
+        },
         {"before": "0.12.9", "chips": {"nv3007": null}},
         {"before": "0.12.7", "chips": {"st7796": null, "axs15231b": null}},
         {"before": "0.12.4", "chips": {"co5300": null}},
@@ -1567,6 +1646,16 @@
         {"before": "0.5.0", "chips": {"jd9165": null}, "transports": {"dsi": null}}
     ],
     "versions": {
+        "0.12.23": {"platforms": {"esp_idf": ">=5.2.0"}},
+        "0.12.22": {"platforms": {"esp_idf": ">=5.2.0"}},
+        "0.12.21": {"platforms": {"esp_idf": ">=5.2.0"}},
+        "0.12.20": {"platforms": {"esp_idf": ">=5.2.0"}},
+        "0.12.19": {"platforms": {"esp_idf": ">=5.2.0"}},
+        "0.12.18": {"platforms": {"esp_idf": ">=5.2.0"}},
+        "0.12.17": {"platforms": {"esp_idf": ">=5.2.0"}},
+        "0.12.16": {"platforms": {"esp_idf": ">=5.2.0"}},
+        "0.12.15": {"platforms": {"esp_idf": ">=5.2.0"}},
+        "0.12.14": {"platforms": {"esp_idf": ">=5.2.0"}},
         "0.12.13": {"platforms": {"esp_idf": ">=5.2.0"}},
         "0.12.12": {"platforms": {"esp_idf": ">=5.2.0"}},
         "0.12.11": {"platforms": {"esp_idf": ">=5.2.0"}},

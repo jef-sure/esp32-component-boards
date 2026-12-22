@@ -110,6 +110,25 @@ struct board_radio_table {
 };
 extern const struct board_radio_table board_radio_table;
 
+/* A line of supply the chip switches, as the enable of a regulator: on before the first part it feeds starts, the lines
+ * in the order of the data of the board, each followed by its wait. */
+struct board_power_line {
+    int                gpio;
+    int                level;    /* the level that turns it on */
+    int                delay_ms; /* the wait after it is on */
+    const char *const *feeds;    /* the parts it feeds, through the lines that take from it as well */
+    int                feeds_count;
+};
+struct board_power_table {
+    const struct board_power_line *lines;
+    int                            count;
+    bool                          *on;
+};
+/* Empty and weak in src/board_power.c: the glue of a board with no line of supply to switch has none. */
+extern const struct board_power_table board_power_table;
+/* Turns on, once, the lines of supply that feed the part; false when a line could not be set. */
+bool board_glue_power_for(const char *part);
+
 /* The Ethernet of the board: the adapter of its library starts the PHY and makes its interface of esp_netif. */
 struct board_ethernet_emac; /* the data of the kind emac, defined by its adapter */
 struct esp_netif_obj;
@@ -190,6 +209,10 @@ struct board_sound_dac;
  * demand. init is the function of the adapter of the output's kind: it sets the hardware up from the field of its
  * kind and calls board_glue_sound_ready.
  */
+/* The enable line of an amplifier on I2S, high for on, as CTRL of an NS4168. */
+struct board_sound_i2s_amp {
+    int pa;
+};
 struct board_sound_entry {
     const char *name;
     uint32_t    rate;
@@ -198,6 +221,7 @@ struct board_sound_entry {
     const struct board_sound_es8311 *es8311;
     const struct board_i2s_bus      *i2s; /* an amplifier on I2S */
     const struct board_sound_dac    *dac;
+    const struct board_sound_i2s_amp *amp; /* the enable line of that amplifier; NULL when it has none */
 };
 struct QueueDefinition; /* the tag of SemaphoreHandle_t of FreeRTOS */
 struct board_sound_stream {

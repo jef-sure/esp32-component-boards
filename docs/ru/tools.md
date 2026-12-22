@@ -100,6 +100,9 @@ python3 tools/board_select.py host --as cyd_s028r --as jc1060p470c ~/myproject  
 `--current` не назвал другую; она же пишется в `current` файла `selection.json`, если он в проекте есть. `--current`
 без плат меняет только `default` и этот `current`. Lock платы, `dependencies.lock.<плата>`,
 начинается с копии `dependencies.lock`. Файл умолчаний или `CMakePresets.json`, которые писал не он, не заменяются.
+`CMakeLists.txt`, в котором только строки, нужные ESP-IDF, заменяется файлом из заготовки, который читает умолчания
+платы; его `project()`, `MINIMAL_BUILD` и комментарии остаются. Файл со своими строками не меняется, и команда говорит,
+что в него добавить. `--again` делает то же самое.
 См. [choosing-a-board.md](choosing-a-board.md).
 
 В проекте, с которым работают в VS Code (у него есть `.vscode/` или команда запущена из VS Code), он записывает в

@@ -97,7 +97,10 @@ project, those it had and those named, each building in `build/<board>`, and `de
 named unless `--current` names another, which goes into the `current` of `selection.json` too when the project has
 one. `--current` alone changes only `default` and that `current`. A board of the project starts its
 lock, `dependencies.lock.<board>`, as a copy of `dependencies.lock`. A file of defaults or a `CMakePresets.json` it did
-not write is not replaced. See [choosing-a-board.md](choosing-a-board.md).
+not write is not replaced. A `CMakeLists.txt` with nothing but the lines ESP-IDF asks for is replaced by that of the
+skeleton, which reads the defaults of the board, and keeps its `project()`, `MINIMAL_BUILD` and comments; one with lines
+of its own is not changed, and the command says what to add. `--again` does the same. See
+[choosing-a-board.md](choosing-a-board.md).
 
 In a project VS Code works on (one with `.vscode/`, or the command run from VS Code) it writes the target of the
 current board for the ESP-IDF extension into `.vscode/settings.json`: `idf.customExtraVars.IDF_TARGET` and

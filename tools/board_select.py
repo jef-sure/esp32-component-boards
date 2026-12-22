@@ -38,7 +38,9 @@ of selection.json, so the editor shows it. ESP-IDF 5 does not read the presets:
     idf.py -B build/<BOARD> -D SDKCONFIG=sdkconfig.<BOARD> -D BOARD=<BOARD> build
 
 Both need a CMakeLists.txt that reads sdkconfig.defaults.${BOARD} when BOARD is given, as the skeleton of the editor
-does. A CMakePresets.json or a file of defaults this command did not write is not touched.
+does. A plain CMakeLists.txt of ESP-IDF, with nothing of its own but the name of the project, is replaced by that of the
+skeleton, which keeps the line project(); one with lines of its own is left alone, and the command says what it lacks.
+A CMakePresets.json or a file of defaults this command did not write is not touched.
 
 Each file begins with the command that made it and the version of the component; when the component changes,
 board_select.py --again PROJECT_DIR makes every such file of the project again the same way, and the presets in their
@@ -369,6 +371,59 @@ def check_host_cmake(project):
                          f"{NEW_HOST_LINE} there, then run this again")
 
 
+# a CMakeLists.txt with nothing but what ESP-IDF asks for, its comments taken out
+PLAIN_CMAKE = re.compile(r"""\s*(?P<minimum>cmake_minimum_required\(\s*VERSION\s+(?P<version>\d+(?:\.\d+)*)[^()]*\))
+                             \s*include\(\s*"?\$ENV\{IDF_PATH\}/tools/cmake/project\.cmake"?\s*\)
+                             \s*(?P<trim>idf_build_set_property\(\s*MINIMAL_BUILD\s+ON\s*\))?
+                             \s*(?P<project>project\(\s*(?P<name>[^\s()]+)[^()]*\))\s*""", re.X | re.I)
+# the comments of the templates and examples of ESP-IDF about those lines
+IDF_COMMENTS = re.compile(r"""\#\s*(The\ following\ (\w+\ )?lines\ of\ boilerplate\ have\ to\ be\ in\ your\ project's
+                                  |(in\ )?(your\ project's\ )?CMakeLists\ in\ this\ exact\ order\ for\ cmake\ to\ work\ correctly
+                                  |"Trim"\ the\ build\..*
+                                  |For\ more\ information\ about\ build\ system\ see
+                                  |https://docs\.espressif\.com/\S*/build-system\.html)\s*""", re.X)
+BOARD_DEFAULTS = "sdkconfig.defaults.${BOARD}"
+
+
+def version_of(text):
+    return tuple(int(part) for part in text.split("."))
+
+
+def board_cmake(text):
+    """A plain CMakeLists.txt made to read the board, as the skeleton does: the lines of the skeleton with the project() of
+    the text, its MINIMAL_BUILD, a newer CMake it asks for and its own comments. None when it has other lines."""
+    lines = text.splitlines()
+    comments = [line for line in lines if line.lstrip().startswith("#")]
+    plain = PLAIN_CMAKE.fullmatch("\n".join(line for line in lines if not line.lstrip().startswith("#")))
+    if not plain:
+        return None
+    made = (ROOT / "editor" / "skeleton" / "CMakeLists.txt").read_text()
+    minimum = re.search(r"^cmake_minimum_required\(VERSION ([\d.]+)\)$", made, re.M)
+    if version_of(plain["version"]) > version_of(minimum[1]):
+        made = made.replace(minimum[0], plain["minimum"])
+    trim = f"# only main and the components it depends on\n{plain['trim']}\n" if plain["trim"] else ""
+    made = made.replace("project(@NAME@)", trim + plain["project"]).replace("@TITLE@", plain["name"])
+    own = [line for line in comments if not IDF_COMMENTS.fullmatch(line.strip())]
+    return "".join(f"{line}\n" for line in own) + made
+
+
+def read_board_in_cmake(project):
+    """The CMakeLists.txt of the project reads the defaults of the board: a plain one is made to. Without it the preset
+    names a board the configuration never chooses. The files written: that one or none."""
+    cmake = project / "CMakeLists.txt"
+    text = cmake.read_text(encoding="utf-8", errors="surrogateescape")
+    if BOARD_DEFAULTS in text:
+        return []
+    made = board_cmake(text)
+    if made is None:
+        print(f"{cmake}: not changed, it has lines of its own. It does not read {BOARD_DEFAULTS}, so a build with a board stops: "
+              f"add the lines of {ROOT / 'editor' / 'skeleton' / 'CMakeLists.txt'}, all but project(), around its own")
+        return []
+    cmake.write_text(made, encoding="utf-8", errors="surrogateescape")
+    print(f"{cmake}: it reads the defaults of the board now, as the skeleton of the component does; its project() is kept")
+    return [cmake]
+
+
 def title_of(board, project=None):
     """The title of a board in the lists of presets; a board of the program is named for the program, so it is not taken
     for the board it is made of."""
@@ -453,7 +508,7 @@ def again(parser, project):
         boards, current = order_of(project, list(targets), renamed=renamed)
         command = "board_select.py --again ."  # the same wherever the project lies
         (project / PRESETS).write_text(presets_text(project, boards, [targets[board] for board in boards], current, command, current))
-        presets = [project / PRESETS, *current_taken(project, current)]
+        presets = [project / PRESETS, *current_taken(project, current), *read_board_in_cmake(project)]
         print(f"{project / PRESETS}: a preset for each, and default for the current one, {current}")
         seed_locks(project, boards)
         move_sdkconfig(project, boards, renamed)
@@ -855,7 +910,7 @@ def main():
     current = args.current or boards[0]
     command = "board_select.py --again ."
     (project / PRESETS).write_text(presets_text(project, every, [target_of(project / f"sdkconfig.defaults.{board}") for board in every], current, command, current))
-    project_writer.keep_ours(project, [*texts, *radios, project / PRESETS, *current_taken(project, current)])
+    project_writer.keep_ours(project, [*texts, *radios, project / PRESETS, *current_taken(project, current), *read_board_in_cmake(project)])
     seed_locks(project, every)
     move_sdkconfig(project, every)
     vscode_env.current(project, current, target_of(project / f"sdkconfig.defaults.{current}"))

@@ -22,9 +22,11 @@ dependencies:
     version: <a commit>
 ```
 
-In `CMakeLists.txt`, before `project.cmake` is included, read the defaults of the
-board the preset names before the project's own, and give each board its own lock
-of the components beside the project:
+`CMakeLists.txt` has to read the defaults of the board the preset names before the project's own, before
+`project.cmake` is included, and give each board its own lock of the components beside the project. When the file is
+the plain one of ESP-IDF, `cmake_minimum_required()`, the `include()` of `project.cmake` and `project()`, with
+`MINIMAL_BUILD` or not, `board_select.py` below replaces it by one that does and keeps its `project()`. A file with
+lines of its own is not changed, the command says so, and these lines are added by hand:
 
 ```cmake
 cmake_minimum_required(VERSION 3.22)

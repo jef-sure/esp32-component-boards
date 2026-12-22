@@ -9,6 +9,10 @@
   makers says so.
 - A new version of a board already in the catalog that differs in hardware is a board of its own, with the version in
   its name, and shares the rest by `extends`: [docs/en/adding-a-board.md](docs/en/adding-a-board.md).
+- `board_select.py` makes a plain `CMakeLists.txt` of ESP-IDF read the defaults of the board: it takes the one of the
+  skeleton and keeps the project's `project()`, `MINIMAL_BUILD` and comments. A file with lines of its own is not
+  changed, and the command says what to add. Before, it wrote the presets and said nothing, and the build stopped with
+  "the board … was asked for, but the configuration chose none". `board_select.py --again .` mends such a project.
 
 ## 0.2.9 (2026-12-08)
 

@@ -21,7 +21,8 @@ Checks of the data format. Needs jsonschema and node: the Python of ESP-IDF has 
 11. take_report.py takes a price and a shop from an issue, and every offer names a shop of catalog/shops.json;
 12. board_select.py writes for one board what it writes for several, a preset for each board in the order named and default
    for the current one; a board named again becomes current, --current changes only default, --again makes them again by
-   selection.json, and a CMakePresets.json or a file of defaults of another is left alone;
+   selection.json, and a CMakePresets.json or a file of defaults of another is left alone; a plain CMakeLists.txt of
+   ESP-IDF is made to read the board, one with lines of its own is left alone;
 13. the lines of CMake that read the defaults of the board and its lock are the same in editor/skeleton/, the examples and
    choosing-a-board.md, the program of getting started is examples/hello/main/main.c, and examples/hello, which the
    registry hands out, is the skeleton filled for the registry; --fix writes it so;
@@ -412,6 +413,48 @@ def presets_wrong():
         if presets("name", "BOARD") != [("default", "host_cyd_s028r"), ("cyd_s028r", "cyd_s028r"), ("host_cyd_s028r", "host_cyd_s028r")]:
             wrong.append(f"host --as cyd_s028r made the presets {presets('name', 'BOARD')}")
     print(f"presets: {'0 wrong' if not wrong else '; '.join(wrong)}")
+    return len(wrong)
+
+
+def cmake_wrong():
+    """board_select.py makes a plain CMakeLists.txt of ESP-IDF read the board, as the skeleton does, and leaves one with
+    lines of its own, or one that reads the board, alone."""
+    include = "include($ENV{IDF_PATH}/tools/cmake/project.cmake)\n"
+    skeleton = (ROOT / "editor" / "skeleton" / "CMakeLists.txt").read_text()
+    made = skeleton.replace("@NAME@", "clock").replace("@TITLE@", "clock")
+    trim = "idf_build_set_property(MINIMAL_BUILD ON)\n"
+    template = ("# The following lines of boilerplate have to be in your project's\n"
+                "# CMakeLists in this exact order for cmake to work correctly\ncmake_minimum_required(VERSION 3.22)\n\n")
+    plain = f"cmake_minimum_required(VERSION 3.16)\n\n{include}project(clock)\n"
+    cases = {  # what lies there: what it becomes, None when it is left alone
+        "plain": (plain, made),
+        "the template of ESP-IDF": (template + include + "project(clock)\n", made),
+        "MINIMAL_BUILD": (template + include + '# "Trim" the build. Include the minimal set of components, main, and anything it depends on.\n' + trim + "project(clock)\n",
+                          made.replace("project(clock)", f"# only main and the components it depends on\n{trim}project(clock)")),
+        "its own comment": (f"# SPDX-License-Identifier: MIT\n{plain}", f"# SPDX-License-Identifier: MIT\n{made}"),
+        "a version": (plain.replace("project(clock)", "project(clock VERSION 1.2 LANGUAGES C CXX)"), made.replace("project(clock)", "project(clock VERSION 1.2 LANGUAGES C CXX)")),
+        "a newer CMake": (plain.replace("3.16", "3.30"), made.replace("VERSION 3.22", "VERSION 3.30")),
+        "a line of its own": (plain.replace("include(", "set(EXTRA_COMPONENT_DIRS ../parts)\ninclude("), None),
+        "a line after project()": (f"{plain}target_compile_options(app PRIVATE -Wall)\n", None),
+        "the skeleton": (made, None),
+    }
+    wrong = []
+    for what, (text, expected) in cases.items():
+        with tempfile.TemporaryDirectory() as folder:
+            cmake = pathlib.Path(folder) / "CMakeLists.txt"
+            cmake.write_text(text)
+            for words in (["cyd_s028r", folder], ["--again", folder]):
+                done = subprocess.run([sys.executable, str(ROOT / "tools" / "board_select.py"), *words], capture_output=True, text=True)
+                if done.returncode or cmake.read_text() != (expected or text):
+                    wrong.append(f"{what}, {words[0]}: exit {done.returncode}, " + ("not left alone" if expected is None else "not made as the skeleton"))
+                if ("it has lines of its own" in done.stdout) != (expected is None and text != made):
+                    wrong.append(f"{what}, {words[0]}: the command says {done.stdout.strip()}")
+            # a project whose boards were chosen before gets it from --again
+            cmake.write_text(text)
+            subprocess.run([sys.executable, str(ROOT / "tools" / "board_select.py"), "--again", folder], capture_output=True)
+            if cmake.read_text() != (expected or text):
+                wrong.append(f"{what}: --again made something else than the first choice")
+    print(f"CMakeLists.txt: {'0 wrong' if not wrong else '; '.join(wrong)}")
     return len(wrong)
 
 
@@ -1203,6 +1246,7 @@ def main():
     failed += reports_refused()
     failed += goods_wrong()
     failed += presets_wrong()
+    failed += cmake_wrong()
     failed += host_sizes_wrong()
     failed += taken_back_wrong()
     failed += package_wrong()

@@ -29,9 +29,9 @@ this way was built and runs on the Guition JC1060P470C and the JC8012P4A1C, with
    The rule that brought the touch driver of one board goes away: the component brings the parts of the board chosen.
    What the program calls itself stays, as `jef-sure/dgx-di` for the gestures of the clock.
 
-2. The top `CMakeLists.txt` gets the lines of [choosing-a-board.md](choosing-a-board.md#a-new-project) before
-   `project.cmake` and the lock of each board after it. A line of its own goes after them, as the clock's list of
-   defaults for ESP-IDF 5:
+2. A plain top `CMakeLists.txt` is replaced by `board_select.py` in step 3. One with lines of its own gets the lines
+   of [choosing-a-board.md](choosing-a-board.md#a-new-project) before `project.cmake` and the lock of each board after
+   it. A line of its own goes after them, as the clock's list of defaults for ESP-IDF 5:
 
    ```cmake
    include($ENV{IDF_PATH}/tools/cmake/version.cmake)

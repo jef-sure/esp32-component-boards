@@ -19,6 +19,7 @@
     "boards/esp32_s3_zero/board.json",
     "boards/esp32_wrover_dev/board.json",
     "boards/esp32s3_devkit/board.json",
+    "boards/jc1060f570c/board.json",
     "boards/jc1060p470c/board.json",
     "boards/jc3248w535/board.json",
     "boards/jc4827w543c/board.json",

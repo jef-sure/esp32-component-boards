@@ -169,6 +169,7 @@ python3 managed_components/jef-sure__boards/tools/boards_mcp.py --install
 | Waveshare ESP32-S3-Zero | ESP32-S3 | нет | нет | нет | да | — |
 | ESP32-WROVER-DEV | ESP32 | нет | нет | нет | да | — |
 | ESP32-S3 DevKit, 16 MB, 8 MB PSRAM | ESP32-S3 | нет | нет | нет | да | кнопка |
+| Guition JC1060F570C | ESP32-S31 | 1024x600 JD9165, RGB, 155.01x86.72 mm | GT911 | ES8389 | да | дисплей, тач, звук |
 | Guition JC1060P470C | ESP32-P4 | 1024x600 JD9165, MIPI-DSI, 154x86 mm | GT911 | ES8311 | да | дисплей, тач; только запуск: звук |
 | Guition JC3248W535 | ESP32-S3 | 320x480 AXS15231B, QSPI, 49x73.4 mm | AXS15231B | усилитель I2S | да | дисплей, тач, звук |
 | Guition JC4827W543C | ESP32-S3 | 480x272 NV3041A, QSPI, 95x54 mm | GT911 | усилитель I2S | да | дисплей, тач; только запуск: звук |

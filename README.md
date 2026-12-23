@@ -174,6 +174,7 @@ version of each range and the newest of each older line, see [versions](docs/en/
 | Waveshare ESP32-S3-Zero | ESP32-S3 | none | none | none | yes | — |
 | ESP32-WROVER-DEV | ESP32 | none | none | none | yes | — |
 | ESP32-S3 DevKit, 16 MB, 8 MB PSRAM | ESP32-S3 | none | none | none | yes | button |
+| Guition JC1060F570C | ESP32-S31 | 1024x600 JD9165, RGB, 155.01x86.72 mm | GT911 | ES8389 | yes | display, touch, sound |
 | Guition JC1060P470C | ESP32-P4 | 1024x600 JD9165, MIPI-DSI, 154x86 mm | GT911 | ES8311 | yes | display, touch; only started: sound |
 | Guition JC3248W535 | ESP32-S3 | 320x480 AXS15231B, QSPI, 49x73.4 mm | AXS15231B | I2S amplifier | yes | display, touch, sound |
 | Guition JC4827W543C | ESP32-S3 | 480x272 NV3041A, QSPI, 95x54 mm | GT911 | I2S amplifier | yes | display, touch; only started: sound |

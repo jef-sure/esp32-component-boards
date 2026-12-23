@@ -41,6 +41,14 @@
 - A chip on two buses is one record: of the `init` of a display the glue takes the one whose `for` is the kind of its
   bus, and such an `init` may name its own `header`, `select` and `supports`. The JD9165 starts on MIPI-DSI as before
   and, from DGX 0.12.24, on parallel RGB as `dgx_rgb_panel_jc1060f570`, at 16 bits only.
+- New board: the Guition JC1060F570C, `jc1060f570c`: a 7-inch 1024x600 JD9165 on parallel RGB, a GT911 touch, an
+  ES8389 codec with an NS4150 amplifier, Ethernet by an IP101, RS-485, an RX8025T clock, an SD slot and an IP5306
+  charger, on an ESP32-S31-WROOM-1. Its pins are those of Guition's schematic. `examples/hello_board` ran on it with
+  ESP-IDF 6.1 and DGX 0.12.24: the picture upright at a pixel clock of 44 MHz, the sound at 48000 Hz, the touch
+  calibrated.
+- A GT911 with its reset on a GPIO and its INT on none is reset by the adapter, which waits 60 ms before the driver
+  reads it. esp_lcd_touch_gt911 reads it 10 ms after its own reset in that wiring, and the GT911 of the JC1060F570C
+  did not answer then. The Sunton ESP32-8048S070C is wired so too.
 
 ## 0.2.9 (2026-12-08)
 

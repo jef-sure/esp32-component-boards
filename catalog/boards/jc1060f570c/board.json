@@ -1,0 +1,326 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "board",
+    "name": "jc1060f570c",
+    "title": "Guition JC1060F570C",
+    "maker": "guition",
+    "part": "JC1060F570C",
+    "revision": "V1.0",
+    "description": "7-inch 1024x600 JD9165 on 16-bit RGB, GT911 touch, ES8389 sound, Ethernet, RS-485: an ESP32-S31 module",
+    "notes": [
+        "The board described is the JC1060F570C_I_W_Y, with the case and the Ethernet port.",
+        "The frame buffers of the display lie in PSRAM, and the GDMA of the ESP32-S31 reads them from there itself: the display may be made on either core. ESP-IDF 6.1 builds for the chip as a preview target: idf.py --preview set-target esp32s31."
+    ],
+    "mcu": {
+        "target": "esp32s31",
+        "part": "ESP32-S31-WROOM-1",
+        "flash_mb": 16,
+        "psram_mb": 16,
+        "notes": "The module U3 is an ESP32-S31-WROOM-1 by the schematic; the chip measured is of revision 0.0."
+    },
+    "images": {
+        "front": {
+            "file": "front.webp",
+            "source": "a photo by Anton of his board, 2026-12-23, straightened, reflections on the glass and the bezel removed, turned with the top of the picture up",
+            "shows": "front"
+        },
+        "back": {
+            "file": "back.webp",
+            "source": "a photo by Anton of his board, 2026-12-23, straightened, turned with the top of the picture up",
+            "shows": "back"
+        }
+    },
+    "checked": {
+        "pins": {
+            "level": "schematic",
+            "source": "JC1060F570C_I_W_Y-V1.0.pdf, 5-Schematic of the vendor archive JC1060F570C_I_W_Y.zip",
+            "date": "2026-12-22"
+        },
+        "chip": {
+            "level": "hardware",
+            "covers": ["mcu.target", "mcu.flash_mb"],
+            "by": "esptool, flash-id",
+            "unit": "MAC 1c:29:04:d3:1a:a2",
+            "date": "2026-12-22",
+            "notes": "ESP32-S31 revision v0.0; flash maker 0x46, device 0x4018, 16 MB."
+        },
+        "psram": {
+            "level": "hardware",
+            "covers": ["mcu.psram_mb"],
+            "by": "the boot log of a program built with ESP-IDF 6.1",
+            "unit": "MAC 1c:29:04:d3:1a:a2",
+            "date": "2026-12-22",
+            "notes": "16 MB of PSRAM found."
+        },
+        "glass": {
+            "level": "vendor-docs",
+            "covers": ["devices.lcd.chip", "devices.lcd.config.panel"],
+            "source": "JC1060F570C_I_W_Y Specifications-EN.pdf of the vendor archive: driver IC JD9165, 16-bit RGB, 1024 x 600, active area 155.01 x 86.72 mm",
+            "date": "2026-12-22"
+        },
+        "pixel_clock": {
+            "level": "hardware",
+            "covers": ["buses.rgb.rgb0", "devices.lcd"],
+            "by": "the author of DGX, on the bench",
+            "source": "CHANGES.md and docs/rgb-display-en.md of DGX 0.12.24, \"The ESP32-S31\"",
+            "date": "2026-12-22",
+            "notes": "The pins of this data and 44 MHz with two frame buffers: 51 frames a second, no frame short of data while both cores work in PSRAM, Wi-Fi scans and the flash is written. The demo of the maker runs 34 MHz."
+        },
+        "i2c": {
+            "level": "hardware",
+            "covers": ["buses.i2c.i2c0", "devices.sound", "devices.touch", "devices.rtc"],
+            "by": "a scan of the bus on GPIO 2 and 3",
+            "unit": "MAC 1c:29:04:d3:1a:a2",
+            "date": "2026-12-22",
+            "notes": "0x10 the ES8389, 0x14 and 0x5D the GT911, 0x32 the RX8025T."
+        },
+        "touch_reset": {
+            "level": "hardware",
+            "covers": ["devices.touch.pins"],
+            "by": "GPIO 60 held low on the board",
+            "unit": "MAC 1c:29:04:d3:1a:a2",
+            "date": "2026-12-22",
+            "notes": "With GPIO 60 low the GT911 does not answer on the bus."
+        },
+        "phy": {
+            "level": "hardware",
+            "covers": ["devices.ethernet"],
+            "by": "MDIO read by bit-bang, MDC 53, MDIO 10, the PHY out of reset by GPIO 17",
+            "unit": "MAC 1c:29:04:d3:1a:a2",
+            "date": "2026-12-22",
+            "notes": "A PHY answers at address 1 with the id 0243 0c54, the IP101's, as on the JC1060P470C."
+        },
+        "sound": {
+            "level": "hardware",
+            "covers": ["devices.sound", "buses.i2s.i2s0"],
+            "by": "examples/hello_board with the sound of this data, a speaker on CN1; Anton heard it",
+            "unit": "MAC 1c:29:04:d3:1a:a2",
+            "date": "2026-12-23",
+            "notes": "A clean tone at 48000 Hz with I2S clocked from APLL; the default clock source gave hiss and clicks."
+        },
+        "picture": {
+            "level": "hardware",
+            "covers": ["devices.lcd", "images"],
+            "by": "Anton, examples/hello_board with DGX 0.12.24",
+            "unit": "MAC 1c:29:04:d3:1a:a2",
+            "date": "2026-12-23",
+            "notes": "The white field with the blue bar at the top: the picture is the right way up. The log: 1024x600 at 44 MHz, 2 frame buffers, sent from PSRAM. The top of the picture is the long edge of the case with the two side buttons."
+        },
+        "touch": {
+            "level": "hardware",
+            "covers": ["devices.touch"],
+            "by": "dgx_di_calibrate_measure of DGX-DI 0.2.2, 3 rounds by Anton",
+            "unit": "MAC 1c:29:04:d3:1a:a2",
+            "date": "2026-12-23",
+            "notes": "The GT911 answers with id 911 when the reset of the adapter is followed by 60 ms; 10 ms, as the driver waits with no INT, was not enough. The panel lies as the display does; touches 11.1 pixels off on average without the calibration, 3.0 with it."
+        }
+    },
+    "buses": {
+        "rgb": {
+            "rgb0": {
+                "pclk": 40,
+                "hsync": 44,
+                "vsync": 45,
+                "de": 43,
+                "data": [36, 37, 38, 39, 46, 7, 35, 48, 49, 50, 51, 4, 5, 0, 1, 6],
+                "hz": 44000000
+            }
+        },
+        "i2c": {"i2c0": {"sda": 2, "scl": 3}},
+        "i2s": {"i2s0": {"mclk": "nc", "bclk": 54, "ws": 47, "dout": 56, "din": 16}},
+        "rmii": {
+            "rmii0": {
+                "txd0": 8,
+                "txd1": 9,
+                "txen": 12,
+                "rxd0": 19,
+                "rxd1": 18,
+                "crs_dv": 15,
+                "ref_clk": 13,
+                "mdc": 53,
+                "mdio": 10
+            }
+        },
+        "uart": {"uart0": {"tx": 58, "rx": 59}, "uart1": {"tx": 14, "rx": 11}},
+        "sdmmc": {"sdmmc0": {"clk": 24, "cmd": 25, "d0": 20, "d1": 21, "d2": 22, "d3": 23}}
+    },
+    "power": [
+        {"name": "USB", "source": "usb", "mv": 5000, "plug": "usb_c", "why": "USB2 and USB3, type C."},
+        {"name": "VIN", "source": "vin", "why": "Contact 1 of CN2."},
+        {
+            "name": "5V",
+            "from": ["USB", {"name": "VIN", "through": "q_vin"}],
+            "feeds": ["rs485"],
+            "why": "The net USB5V_IN, on J4 and J5."
+        },
+        {"name": "BAT+", "source": "battery", "why": "CN4."},
+        {
+            "name": "VOUT-BAT",
+            "from": ["5V", "BAT+"],
+            "through": "charger",
+            "regulator": "charger",
+            "mv": 5000,
+            "feeds": ["amplifier"]
+        },
+        {
+            "name": "LEDA",
+            "from": "VOUT-BAT",
+            "through": "led_driver",
+            "regulator": "boost",
+            "feeds": ["lcd"],
+            "why": "EN of IC1 is LCD_PWM, the backlight line of the display on GPIO52, held low by R72."
+        },
+        {"name": "VCC5V", "from": "VOUT-BAT", "through": "fuse"},
+        {
+            "name": "3V3",
+            "from": "VCC5V",
+            "through": "reg_3v3",
+            "regulator": "buck",
+            "mv": 3300,
+            "feeds": ["mcu", "lcd", "touch", "sound", "ethernet"],
+            "why": "The nets VCC3V3, ESP_3V3 and VDDA are one. The nets Codec_3V3 and PHY_3V3 hang on it through 0 ohm."
+        },
+        {
+            "name": "TF_VCC",
+            "from": "3V3",
+            "through": "q_sd",
+            "feeds": ["sd"],
+            "why": "R10 to the gate of Q1 is marked NC and R13 holds the gate low, so Q1 stays on and no GPIO switches the card."
+        },
+        {"name": "VBAT", "source": "battery", "why": "BT1, room for a CR1220 cell."},
+        {"name": "VRTC", "from": ["3V3", "VBAT"], "through": "d_rtc", "feeds": ["rtc"]}
+    ],
+    "connectors": {
+        "CN1": {"type": "speaker, 2 pins", "aka": ["MX1.25 2P"], "of": "mx_1_25", "pins": ["SPEAKER_P", "SPEAKER_N"]},
+        "CN2": {"type": "UART0, 4 pins", "aka": ["MX1.25 4P"], "of": "mx_1_25", "pins": ["VIN", 58, 59, "GND"]},
+        "CN3": {"type": "I2C, 4 pins", "aka": ["SH1.0 4P"], "of": "sh_1_0", "pins": ["GND", "3V3", 3, 2]},
+        "CN4": {"type": "battery, 2 pins", "aka": ["MX1.25 2P"], "of": "mx_1_25", "pins": ["BAT+", "BAT-"]},
+        "J4": {"type": "RS-485, 4 pins", "aka": ["MX1.25 4P"], "of": "mx_1_25", "pins": ["5V", "A", "B", "GND"]},
+        "J5": {"type": "UART1, 4 pins", "aka": ["MX1.25 4P"], "of": "mx_1_25", "pins": ["5V", 14, 11, "GND"]},
+        "RJ1": {"type": "RJ45", "pins": ["TX+", "TX-", "RX+", "RX-"]},
+        "USB2": {
+            "type": "high speed: the USB OTG of the chip",
+            "of": "usb_c",
+            "pins": ["5V", "USB1P1_N", "USB1P1_P", "GND"]
+        },
+        "USB3": {"type": "full speed: the USB Serial/JTAG of the chip", "of": "usb_c", "pins": ["5V", 33, 34, "GND"]}
+    },
+    "devices": {
+        "lcd": {
+            "chip": "jd9165",
+            "on": {"rgb.rgb0": {}},
+            "pins": {"rst": "nc", "backlight": {"gpio": 52, "active": "high"}},
+            "config": {
+                "primary": true,
+                "panel": {"width": 1024, "height": 600, "mm_w": 155.01, "mm_h": 86.72},
+                "depth_bits": 16
+            },
+            "controls": {"orientation": {"start": {"x": "left-right", "y": "top-bottom", "swap": false}}},
+            "notes": "On FPC1, 50 pins. B0 to B2, G0, G1 and R0 to R2 are not wired: 16 lines of RGB565. The panel is reset with the chip, by no GPIO. The timing is that of dgx_rgb_panel_jc1060f570 of DGX, from the demo of the maker."
+        },
+        "touch": {
+            "chip": "gt911",
+            "on": {"i2c.i2c0": {}},
+            "pins": {"rst": 60},
+            "config": {
+                "over": "lcd",
+                "x_max": 1023,
+                "y_max": 599,
+                "calibrations": [
+                    {
+                        "rule": "the newest",
+                        "measured_with": {"esp-idf/jef-sure/dgx-di": "0.2.2"},
+                        "notes": "The places are the medians of the touches in the log.",
+                        "x_max": 1023,
+                        "y_max": 599,
+                        "width": 1024,
+                        "height": 600,
+                        "left_up": {"meant": [48, 48], "device": [57, 60]},
+                        "right_up": {"meant": [975, 48], "device": [965, 75]},
+                        "left_down": {"meant": [48, 551], "device": [55, 546]},
+                        "right_down": {"meant": [975, 551], "device": [964, 558]},
+                        "up": {"meant": [512, 48], "device": [513, 60]},
+                        "down": {"meant": [512, 551], "device": [515, 550]},
+                        "left": {"meant": [48, 300], "device": [53, 303]},
+                        "right": {"meant": [975, 300], "device": [964, 309]},
+                        "middle": {"meant": [512, 300], "device": [509, 312]},
+                        "libraries": {
+                            "esp-idf/jef-sure/dgx-di": {
+                                "rounds": 3,
+                                "blink_ms": 0,
+                                "gap_ms": 0,
+                                "off_tenths": 111,
+                                "worst_tenths": 270,
+                                "left_tenths": 30,
+                                "left_worst_tenths": 50
+                            }
+                        }
+                    }
+                ]
+            },
+            "notes": "On a 6-pin FPC: SDA GPIO2 and SCL GPIO3 with 2K2 to 3.3 V, RST GPIO60. INT is tied to ground by R44, 0 ohm: no GPIO reads it, and the address is not chosen at reset, so both are tried."
+        },
+        "sound": {
+            "chip": "es8389",
+            "part": "ES8389",
+            "on": {"i2c.i2c0": {}, "i2s.i2s0": {}},
+            "pins": {"pa": 42},
+            "config": {"sample_rate": 48000, "pa_voltage": 5, "codec_dac_voltage": 3.3, "clock": "bclk"},
+            "controls": {"volume": {"start": 25}},
+            "notes": [
+                "The codec takes its clock from BCLK: R1, 0 ohm, ties the MCLK line, GPIO55, to DSDIN, GPIO56. With no MCLK the ES8389 has coefficients for 48000 Hz, not 22050.",
+                "ROUTP and ROUTN go to the NS4150 U2, whose STD is PA_CTRL on GPIO42, held low by R19; the speaker goes on CN1.",
+                "MIC1 and MIC2, MSM381A3729H9CP, are on the inputs of the codec: ASDOUT comes in on GPIO16 through R17. Only the output is set up."
+            ]
+        },
+        "boot": {"class": "button", "pins": {"in": {"gpio": 61, "active": "low"}}},
+        "ethernet": {
+            "chip": "ip101",
+            "ref": "U4",
+            "part": "IP101",
+            "on": {"rmii.rmii0": {}},
+            "pins": {"rst": 17},
+            "config": {"ref_clk": "from the PHY", "phy_address": 1},
+            "controls": {"enabled": {"how": "driver", "values": ["off", "on"], "start": "off", "read": "none"}},
+            "notes": "The schematic names no part for U4; its pins and its id over MDIO, 0243 0c54, are those of the IP101. 25 MHz crystal; its 50 MHz output feeds the RMII clock on GPIO13. The RMII lines are the IOMUX pins of the ESP32-S31 in ESP-IDF 6.1."
+        },
+        "rs485": {
+            "class": "network",
+            "ref": "U8",
+            "part": "MAX485",
+            "on": {"uart.uart1": {}},
+            "config": {"transceiver": "MAX485", "direction": "auto"},
+            "notes": "U7, a 74LVC1G132, and Q3 make the direction from TX1: no GPIO sets it. J5 brings UART1 out beside it, on the same lines. U8 runs from USB5V_IN, and its RO reaches GPIO11 through R70, 0 ohm."
+        },
+        "rtc": {
+            "chip": "rx8025t",
+            "ref": "U9",
+            "part": "RX8025T-UC",
+            "on": {"i2c.i2c0": {}},
+            "notes": "BT1 has room for a CR1220 backup cell. INT# goes to 3.3 V through R86, to no GPIO."
+        },
+        "sd": {
+            "class": "storage",
+            "ref": "J1",
+            "on": {"sdmmc.sdmmc0": {}},
+            "config": {"media": "microsd"},
+            "notes": "Slot 0 of the SDMMC host on its IOMUX pins."
+        },
+        "battery": {
+            "class": "battery_adc",
+            "pins": {"in": 57},
+            "config": {"divider": {"top_ohm": 100000, "bottom_ohm": 68000}},
+            "notes": "BAT+ through R52 and R57 to ADC, GPIO57 through R55, 0 ohm: channel 7 of ADC2. The charger is an IP5306, with no line to the chip."
+        },
+        "s31_module": {"class": "other", "ref": "U3", "maker": "espressif", "part": "ESP32-S31-WROOM-1"},
+        "charger": {"class": "other", "ref": "U5", "maker": "injoinic", "part": "IP5306"},
+        "reg_3v3": {"class": "other", "ref": "AP1", "maker": "ti", "part": "TLV62569"},
+        "fuse": {"class": "other", "ref": "R22", "notes": "Drawn as a resistor with the value 1A."},
+        "led_driver": {"class": "other", "ref": "IC1", "part": "MP3202"},
+        "amplifier": {"class": "other", "ref": "U2", "part": "NS4150"},
+        "q_vin": {"class": "other", "ref": "Q2", "part": "AO3401"},
+        "q_sd": {"class": "other", "ref": "Q1", "part": "AO3401"},
+        "d_rtc": {"class": "other", "ref": "D12", "part": "BAT54C"}
+    }
+}

@@ -1,0 +1,15 @@
+# The Guition JC1060F570C (7-inch, ESP32-S31): what its chip, its memory and its display need, read before the
+# program's own defaults. The first two lines are the choice of the board: the chip, and the board in the menu of the
+# configuration. The DGX driver its panel needs (RGB) comes with that choice.
+CONFIG_IDF_TARGET="esp32s31"
+CONFIG_BOARD_SELECT_JC1060F570C=y
+
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+
+# 16 MB of octal PSRAM: the two frame buffers of the display, 1.2 MB each, lie there
+CONFIG_SPIRAM=y
+
+# The code and the constants of the program run from PSRAM: without it every write to the flash (NVS, which Wi-Fi
+# writes too, an update) turns the cache off. DGX measured the display at 44 MHz with it; a program that never writes
+# to the flash may turn it off.
+CONFIG_SPIRAM_XIP_FROM_PSRAM=y

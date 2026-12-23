@@ -12,7 +12,7 @@
         {"via": "registry"},
         {"via": "git", "url": "https://github.com/jef-sure/esp32-component-dgx.git", "ref": "{version}"}
     ],
-    "described": "0.12.23",
+    "described": "0.12.24",
     "description": "Graphics on displays of SPI, QSPI, 8-bit parallel, parallel RGB, MIPI-DSI and I2C, with its own panel drivers.",
     "values": {
         "color_order": {"rgb": "DgxScreenRGB", "bgr": "DgxScreenBGR"},
@@ -273,7 +273,7 @@
         },
         "jd9165": {
             "header": "drivers/jd9165.h",
-            "on": ["dsi"],
+            "on": ["dsi", "rgb"],
             "select": ["DGX_ENABLE_JD9165"],
             "init": [
                 {
@@ -296,6 +296,16 @@
                     "returns": "screen",
                     "ok": {"not": "NULL"},
                     "for": "upside_down"
+                },
+                {
+                    "call": "dgx_rgb_panel_init",
+                    "args": ["{bus}", "{panel}", "{rst}", "{backlight}", "{depth}", "{color}", "DgxRgbTwoFrames"],
+                    "returns": "screen",
+                    "ok": {"not": "NULL"},
+                    "for": "rgb",
+                    "header": "drivers/rgb_panel.h",
+                    "select": ["DGX_ENABLE_RGB"],
+                    "supports": {"depth_bits": [16]}
                 }
             ],
             "supports": {"depth_bits": [16, 24]},
@@ -307,7 +317,15 @@
                 }
             },
             "setup": [{"control": "orientation"}],
-            "adapter": {"kind": "panel"}
+            "adapter": {"kind": "panel"},
+            "panels": [
+                {
+                    "width": 1024,
+                    "height": 600,
+                    "value": "&dgx_rgb_panel_jc1060f570",
+                    "notes": "the 7-inch RGB panel of the Guition JC1060F570C, with the timing of the demo of its maker; its sheet asks for a pixel clock of 41.4 to 67.2 MHz. The init on MIPI-DSI takes no panel: its driver is for 1024x600"
+                }
+            ]
         },
         "jd9365": {
             "header": "drivers/jd9365.h",
@@ -1111,9 +1129,54 @@
             "source": "CHANGES.md of DGX, 0.12.9",
             "notes": "On a 2.79-inch module of 142x428.",
             "date": "2026-11-26"
+        },
+        "api_0_12_24": {
+            "level": "vendor-code",
+            "source": "git diff of include/ and Kconfig of esp32-component-dgx from 0.12.23 to 0.12.24, and its CHANGES.md: dgx_rgb_panel_jc1060f570 added to include/drivers/rgb_panel.h, the RGB bus on the ESP32-S31 and its counter of underruns added, romfs and Tcl headers changed, no Kconfig option added or removed; no call or name the record used before changed",
+            "date": "2026-12-23"
+        },
+        "jd9165_rgb": {
+            "level": "hardware",
+            "covers": ["chips.jd9165"],
+            "by": "the author of the library, on the bench",
+            "source": "CHANGES.md and docs/rgb-display-en.md of DGX 0.12.24",
+            "notes": "On the Guition JC1060F570C, an ESP32-S31, with two frame buffers: the bus holds 44 MHz, 51 frames a second, with no frame short of data while both cores work in PSRAM.",
+            "date": "2026-12-22"
         }
     },
     "history": [
+        {
+            "before": "0.12.24",
+            "chips": {
+                "jd9165": {
+                    "on": ["dsi"],
+                    "init": [
+                        {
+                            "call": "dgx_jd9165_init",
+                            "args": ["{bus}", "{rst}", "{backlight}", "{depth}", "{color}", "DgxDsiTwoFrames"],
+                            "returns": "screen",
+                            "ok": {"not": "NULL"}
+                        },
+                        {
+                            "call": "dgx_jd9165_init_with",
+                            "args": [
+                                "{bus}",
+                                "{rst}",
+                                "{backlight}",
+                                "{depth}",
+                                "{color}",
+                                "DgxDsiTwoFrames",
+                                "&(const dgx_jd9165_options_t){.upside_down = true}"
+                            ],
+                            "returns": "screen",
+                            "ok": {"not": "NULL"},
+                            "for": "upside_down"
+                        }
+                    ],
+                    "panels": null
+                }
+            }
+        },
         {
             "before": "0.12.22",
             "chips": {
@@ -1646,6 +1709,7 @@
         {"before": "0.5.0", "chips": {"jd9165": null}, "transports": {"dsi": null}}
     ],
     "versions": {
+        "0.12.24": {"platforms": {"esp_idf": ">=5.2.0"}},
         "0.12.23": {"platforms": {"esp_idf": ">=5.2.0"}},
         "0.12.22": {"platforms": {"esp_idf": ">=5.2.0"}},
         "0.12.21": {"platforms": {"esp_idf": ">=5.2.0"}},

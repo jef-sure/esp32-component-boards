@@ -156,8 +156,15 @@ function kitSolver({ catalog, loader, questions, roles = [], libraries = { all: 
     MEASURES.pixels_long = { of: (device) => sidesOf(device)?.[1] ?? null, short: (asked) => t('the long side of the display has fewer than {0} pixels', asked),
         unknown: 'the pixels of the display are not in the data' };
 
-    // the depths of color the driver of a display takes; a block taken from a board shows the depth its data starts it with
-    MEASURES.depth_bits = { of: (device) => device.libraries?.[device.library]?.supports?.depth_bits ?? null, fits: (depths, asked) => depths.includes(Number(asked)),
+    // the depths of color the driver of a display takes, those of the init for its bus when it has one, as a JD9165 on
+    // RGB; a block taken from a board shows the depth its data starts it with
+    const depthsOf = (device) => {
+        const entry = device.libraries?.[device.library];
+        const kinds = Object.keys(device.on ?? {}).map((key) => key.split('.')[0]);
+        const init = (entry?.init ?? []).find((step) => step.for && kinds.includes(step.for));
+        return (init?.supports ?? entry?.supports)?.depth_bits ?? null;
+    };
+    MEASURES.depth_bits = { of: depthsOf, fits: (depths, asked) => depths.includes(Number(asked)),
         short: (asked) => t('no display whose driver takes {0} bits of color', asked), unknown: 'the depths of color its driver takes are not in the data',
         given: (device) => (device.config?.depth_bits ? String(device.config.depth_bits) : null) };
 

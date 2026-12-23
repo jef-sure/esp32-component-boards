@@ -36,6 +36,11 @@
 - `config.clock: "bclk"` of a codec: it takes its clock from the bit clock, and the I2S bus has no MCLK. The glue
   then clocks I2S from the APLL of a chip that has one: an ES8389 so clocked by the default source of an ESP32-S31
   hissed and clicked, and from the APLL it plays clean. Before, the generator refused such a codec.
+- The record of DGX describes 0.12.24, which adds parallel RGB displays on the ESP32-S31 and the panel of the Guition
+  JC1060F570C; no call or name the glue used before changed.
+- A chip on two buses is one record: of the `init` of a display the glue takes the one whose `for` is the kind of its
+  bus, and such an `init` may name its own `header`, `select` and `supports`. The JD9165 starts on MIPI-DSI as before
+  and, from DGX 0.12.24, on parallel RGB as `dgx_rgb_panel_jc1060f570`, at 16 bits only.
 
 ## 0.2.9 (2026-12-08)
 

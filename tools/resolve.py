@@ -127,16 +127,17 @@ def range_versions(record):
                    and version_key(version) <= version_key(record["described"]) and in_range(version, spec)), key=version_key)
 
 
-def needed_from(record, chip, config):
+def needed_from(record, chip, config, kinds=()):
     """The version of a library a device needs at least when the range of the adapter starts lower: where the oldest part of
-    the range begins whose record has the chip, its glass when the chip lists glass, and the init its config asks for by
-    `for`. None: the whole range."""
+    the range begins whose record has the chip, its glass when the chip lists glass, and the init its config or the kind
+    of its bus asks for by `for`. None: the whole range."""
     known = range_versions(record)
     if not known:
         return None
     config = config or {}
     panel = config.get("panel")
-    asked = {step["for"] for step in ((record.get("chips") or {}).get(chip) or {}).get("init") or () if step.get("for") and config.get(step["for"]) is True}
+    asked = {step["for"] for step in ((record.get("chips") or {}).get(chip) or {}).get("init") or ()
+             if step.get("for") and (config.get(step["for"]) is True or step["for"] in kinds)}
     starts = sorted({step["before"] for step in record.get("history") or ()
                      if version_key(known[0]) < version_key(step["before"]) <= version_key(known[-1])}, key=version_key)
     for start in [None, *starts]:
@@ -264,7 +265,7 @@ def apply_type(device):
         libraries.pop(out["library"])
         if device["chip"] in chips:
             libraries[out["library"]] = chips[device["chip"]]
-        since = needed_from(record, device["chip"], out.get("config"))
+        since = needed_from(record, device["chip"], out.get("config"), {key.split(".")[0] for key in out["on"]})
         if since:
             out["library_from"] = since
     out["libraries"] = libraries

@@ -500,16 +500,33 @@ def not_started(device):
 
 
 def display_init(display, driver):
-    """The start of a display: the first init whose `for` names a field of its config that is true, else the first with no
-    `for`. A field asked for that no init of the library names refuses the display."""
+    """The start of a display: the init whose `for` is the kind of its bus, as rgb for a JD9165 on parallel RGB, else the
+    first whose `for` names a field of its config that is true, else the first with no `for`. A field asked for that the
+    init chosen does not serve refuses the display; a step may bring its own header, select and supports."""
     steps = display["entry"]["init"]
     asked = [field for field in ("upside_down",) if display.get(field)]
+    kind = bus_parts(display["bus"]["bus"])[0] if display["bus"].get("bus") else None
+    by_bus = next((step for step in steps if step.get("for") == kind), None)
+    if by_bus and asked:
+        raise ValueError(f"the library of {driver} starts no panel {asked[0].replace('_', ' ')} on {kind}")
+    if by_bus:
+        return by_bus
     for step in steps:
         if step.get("for") in asked:
             return step
     if asked:
         raise ValueError(f"the library of {driver} starts no panel {asked[0].replace('_', ' ')}")
     return next(step for step in steps if "for" not in step)
+
+
+def display_header(shown):
+    """The header of the driver of a display: its init's own, else the chip's."""
+    return shown["init"].get("header", shown["entry"]["header"])
+
+
+def display_select(shown):
+    """The Kconfig symbols of the driver of a display: its init's own, else the chip's."""
+    return shown["init"].get("select", shown["entry"]["select"])
 
 
 def line_gpio(line):
@@ -675,8 +692,9 @@ def read_board(path):
             panel = display.get("panel")
             if not panel or not all(isinstance(panel.get(k), int) for k in ("width", "height")):
                 raise ValueError("the panel of the display lacks its size in pixels")
+            display["init"] = display_init(display, driver)
             depth = display.get("depth_bits", 16)
-            depths = display["entry"]["supports"]["depth_bits"]
+            depths = display["init"].get("supports", display["entry"]["supports"])["depth_bits"]
             if depth not in depths:
                 raise ValueError(f'depth_bits {depth} is not one the driver {driver} takes ({", ".join(map(str, depths))})')
             if "mm_w" in panel:
@@ -687,7 +705,6 @@ def read_board(path):
                 ratio_mm = panel["mm_w"] / panel["mm_h"]
                 if abs(ratio_px - ratio_mm) / max(ratio_px, ratio_mm) > 0.2:
                     raise ValueError(f"the panel's pixels ({panel['width']}x{panel['height']}) and its millimetres ({panel['mm_w']}x{panel['mm_h']}) are not near one proportion")
-            display["init"] = display_init(display, driver)
             orientation = display.get("original_orientation")
             names = resolve.library(display["library"])["values"]
             if not orientation or orientation.get("x") not in names["dir_x"] or orientation.get("y") not in names["dir_y"]:
@@ -1067,7 +1084,7 @@ def glue_of(board):
         headers.append("driver/gpio.h")
     for shown in displays:
         headers.append(transport_of(shown)["header"])
-        headers.append(shown["entry"]["header"])
+        headers.append(display_header(shown))
     for touch in touches:
         if touch["kind"] == "esp_lcd_touch":
             headers.append(touch["header"])
@@ -1688,7 +1705,7 @@ def kconfig_help(text, indent="        "):
 def kconfig_board(board, also=()):
     """The entry of a board in the choice; also, the symbols a board of a program selects besides."""
     L = [f"config {choice_symbol(board)}", f"    bool \"{quoted(menu_text(board))}\"", f"    depends on IDF_TARGET_{board['mcu']['target'].upper()}"]
-    selects = [symbol for shown in board.get("displays") or [] if is_pixel(shown) for symbol in transport_of(shown)["select"] + shown["entry"]["select"]]
+    selects = [symbol for shown in board.get("displays") or [] if is_pixel(shown) for symbol in transport_of(shown)["select"] + display_select(shown)]
     for group in (board.get("display_groups") or {}).values():
         selects += resolve.library(board["display"]["library"])["groups"][group["how"]]["select"]
     L.extend(f"    select {symbol}" for symbol in dict.fromkeys([*selects, *also]))

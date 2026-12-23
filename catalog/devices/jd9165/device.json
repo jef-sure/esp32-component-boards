@@ -8,8 +8,16 @@
     "part": "JD9165",
     "class": "display",
     "provides": {"display": {"variant": "tft"}},
-    "on": {"dsi": {"required": true}},
+    "on": {"dsi": {}, "rgb": {}},
     "config": {"kind": "graphics"},
     "controls": {"orientation": {"how": "driver", "read": "none"}},
-    "checked": {"facts": {"level": "hardware", "source": "boards-data, flashed or checked against the schematic"}}
+    "checked": {
+        "facts": {"level": "hardware", "source": "boards-data, flashed or checked against the schematic"},
+        "interfaces": {
+            "level": "datasheet",
+            "covers": ["on"],
+            "source": "JD9165BA datasheet: MIPI DSI and 24-bit parallel RGB data input",
+            "date": "2026-12-23"
+        }
+    }
 }

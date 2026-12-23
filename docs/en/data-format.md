@@ -488,7 +488,11 @@ parameters (`controls`) and what it can do (`standards`, `modes`, `supports`, `l
 `{name}` in `args` is a value the caller gives, the rest goes into the call as it stands. A
 step is a `call`, a `control` applied or a `line` set: a step `"line": "backlight"` says the
 driver does not light it by itself. A step with `for` serves only that use; of the `init` of a display the glue
-takes the first whose `for` names a field of the display's `config` that is true, else the first with no `for`. A
+takes the one whose `for` is the kind of its bus, else the first whose `for` names a field of the display's `config`
+that is true, else the first with no `for`; a field of the `config` that the init taken does not serve refuses the
+display. So one chip on two buses is one record: a JD9165 starts by
+`dgx_jd9165_init` on MIPI-DSI and as an RGB panel by the init whose `for` is `rgb`. Such an init names its own `header`
+and `select` when they are not the chip's, and its own `supports` when it takes less, as 16 bits on RGB. A
 backlight lit by a low level the glue lights too, as a driver
 that takes `{backlight}` lights it by a high one. `transports` says how the library sets a bus up:
 `init` creates it, `shared` joins one set up before. An `init` that takes its lines in a structure, as

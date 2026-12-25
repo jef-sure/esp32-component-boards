@@ -198,8 +198,8 @@ every file again by the command in its first line, and the presets, in their ord
 their current board: the first time, as `selection.json` has them. The presets record the
 current board they were made with, and each command that changes it writes it into the `current` of `selection.json`
 too, so a current board the editor changes since is taken, and one a command chose stays. The editor opens a project with the order and the current board of
-its presets. ESP-IDF reads the defaults only into a new `sdkconfig`: to take what changed,
-remove `sdkconfig.<board>`. The `sdkconfig` of a board lies in the folder of the project, not in `build/`, so `build/`
+its presets. An `sdkconfig.<board>` made before takes the defaults that changed, and what
+was set in menuconfig before the board was chosen goes into `sdkconfig.defaults`: see [tools.md](tools.md). The `sdkconfig` of a board lies in the folder of the project, not in `build/`, so `build/`
 is removed as in any project of ESP-IDF; a version before 0.1.1 kept it in `build/<board>/`, and
 `board_select.py --again .` moves it. A build whose configuration did not choose the board `BOARD` names stops at the
 configure and says which board it chose and for which chip: on ESP-IDF 6 the form `-B ... -D BOARD=<board>` takes the

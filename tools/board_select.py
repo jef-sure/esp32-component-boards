@@ -47,8 +47,13 @@ board_select.py --again PROJECT_DIR makes every such file of the project again t
 order with their current board. The presets record the current board they were made with, and selection.json of the editor
 gets it too, so --again takes the current board of selection.json only when the editor has changed it since; the first
 time, the order of selection.json too. A file whose first line alone is the command, as the editor writes it, is made in
-full. ESP-IDF reads the defaults only into a new sdkconfig, so an
-sdkconfig made before keeps what it had.
+full. An sdkconfig of a board made before takes the defaults that changed; what was set in it to another value stays.
+
+What menuconfig set before a board was chosen, in PROJECT_DIR/sdkconfig (build/sdkconfig with the CMakeLists.txt of the
+skeleton), goes into the project's own sdkconfig.defaults when a board is chosen and by --again, less the options of the
+board, which are named. ESP-IDF 6 marks in it what nobody set; on ESP-IDF 5 the last build in build/ gives the minimal
+configuration. A CMakeLists.txt of ESP-IDF that does not read the board is mended by the first configuration too, which
+runs --again, and then dependencies.lock.<BOARD> takes the versions of dependencies.lock.
 
 The sdkconfig of a board lies in the project, not in build/, so build/ holds only what a build makes again, as in any
 project of ESP-IDF; this command moves one a version before 0.1.1 left in build/<BOARD>/ there.
@@ -71,6 +76,7 @@ project or managed_components/jef-sure__boards/.
 
 import argparse
 import json
+import os
 import pathlib
 import re
 import shlex
@@ -340,6 +346,17 @@ def seed_locks(project, boards):
         print(f"{root}: copied to dependencies.lock.<board> for {', '.join(seeded)}; each board reads its own now, and this one is not read")
 
 
+def seed_unused_locks(project, boards):
+    """While the CMakeLists.txt of the project did not read the board, every build used dependencies.lock: the lock of a
+    board made before is an old copy no build has read, and takes what the project's has now."""
+    lock = project / "dependencies.lock"
+    for board in boards:
+        kept = project / f"dependencies.lock.{board}"
+        if lock.exists() and kept.exists() and kept.stat().st_mtime < lock.stat().st_mtime and kept.read_text() != lock.read_text():
+            shutil.copyfile(lock, kept)
+            print(f"{kept}: the versions of dependencies.lock, which the builds used until now")
+
+
 def move_sdkconfig(project, boards, renamed=None):
     """The sdkconfig of a board a version before 0.1.1 kept in its build directory, moved beside its defaults with what was
     set in it; a board renamed takes the one of its old name."""
@@ -470,6 +487,7 @@ def again(parser, project):
     targets = {}
     written = []
     renamed = {}
+    changed = {}  # the options of each board before and after
     for path in files:
         args = parser.parse_intermixed_args(shlex.split(path.read_text().splitlines()[0][len(RECORD):]) + [str(project)])
         board = args.names[0]
@@ -493,8 +511,10 @@ def again(parser, project):
             # a copy of the file of another board would build that board under this name
             raise SystemExit(f"{path}: its first line makes {board}, its name says {named}: make it with board_select.py {named} {project}")
         text, target = host_text(local, shown_by(board)) if is_host(board) else defaults_text(project, local, board, args.module, args.revision)
+        old = options_of(path.read_text()) if path.exists() else {}
         path.write_text(made_by(board, args.module, args.revision) + text)
         written.append(path)
+        changed[board] = (old, options_of(text))
         print(f"{path}: {board}, {target}, again")
         if path.name != "sdkconfig.defaults.board":
             radio = write_radio(project, local, board)
@@ -508,14 +528,20 @@ def again(parser, project):
         boards, current = order_of(project, list(targets), renamed=renamed)
         command = "board_select.py --again ."  # the same wherever the project lies
         (project / PRESETS).write_text(presets_text(project, boards, [targets[board] for board in boards], current, command, current))
-        presets = [project / PRESETS, *current_taken(project, current), *read_board_in_cmake(project)]
+        mended = read_board_in_cmake(project)
+        if mended:
+            seed_unused_locks(project, boards)
+        presets = [project / PRESETS, *current_taken(project, current), *mended]
         print(f"{project / PRESETS}: a preset for each, and default for the current one, {current}")
         seed_locks(project, boards)
         move_sdkconfig(project, boards, renamed)
+        for board in boards:
+            old, new = changed[board]
+            # no configuration read the defaults of a board until now, so its sdkconfig takes them all
+            take_changed(project, board, {} if mended else old, new)
+        presets += carry(project)
         vscode_env.current(project, current, targets[current])
     project_writer.keep_ours(project, [*written, *presets])
-    print("An sdkconfig made before keeps what it had: ESP-IDF reads the defaults only into a new one. To take what changed,\n"
-          "remove sdkconfig.<BOARD> of the board, after board_select.py --keep . for what was set in it.")
     return 0
 
 
@@ -649,6 +675,161 @@ def options_of(text):
     return found
 
 
+def choices_of(build):
+    """The choices of the menu, each the set of its options, as the build directory has them from its last configuration."""
+    menus = build / "config" / "kconfig_menus.json"
+    found = []
+
+    def walk(items):
+        for item in items:
+            children = item.get("children") or []
+            if item.get("type") == "choice":
+                found.append({f"CONFIG_{child['name']}" for child in children if child.get("name")})
+            walk(children)
+
+    if menus.exists():
+        walk(json.loads(menus.read_text()))
+    return found
+
+
+def set_in(text, choices):
+    """What the person or a file of defaults set in an sdkconfig of ESP-IDF 6, options turned off too: the lines with no
+    mark "# default:" before them. The other options of a choice have no mark either and follow from the one chosen."""
+    found, marked = {}, False
+    for line in text.split(DEPRECATED_HEAD)[0].splitlines():
+        line = line.strip()
+        matched = OPTION_LINE.match(line)
+        if matched and not marked:
+            found[matched[1] or matched[2]] = line
+        marked = line == DEFAULT_MARK
+    for choice in choices:
+        if any(name in found and not is_off(found[name]) for name in choice):
+            for name in [name for name in choice if name in found and is_off(found[name])]:
+                del found[name]
+    return found
+
+
+def is_off(line):
+    return line.startswith("#") or line.endswith("=n")
+
+
+def same(line, other):
+    """Two lines give an option the same value: a file of defaults may turn one off by =n."""
+    return line == other or (line is not None and other is not None and is_off(line) and is_off(other))
+
+
+def minimal_of(build):
+    """The minimal configuration of a build (savedefconfig): the options that differ from the defaults of Kconfig."""
+    # the command of save-defconfig as ESP-IDF made it for this build, written elsewhere than the project's file
+    ninja = build / "build.ninja"
+    rule = re.search(r"^build CMakeFiles/save-defconfig\b.*\n  COMMAND = (.*)$", ninja.read_text(), flags=re.M)
+    if not rule:
+        raise SystemExit(f"{ninja}: no save-defconfig there to take the minimal configuration from")
+    saved = build.resolve() / "sdkconfig.kept"  # the command runs in the build directory
+    command = re.sub(r"--output savedefconfig \S+", f"--output savedefconfig {shlex.quote(str(saved))}", rule[1])
+    # a file of defaults removed since the configuration is left out, as the next configuration leaves it
+    command = re.sub(r"--defaults (\S+)", lambda found: found[0] if pathlib.Path(found[1]).exists() else "", command)
+    # the command names python alone: the one of this build comes first, for a shell without the environment of ESP-IDF
+    cache = build / "CMakeCache.txt"
+    python = re.search(r"^PYTHON:\w+=(/.+)$", cache.read_text(errors="replace"), flags=re.M) if cache.exists() else None
+    env = {**os.environ, "PATH": os.pathsep.join([str(pathlib.Path(python[1]).parent), os.environ.get("PATH", "")])} if python else None
+    run = subprocess.run(command, shell=True, capture_output=True, text=True, env=env)
+    text = saved.read_text() if saved.exists() else None
+    saved.unlink(missing_ok=True)
+    if run.returncode or text is None:
+        raise SystemExit(f"savedefconfig of ESP-IDF failed:\n{run.stdout}{run.stderr}")
+    return options_of(text)
+
+
+def take_changed(project, board, old, new):
+    """The sdkconfig of a board drops the options whose defaults changed from old to new, so the next configuration takes
+    the new ones. One set there to another value stays."""
+    config = project / f"sdkconfig.{board}"
+    if not config.exists():
+        return
+    text = config.read_text()
+    have = options_of(text)
+    marked = DEFAULT_MARK in text
+    own = set_in(text, []) if marked else {}
+    dropped = []
+    for name in sorted({*old, *new}):
+        if name not in have or same(old.get(name), new.get(name)) or same(have[name], new.get(name)):
+            continue
+        # as the old defaults set it, or set by nobody; ESP-IDF 5 does not tell, and there an option new in the defaults is taken
+        if same(have[name], old.get(name)) or (name not in own if marked else name not in old):
+            text = without_option(text, name)
+            dropped.append(name)
+    if dropped:
+        # another option of the same choice left on would win over the defaults on ESP-IDF 5
+        for choice in choices_of(project / "build" / board) or choices_of(project / "build"):
+            for name in choice & set(have) if choice & set(dropped) else ():
+                text = without_option(text, name)
+        config.write_text(text)
+        print(f"{config}: the next configuration takes from the defaults {', '.join(dropped)}; the other options stay")
+
+
+def carry(project):
+    """What was set by menuconfig before a board was chosen, in the sdkconfig of a build with no board, goes into the
+    project's sdkconfig.defaults, which every board reads. An option of a board, or of a choice it makes, stays the
+    board's. What sdkconfig.defaults has already takes the value of the file changed last. The next time only what
+    changed there since is carried, by a snapshot in .boards/. The files written."""
+    build = project / "build"
+    configs = [path for path in (project / "sdkconfig", build / "sdkconfig") if path.is_file()]
+    boards = boards_of(project)
+    if not configs or not boards:
+        return []
+    config = max(configs, key=lambda path: path.stat().st_mtime)
+    snapshot = project / SNAPSHOTS / "sdkconfig"
+    text = config.read_text()
+    if snapshot.exists() and snapshot.read_text() == text:
+        return []
+    have, choices = options_of(text.split(DEPRECATED_HEAD)[0]), choices_of(build)
+    if DEFAULT_MARK in text:
+        found = set_in(text, choices)
+    else:
+        ninja = build / "build.ninja"
+        made_for = re.search(r"--config (\S+)", ninja.read_text()) if ninja.exists() else None
+        try:
+            found = minimal_of(build) if made_for and pathlib.Path(made_for[1]).resolve() == config.resolve() else None
+        except SystemExit as failed:
+            print(failed)
+            found = None
+        if found is None:
+            print(f"{config}: what was set in it is not carried to the boards: ESP-IDF 5 does not mark it, and there is no build of it "
+                  "to compare with. Set it again for the board, each configuration then keeps it")
+            return []
+    defaults = project / "sdkconfig.defaults"
+    old = options_of(defaults.read_text()) if defaults.exists() else {}
+    found.update({name: have[name] for name in old if name in have})
+    if snapshot.exists():
+        before = options_of(snapshot.read_text())
+        found = {name: line for name, line in found.items() if not same(before.get(name), line)}
+    elif defaults.exists() and defaults.stat().st_mtime > config.stat().st_mtime:
+        found = {name: line for name, line in found.items() if name not in old}
+    of_board = {}
+    for board in boards:
+        of_board.update(options_of((project / f"sdkconfig.defaults.{board}").read_text()))
+    boards_own = set(of_board).union(*(choice for choice in choices if choice & set(of_board)))
+    left, carried = [], []
+    for name, line in found.items():
+        if name in boards_own or re.match(r"CONFIG_(IDF_TARGET|BOARD_SELECT_)", name):
+            # the target and the board are chosen by the command itself
+            if name in boards_own and name not in old and not same(of_board.get(name), line) and not re.match(r"CONFIG_(IDF_TARGET|BOARD_SELECT_)", name):
+                left.append(line)
+        elif not same(old.get(name), line):
+            set_option(defaults, line, KEEP_HEAD)
+            carried.append(line + (f" (it was {old[name]})" if name in old else ""))
+    take_snapshot(config, snapshot)
+    if carried:
+        print(f"{defaults}: {', '.join(carried)}, as set in {config}: every board takes it")
+        new = options_of(defaults.read_text())
+        for board in boards:
+            take_changed(project, board, old, new)
+    if left:
+        print(f"{config}: {', '.join(left)} not carried: the board sets that, the same for every program on it")
+    return [defaults] if carried else []
+
+
 def keep(project, board=None, edited_only=False):
     """--keep: the options of the configuration of the current board that its file of defaults does not set, into the
     project's sdkconfig.defaults; its other lines stay, and an option it names takes the value the configuration has.
@@ -670,30 +851,24 @@ def keep(project, board=None, edited_only=False):
             return 0
         before = options_of(snapshot.read_text()) if snapshot.exists() else None
         edited = {name for name, line in options_of(config.read_text()).items() if before is not None and name in before and before[name] != line}
-        # the first configuration of a board, or nothing changed, or no build yet to take the minimal configuration from
-        if not edited or not ninja.exists():
+        # the first configuration of a board, or nothing changed
+        if not edited:
             take_snapshot(config, snapshot)
+            return 0
+        # the configuration before failed and left no build.ninja: ESP-IDF 6 marks what was set, on ESP-IDF 5 the old
+        # snapshot stays until a configuration succeeds
+        if not ninja.exists() and DEFAULT_MARK not in config.read_text():
             return 0
     elif not ninja.exists() or not config.exists():
         raise SystemExit(f"{board}: not configured yet: idf.py reconfigure, then change the options and run this again")
-    # the command of save-defconfig as ESP-IDF made it for this build, written elsewhere than the project's file
-    rule = re.search(r"^build CMakeFiles/save-defconfig\b.*\n  COMMAND = (.*)$", ninja.read_text(), flags=re.M)
-    if not rule:
-        raise SystemExit(f"{ninja}: no save-defconfig there to take the minimal configuration from")
-    saved = build.resolve() / "sdkconfig.kept"  # the command runs in the build directory
-    command = re.sub(r"--output savedefconfig \S+", f"--output savedefconfig {shlex.quote(str(saved))}", rule[1])
-    # a file of defaults removed since the configuration is left out, as the next configuration leaves it
-    command = re.sub(r"--defaults (\S+)", lambda found: found[0] if pathlib.Path(found[1]).exists() else "", command)
-    run = subprocess.run(command, shell=True, capture_output=True, text=True)
-    text = saved.read_text() if saved.exists() else None
-    saved.unlink(missing_ok=True)
-    if run.returncode or text is None:
-        raise SystemExit(f"savedefconfig of ESP-IDF failed:\n{run.stdout}{run.stderr}")
-    minimal = options_of(text)
     config_text = config.read_text()
     have = options_of(config_text)
-    # what the person set, where the sdkconfig marks the rest (ESP-IDF 6); the minimal configuration alone elsewhere
-    minimal.update(chosen_in(config_text) if DEFAULT_MARK in config_text else {})
+    if ninja.exists():
+        # what the person set, where the sdkconfig marks the rest (ESP-IDF 6); the minimal configuration alone elsewhere
+        minimal = minimal_of(build)
+        minimal.update(chosen_in(config_text) if DEFAULT_MARK in config_text else {})
+    else:
+        minimal = set_in(config_text, choices_of(build))
     of_board = options_of((project / f"sdkconfig.defaults.{board}").read_text())
     changed = sorted(name for name, line in of_board.items() if name in have and have[name] != line)
     path = project / "sdkconfig.defaults"
@@ -704,6 +879,7 @@ def keep(project, board=None, edited_only=False):
     if edited is not None:
         wanted = {name: line for name, line in wanted.items() if name in edited}
         changed = [name for name in changed if name in edited]
+    before_done = options_of("\n".join(lines))
     done = []
     for name, line in wanted.items():
         if name in named:
@@ -722,9 +898,10 @@ def keep(project, board=None, edited_only=False):
     if changed:
         print(f"set by sdkconfig.defaults.{board}, not kept: {', '.join(changed)}. The options of a board are its data, "
               "the same for every program on it")
-    others = [other for other in boards_of(project) if other != board and (project / f"sdkconfig.{other}").exists()]
-    if done and others:
-        print("An sdkconfig made before keeps what it had: to take these, remove " + ", ".join(f"sdkconfig.{other}" for other in others))
+    if done:
+        for other in boards_of(project):
+            if other != board:
+                take_changed(project, other, before_done, options_of(path.read_text()))
 
 
 def target_of(path):
@@ -900,7 +1077,9 @@ def main():
     if any(not path.read_text().startswith(RECORD) for path in texts if path.exists()):
         raise SystemExit(f"{', '.join(str(path) for path in texts if path.exists() and not path.read_text().startswith(RECORD))}: not written by this command, so not replaced")
     radios = []
+    changed = {}  # the options of each board before and after
     for out, text in texts.items():
+        changed[out.name.split(".", 2)[2]] = (options_of(out.read_text()) if out.exists() else {}, options_of(text))
         out.write_text(text)
         print(f"{out}: {out.name.split('.', 2)[2]}, {target_of(out)}")
         radio = write_radio(project, local, out.name.split('.', 2)[2])
@@ -910,9 +1089,14 @@ def main():
     current = args.current or boards[0]
     command = "board_select.py --again ."
     (project / PRESETS).write_text(presets_text(project, every, [target_of(project / f"sdkconfig.defaults.{board}") for board in every], current, command, current))
-    project_writer.keep_ours(project, [*texts, *radios, project / PRESETS, *current_taken(project, current), *read_board_in_cmake(project)])
+    mended = read_board_in_cmake(project)
+    if mended:
+        seed_unused_locks(project, every)
     seed_locks(project, every)
     move_sdkconfig(project, every)
+    for board, (old, new) in changed.items():
+        take_changed(project, board, {} if mended else old, new)
+    project_writer.keep_ours(project, [*texts, *radios, project / PRESETS, *current_taken(project, current), *mended, *carry(project)])
     vscode_env.current(project, current, target_of(project / f"sdkconfig.defaults.{current}"))
     if (project / "sdkconfig.defaults.board").exists():
         print(f"{project / 'sdkconfig.defaults.board'}: the file of one board as it was before the presets; the CMakeLists.txt of the "

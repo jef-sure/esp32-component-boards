@@ -22,7 +22,8 @@ Checks of the data format. Needs jsonschema and node: the Python of ESP-IDF has 
 12. board_select.py writes for one board what it writes for several, a preset for each board in the order named and default
    for the current one; a board named again becomes current, --current changes only default, --again makes them again by
    selection.json, and a CMakePresets.json or a file of defaults of another is left alone; a plain CMakeLists.txt of
-   ESP-IDF is made to read the board, one with lines of its own is left alone;
+   ESP-IDF is made to read the board, one with lines of its own is left alone; what was set in the sdkconfig of the project
+   goes to sdkconfig.defaults, and the sdkconfig of a board takes the defaults that changed;
 13. the lines of CMake that read the defaults of the board and its lock are the same in editor/skeleton/, the examples and
    choosing-a-board.md, the program of getting started is examples/hello/main/main.c, and examples/hello, which the
    registry hands out, is the skeleton filled for the registry; --fix writes it so;
@@ -455,6 +456,147 @@ def cmake_wrong():
             if cmake.read_text() != (expected or text):
                 wrong.append(f"{what}: --again made something else than the first choice")
     print(f"CMakeLists.txt: {'0 wrong' if not wrong else '; '.join(wrong)}")
+    return len(wrong)
+
+
+def carried_wrong():
+    """What was set by menuconfig in the sdkconfig of the project before a board was chosen reaches sdkconfig.defaults, the
+    options of the board stay its own, and an sdkconfig of a board made before takes the defaults that changed."""
+    wrong = []
+    tool = [sys.executable, str(ROOT / "tools" / "board_select.py")]
+    # as ESP-IDF 6 writes it: a line "# default:" before each option nobody set, none before the members of a choice that was set
+    head = '# default:\nCONFIG_IDF_TARGET="esp32"\n# default:\nCONFIG_BOARD_SELECT_NONE=y\n# default:\n# CONFIG_BOARD_SELECT_CYD_S028R is not set\n'
+    flash = "# CONFIG_ESPTOOLPY_FLASHSIZE_4MB is not set\nCONFIG_ESPTOOLPY_FLASHSIZE_8MB=y\n"
+    table = "# CONFIG_PARTITION_TABLE_SINGLE_APP is not set\nCONFIG_PARTITION_TABLE_TWO_OTA=y\n"
+    config = (f"{head}{flash}{table}CONFIG_DGX_ENABLE_TCL=y\n# CONFIG_ESP_WIFI_IRAM_OPT is not set\nCONFIG_FREERTOS_HZ=500\n"
+              "# default:\nCONFIG_LWIP_MAX_SOCKETS=10\n# CONFIG_LOG_COLORS is not set\n"
+              "# Deprecated options for backward compatibility\nCONFIG_OLD_NAME=y\n# End of deprecated options\n")
+    menus = [{"type": "menu", "children": [
+        {"type": "choice", "name": choice, "children": [{"type": "bool", "name": f"{choice}_{end}", "children": []} for end in ends]}
+        for choice, ends in (("ESPTOOLPY_FLASHSIZE", ("4MB", "8MB")), ("PARTITION_TABLE", ("SINGLE_APP", "TWO_OTA")), ("BOARD_SELECT", ("NONE", "CYD_S028R")))]}]
+
+    def options(path):
+        return [line for line in path.read_text().splitlines() if "CONFIG_" in line]
+
+    def run(*words):
+        done = subprocess.run([*tool, *words], capture_output=True, text=True)
+        if done.returncode:
+            wrong.append(f"{' '.join(words[:-1])}: exit {done.returncode}: {(done.stderr.strip().splitlines() or [''])[-1]}")
+        return done.stdout
+
+    def made(folder, where="sdkconfig"):
+        project = pathlib.Path(folder)
+        (project / "CMakeLists.txt").write_text("")
+        (project / "build" / "config").mkdir(parents=True)
+        (project / "build" / "config" / "kconfig_menus.json").write_text(json.dumps(menus))
+        (project / "sdkconfig.defaults").write_text("# mine\nCONFIG_FREERTOS_HZ=1000\nCONFIG_ESP_WIFI_IRAM_OPT=n\n")
+        os.utime(project / "sdkconfig.defaults", (1000, 1000))
+        (project / where).write_text(config)
+        return project
+
+    # the lines of the person stay, the value set later is taken, an option off already is not written again
+    expected = ["CONFIG_FREERTOS_HZ=500", "CONFIG_ESP_WIFI_IRAM_OPT=n", "CONFIG_PARTITION_TABLE_TWO_OTA=y", "CONFIG_DGX_ENABLE_TCL=y", "# CONFIG_LOG_COLORS is not set"]
+    for where in ("sdkconfig", "build/sdkconfig"):  # the CMake of the skeleton keeps the one of no board in build/
+        with tempfile.TemporaryDirectory() as folder:
+            project = made(folder, where)
+            said = run("cyd_s028r", folder)
+            defaults = project / "sdkconfig.defaults"
+            if options(defaults) != expected or not defaults.read_text().startswith("# mine\n"):
+                wrong.append(f"{where}: sdkconfig.defaults has {options(defaults)}")
+            if "CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y" not in said or "CONFIG_DGX_ENABLE_TCL=y" not in said:
+                wrong.append(f"{where}: the command does not say what it carried and what it left to the board: {said}")
+            # what was carried once is not carried again over a later change
+            defaults.write_text(defaults.read_text().replace("CONFIG_DGX_ENABLE_TCL=y", "CONFIG_DGX_ENABLE_TCL=n"))
+            os.utime(project / where, (time.time() + 60, time.time() + 60))
+            run("--again", folder)
+            if "CONFIG_DGX_ENABLE_TCL=n" not in options(defaults):
+                wrong.append(f"{where}: --again carried an option again that did not change")
+            # an option changed there since is
+            (project / where).write_text(config.replace("CONFIG_FREERTOS_HZ=500", "CONFIG_FREERTOS_HZ=250"))
+            run("--again", folder)
+            if "CONFIG_FREERTOS_HZ=250" not in options(defaults) or "CONFIG_DGX_ENABLE_TCL=n" not in options(defaults):
+                wrong.append(f"{where}: --again after a change made {options(defaults)}")
+    # an option the person wrote into sdkconfig.defaults after the sdkconfig was made keeps its value
+    with tempfile.TemporaryDirectory() as folder:
+        project = made(folder)
+        os.utime(project / "sdkconfig", (500, 500))
+        run("cyd_s028r", folder)
+        if "CONFIG_FREERTOS_HZ=1000" not in options(project / "sdkconfig.defaults"):
+            wrong.append("an older sdkconfig replaced a value of sdkconfig.defaults")
+    # a project whose board was chosen before: --again carries too, and the sdkconfig of the board takes what changed, not what was set in it
+    with tempfile.TemporaryDirectory() as folder:
+        project = made(folder)
+        (project / "sdkconfig").rename(project / "aside")
+        run("cyd_s028r", folder)
+        board = project / "sdkconfig.defaults.cyd_s028r"
+        board.write_text(board.read_text().replace("CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y", "CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y"))
+        (project / "sdkconfig.cyd_s028r").write_text("CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y\nCONFIG_FREERTOS_HZ=1000\n# CONFIG_LOG_COLORS is not set\n"
+                                                     "# default:\n# CONFIG_DGX_ENABLE_TCL is not set\nCONFIG_LWIP_MAX_SOCKETS=16\n")
+        (project / "aside").rename(project / "sdkconfig")
+        run("--again", folder)
+        if options(project / "sdkconfig.defaults") != expected:
+            wrong.append(f"--again made {options(project / 'sdkconfig.defaults')}")
+        if options(project / "sdkconfig.cyd_s028r") != ["# CONFIG_LOG_COLORS is not set", "CONFIG_LWIP_MAX_SOCKETS=16"]:
+            wrong.append(f"--again left in the sdkconfig of the board {options(project / 'sdkconfig.cyd_s028r')}")
+    # builds of a CMakeLists.txt that did not read the board used the lock of the project: the board gets its versions
+    with tempfile.TemporaryDirectory() as folder:
+        project = made(folder)
+        (project / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 3.16)\ninclude($ENV{IDF_PATH}/tools/cmake/project.cmake)\nproject(clock)\n")
+        lock, kept = project / "dependencies.lock", project / "dependencies.lock.cyd_s028r"
+        lock.write_text("new\n")
+        kept.write_text("old\n")
+        os.utime(kept, (1000, 1000))
+        run("cyd_s028r", folder)
+        first = kept.read_text()
+        kept.write_text("its own\n")
+        os.utime(kept, (1000, 1000))
+        run("--again", folder)
+        if (first, kept.read_text()) != ("new\n", "its own\n"):
+            wrong.append(f"the lock of the board became {first.strip()}, then {kept.read_text().strip()}")
+    # the configuration that found the board not read has written an sdkconfig of the board without it, which ESP-IDF 5 does not mark
+    with tempfile.TemporaryDirectory() as folder:
+        project = made(folder)
+        run("cyd_s028r", folder)
+        (project / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 3.16)\ninclude($ENV{IDF_PATH}/tools/cmake/project.cmake)\nproject(clock)\n")
+        own = project / "sdkconfig.cyd_s028r"
+        own.write_text("CONFIG_BOARD_SELECT_NONE=y\n# CONFIG_BOARD_SELECT_CYD_S028R is not set\nCONFIG_LWIP_MAX_SOCKETS=16\n")
+        run("--again", folder)
+        if options(own) != ["CONFIG_LWIP_MAX_SOCKETS=16"]:
+            wrong.append(f"a board whose defaults were not read has {options(own)} after --again")
+    # ESP-IDF 5 marks nothing: with no build to take the minimal configuration from, the command says so and writes nothing
+    with tempfile.TemporaryDirectory() as folder:
+        project = made(folder)
+        (project / "sdkconfig").write_text(config.replace("# default:\n", ""))
+        said = run("cyd_s028r", folder)
+        if len(options(project / "sdkconfig.defaults")) != 2 or "not carried" not in said:
+            wrong.append(f"an sdkconfig of ESP-IDF 5 with no build: {options(project / 'sdkconfig.defaults')}, said {said}")
+    # an option changed after a configuration that failed, which left no build.ninja, is not lost
+    with tempfile.TemporaryDirectory() as folder:
+        project = made(folder)
+        (project / "sdkconfig").unlink()
+        run("cyd_s028r", folder)
+        own = project / "sdkconfig.cyd_s028r"
+        own.write_text("# default:\n# CONFIG_DGX_ENABLE_TCL is not set\n")
+        run("--auto-keep", "cyd_s028r", folder)
+        own.write_text("CONFIG_DGX_ENABLE_TCL=y\n# default:\nCONFIG_DGX_TCL_NEW=y\n")
+        run("--auto-keep", "cyd_s028r", folder)
+        if options(project / "sdkconfig.defaults")[2:] != ["CONFIG_DGX_ENABLE_TCL=y"]:
+            wrong.append(f"after a configuration that failed, --auto-keep made {options(project / 'sdkconfig.defaults')}")
+    # an option set on one board reaches the sdkconfig another board has already, less what was set there
+    with tempfile.TemporaryDirectory() as folder:
+        project = made(folder)
+        (project / "sdkconfig").unlink()
+        run("cyd_s028r", "esp32_devkit", folder)
+        other = project / "sdkconfig.esp32_devkit"
+        other.write_text("CONFIG_FREERTOS_HZ=1000\n# default:\n# CONFIG_DGX_ENABLE_TCL is not set\nCONFIG_LWIP_MAX_SOCKETS=16\n")
+        own = project / "sdkconfig.cyd_s028r"
+        own.write_text("CONFIG_FREERTOS_HZ=1000\n# default:\n# CONFIG_DGX_ENABLE_TCL is not set\n# default:\nCONFIG_LWIP_MAX_SOCKETS=10\n")
+        run("--auto-keep", "cyd_s028r", folder)
+        own.write_text("CONFIG_FREERTOS_HZ=250\nCONFIG_DGX_ENABLE_TCL=y\nCONFIG_LWIP_MAX_SOCKETS=12\n# default:\nCONFIG_X=1\n")
+        run("--auto-keep", "cyd_s028r", folder)
+        if options(other) != ["CONFIG_LWIP_MAX_SOCKETS=16"]:
+            wrong.append(f"the sdkconfig of another board has {options(other)} after --auto-keep")
+    print(f"what was set before: {'0 wrong' if not wrong else '; '.join(wrong)}")
     return len(wrong)
 
 
@@ -1248,6 +1390,7 @@ def main():
     failed += goods_wrong()
     failed += presets_wrong()
     failed += cmake_wrong()
+    failed += carried_wrong()
     failed += host_sizes_wrong()
     failed += taken_back_wrong()
     failed += package_wrong()

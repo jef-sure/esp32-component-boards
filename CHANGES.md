@@ -1,5 +1,19 @@
 # CHANGES
 
+## Unreleased
+
+- `board_select.py` carries what menuconfig set before a board was chosen, in `sdkconfig` of the project, into
+  `sdkconfig.defaults`, when a board is chosen and by `--again`, and prints it; an option of the board is named and stays
+  the board's. Before, a build with the board did not have these options, and nothing said so.
+- An `sdkconfig.<board>` made before takes the defaults that changed; it need not be removed. An option set in it to
+  another value stays.
+- A build whose `CMakeLists.txt` does not read the board, as in a project made with 0.2.9 or before, mends a plain one by
+  `--again` and asks to run the command again. Before, it stopped at each run and named the preset as the cause.
+- When `CMakeLists.txt` is mended, `dependencies.lock.<board>` takes the versions of `dependencies.lock` if that is newer:
+  until then the builds used that one.
+- An option changed in `sdkconfig.<board>` after a configuration that failed reaches `sdkconfig.defaults` on ESP-IDF 6.
+  Before, it stayed on that board alone.
+
 ## 0.2.10 (2026-12-23)
 
 - Guition has made the JC1060P470C, the JC8012P4A1C and the JC4880P443C in versions with an ESP32-P4 of revision

@@ -301,6 +301,7 @@ class Project:
             # stdout of the bridge is the channel of MCP: what the tool says goes to stderr
             with contextlib.redirect_stdout(sys.stderr):
                 board_select.seed_locks(self.root, boards)
+                keep_ours(self.root, board_select.carry(self.root))
                 # the current board of the presets written, for the ESP-IDF extension, as board_select.py tells it
                 default = next((preset for preset in json.loads((self.root / board_select.PRESETS).read_text()).get("configurePresets", [])
                                 if preset.get("name") == board_select.DEFAULT), None) if (self.root / board_select.PRESETS).is_file() else None

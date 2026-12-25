@@ -114,8 +114,17 @@ Each file it writes begins with the command that made it and the version and com
 the component changes, `board_select.py --again ~/myproject` makes every such file of the project again the same
 way, and the presets in their order with their current board, unless the editor changed the `current` of
 `selection.json` since (see [choosing-a-board.md](choosing-a-board.md)). A file it writes that the list of the bridge
-has stays the editor's: its new hash goes into the list. An `sdkconfig` made before keeps what it had: remove
-`sdkconfig.<board>` to take what changed.
+has stays the editor's: its new hash goes into the list. An `sdkconfig.<board>` made before takes the defaults that
+changed, and keeps an option set in it to another value.
+
+What was set in the configuration editor or in menuconfig before a board was chosen lies in `sdkconfig` of the project
+(`build/sdkconfig` with the `CMakeLists.txt` of the skeleton), which no board reads. Choosing a board and `--again` put it
+into the project's own `sdkconfig.defaults` and print each option. An option of the board, as the size of its flash, is
+named and not carried. When both files set an option, the file changed last gives the value; after that only what changes
+in `sdkconfig` is carried. ESP-IDF 6 marks in `sdkconfig` what nobody set. ESP-IDF 5 does not: there the last build in
+`build/` gives the minimal configuration, and with no build the command says that nothing was carried. A build with a board
+whose `CMakeLists.txt` does not read the board runs `--again` itself and asks to run the same command again; the lock of the
+board then takes the versions of `dependencies.lock`.
 
 The configuration editor of the ESP-IDF extension (the gear) and `idf.py menuconfig` change `sdkconfig.<board>`
 of the current board alone. `board_select.py --keep ~/myproject` puts what was set into the project's own

@@ -55,6 +55,25 @@ if(BOARD AND DEFINED CONFIG_IDF_TARGET AND EXISTS "${PROJECT_DIR}/sdkconfig.defa
                 string(TOLOWER "${CMAKE_MATCH_1}" _boards_chosen)
             endif()
         endforeach()
+        # the CMakeLists.txt of the project does not read the defaults of the board, as before board_select.py wrote it so:
+        # --again makes it, and carries what was set before the board was chosen. The next configuration has the board
+        file(READ "${PROJECT_DIR}/CMakeLists.txt" _boards_cmake)
+        string(FIND "${_boards_cmake}" "sdkconfig.defaults.\${BOARD}" _boards_read)
+        if(_boards_read EQUAL -1)
+            idf_build_get_property(_boards_python PYTHON)
+            execute_process(COMMAND "${_boards_python}" "${COMPONENT_DIR}/tools/board_select.py" --again "${PROJECT_DIR}"
+                            OUTPUT_VARIABLE _boards_said ERROR_VARIABLE _boards_said OUTPUT_STRIP_TRAILING_WHITESPACE)
+            message(STATUS "${_boards_said}")
+            file(READ "${PROJECT_DIR}/CMakeLists.txt" _boards_cmake)
+            string(FIND "${_boards_cmake}" "sdkconfig.defaults.\${BOARD}" _boards_read)
+            if(_boards_read EQUAL -1)
+                message(FATAL_ERROR "CMakeLists.txt of the project does not read sdkconfig.defaults.${BOARD}, so the board is not chosen, and it "
+                                    "has lines of its own, so it was not changed: add those of ${COMPONENT_DIR}/editor/skeleton/CMakeLists.txt, "
+                                    "all but project(), around its own.")
+            endif()
+            message(FATAL_ERROR "CMakeLists.txt of the project did not read sdkconfig.defaults.${BOARD}, so the board was not chosen. "
+                                "It does now: run the same command again.")
+        endif()
         file(STRINGS "${PROJECT_DIR}/sdkconfig.defaults.${BOARD}" _boards_target REGEX "^CONFIG_IDF_TARGET=")
         message(FATAL_ERROR "the board ${BOARD} was asked for, but the configuration chose ${_boards_chosen}: this build is for "
                             "${CONFIG_IDF_TARGET}, sdkconfig.defaults.${BOARD} has ${_boards_target}. On ESP-IDF 6 a board builds by its "

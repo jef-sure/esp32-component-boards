@@ -485,6 +485,19 @@ bool board_button(bool *pressed)
     return board_button_at(0, pressed);
 }
 
+/* The window has no knob. */
+int board_encoder_count(void)
+{
+    return 0;
+}
+
+bool board_encoder_steps(int index, int *steps)
+{
+    (void)index;
+    (void)steps;
+    return false;
+}
+
 /* The computer has its own network: no Ethernet of a board. */
 bool board_ethernet_start(struct esp_netif_obj **netif_out)
 {

@@ -82,7 +82,7 @@
             "by": "Anton, a program of the bench",
             "unit": "MAC 14:c1:9f:26:64:f0",
             "date": "2026-12-25",
-            "notes": "P5 is low while the knob is pressed. Two quarters of the encoder a detent; clockwise, B changes before A."
+            "notes": "P5 is low while the knob is pressed. Two quarters of the encoder a detent; clockwise, B changes before A. By board_encoder_steps a turn is 30 steps clockwise and 30 back, also in a program that is busy for 300 ms between two calls."
         },
         "touch": {
             "level": "hardware",
@@ -232,6 +232,7 @@
             "ref": "J1",
             "part": "EC28A-C15H15P3",
             "pins": {"a": 42, "b": 4},
+            "config": {"quarters": 2, "leads": "b"},
             "notes": "Pulled up by R19 and R20, 10K. 15 periods a turn, two detents a period."
         },
         "boot": {"class": "button", "pins": {"in": {"gpio": 0, "active": "low"}}, "notes": "On contact 10 of J10."},

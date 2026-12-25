@@ -115,6 +115,7 @@ names the board `none`.
 - `board_spi.c`: the SPI buses open to the program and the hosts the board
   claims, from the table of the glue, and the SPI hosts the component sets up.
 - `board_button.c`: the buttons, from the table of the glue.
+- `board_encoder.c`: the knobs, from the table of the glue; an interrupt counts their turns.
 - `board_touch.c`: the touch panels, each started once, on demand.
 - `board_display_none.c`: the display functions of a board with no display of
   that kind, returning `false`.

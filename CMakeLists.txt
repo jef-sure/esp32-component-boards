@@ -105,7 +105,7 @@ if(IDF_TARGET STREQUAL "linux")
     boards_library_versions()
     return()
 endif()
-idf_component_register(SRCS "src/boards.c" "src/board_bus.c" "src/board_i2c.c" "src/board_spi.c" "src/board_button.c" "src/board_sound.c" "src/board_touch.c"
+idf_component_register(SRCS "src/boards.c" "src/board_bus.c" "src/board_i2c.c" "src/board_spi.c" "src/board_button.c" "src/board_encoder.c" "src/board_sound.c" "src/board_touch.c"
                             "src/board_touch_fw.c" "src/board_display_none.c" "src/board_volume.c" "src/board_button_find.c" "src/board_radio.c"
                             "src/board_ethernet.c" "src/board_ethernet_none.c" "src/board_sensor.c" "src/board_sensor_none.c" "src/board_power.c" "src/board_expander.c"
                        INCLUDE_DIRS "include" ${BOARDS_ADAPTER_INCLUDES}

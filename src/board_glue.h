@@ -132,6 +132,26 @@ struct board_button_table {
 };
 extern const struct board_button_table board_button_table;
 
+/* The knobs of the board. */
+struct board_encoder_state {
+    volatile int32_t position; /* quarters of a period since the start, clockwise plus: the interrupt counts them */
+    int32_t          taken;    /* those already given to the program as steps */
+    uint8_t          lines;    /* the levels at the last change, first << 1 | second */
+    bool             started;
+};
+struct board_encoder_entry {
+    const char                 *name;
+    int                         first, second; /* the lines: first changes before second when the knob turns clockwise */
+    int                         quarters;      /* so many changes of the lines make a step */
+    struct board_encoder_state *state;
+};
+struct board_encoder_table {
+    const struct board_encoder_entry *entries;
+    int                               count;
+};
+/* Empty and weak in src/board_encoder.c: the glue of a board with no knob has none. */
+extern const struct board_encoder_table board_encoder_table;
+
 /* The radio beside the chip, as an ESP32-C6 is beside an ESP32-P4: the adapter of its library starts it. */
 struct board_radio_entry {
     const char *name;

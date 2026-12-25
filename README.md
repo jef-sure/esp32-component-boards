@@ -128,7 +128,7 @@ The component knows no display by itself: a board may have none, and a display i
   `board_ethernet_start()` starts it with an interface of esp_netif, see [the API](docs/en/api.md#ethernet);
 - a **camera**, as data for now: its bus, connector and sensor are described, the
   component does not start it;
-- a **button**; and any **bus** the board wires, even one the component does not
+- a **button**, and a **knob** that turns, as that of the CrowPanel 2.1; and any **bus** the board wires, even one the component does not
   set up itself (the SDIO of a radio, the pins of an SD slot), kept as data the
   program can read.
 

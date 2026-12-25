@@ -186,6 +186,14 @@ bool        board_button(bool *pressed);
 bool        board_button_at(int index, bool *pressed);
 
 /*
+ * The knobs of the board that turn: false when there is no such knob or it could not be set up, else *steps is how many
+ * steps it was turned since the last call, clockwise plus, 0 when it was not. A step is a detent. The first call sets the
+ * knob up and gives 0. An interrupt counts the turns, so a program that is busy loses none. The press of a knob is a button.
+ */
+int  board_encoder_count(void);
+bool board_encoder_steps(int index, int *steps);
+
+/*
  * The radio beside the chip, as the ESP32-C6 of an ESP32-P4 board: waits until it answers, before the program
  * calls esp_wifi or Bluetooth. false when the board has no such radio, the program has not turned it on
  * (CONFIG_BOARD_RADIO=y), or it does not answer. When the radio runs

@@ -85,6 +85,10 @@ static const struct board_expander_line button0_line = {.expander = 0, .bit = 5}
 static const struct board_button_entry button_entries[] = {{.name = "knob", .through = &button0_line, .active_low = true}, {.name = "boot", .pin = 0, .active_low = true}};
 const struct board_button_table board_button_table = {.entries = button_entries, .count = 2};
 
+static struct board_encoder_state encoder_states[1];
+static const struct board_encoder_entry encoder_entries[] = {{.name = "encoder", .first = 4, .second = 42, .quarters = 2, .state = &encoder_states[0]}};
+const struct board_encoder_table board_encoder_table = {.entries = encoder_entries, .count = 1};
+
 const struct board_radio_table board_radio_table = {.count = 0};
 
 /* The lines of supply the chip switches, in the order of the start: VDD_LCD. */

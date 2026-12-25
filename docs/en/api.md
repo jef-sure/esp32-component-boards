@@ -307,6 +307,30 @@ another on the key of its first letter (`boot` on B), then the buttons of the ga
 | `start` | Enter |
 | `select` | Tab |
 
+## The knobs
+
+```c
+int  board_encoder_count(void);
+bool board_encoder_steps(int index, int *steps);
+```
+
+`false` when the board has no such knob or it could not be set up; else `*steps` is how many
+steps the knob was turned since the last call, clockwise plus. A step is a detent. The first
+call sets the knob up and gives 0:
+
+```c
+int steps;
+if (board_encoder_steps(0, &steps)) volume += steps;
+```
+
+An interrupt of both lines counts the turns, so a program that is busy drawing loses none, and
+the bounces of a contact add up to nothing. The press of a knob is a button of the board, on the
+CrowPanel 2.1 `knob`. The window on the computer has no knob.
+
+The first call installs the GPIO interrupt service of ESP-IDF when nothing has. A program that
+calls `gpio_install_isr_service()` itself does it before, or takes `ESP_ERR_INVALID_STATE` from it
+as installed.
+
 ## The radio beside the chip
 
 ```c

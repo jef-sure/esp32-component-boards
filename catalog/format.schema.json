@@ -1057,6 +1057,7 @@
         { "if": { "$ref": "#/$defs/isTouch" }, "then": { "$ref": "#/$defs/touch" } },
         { "if": { "$ref": "#/$defs/isAudio" }, "then": { "$ref": "#/$defs/audio" } },
         { "if": { "$ref": "#/$defs/isButton" }, "then": { "$ref": "#/$defs/button" } },
+        { "if": { "$ref": "#/$defs/isEncoder" }, "then": { "$ref": "#/$defs/encoder" } },
         { "if": { "$ref": "#/$defs/isGamepad" }, "then": { "$ref": "#/$defs/gamepad" } },
         { "if": { "$ref": "#/$defs/isCamera" }, "then": { "$ref": "#/$defs/camera" } },
         { "if": { "$ref": "#/$defs/isBatteryAdc" }, "then": { "$ref": "#/$defs/batteryAdc" } }
@@ -1067,6 +1068,7 @@
     "isLeftAlone": { "description": "A part with no use: one of a module may be on no bus.", "required": ["used"], "properties": { "used": { "const": false } } },
     "isAudio": { "required": ["classes"], "properties": { "classes": { "contains": { "const": "audio" } } } },
     "isButton": { "required": ["classes"], "properties": { "classes": { "contains": { "const": "button" } } } },
+    "isEncoder": { "required": ["classes"], "properties": { "classes": { "contains": { "const": "encoder" } } } },
     "isGamepad": { "required": ["classes"], "properties": { "classes": { "contains": { "const": "gamepad" } } } },
     "isCamera": { "required": ["classes"], "properties": { "classes": { "contains": { "const": "camera" } } } },
     "isBatteryAdc": { "required": ["classes"], "properties": { "classes": { "contains": { "const": "battery_adc" } } } },
@@ -1441,6 +1443,18 @@
     "button": {
       "required": ["pins"],
       "properties": { "pins": { "required": ["in"] } }
+    },
+    "encoder": {
+      "properties": {
+        "config": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "quarters": { "enum": [1, 2, 4], "description": "How many changes of its lines a and b make a step, a detent of the knob; four are a whole period. 4 when absent." },
+            "leads": { "enum": ["a", "b"], "description": "The line that changes first when the knob turns clockwise. a when absent." }
+          }
+        }
+      }
     },
     "gamepad": {
       "properties": {

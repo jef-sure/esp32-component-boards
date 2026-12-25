@@ -341,6 +341,37 @@ def expander_wrong():
     return wrong
 
 
+def encoder_wrong():
+    """A knob: the glue has its lines in the order they change clockwise, one not on GPIOs is kept as data, and
+    src/board_encoder.c counts turns, bounces and stops between detents right."""
+    source = json.loads((ROOT / "catalog" / "boards" / "crowpanel_rotary_2_1" / "board.json").read_text())
+    cases = (
+        ({"config": {"quarters": 2, "leads": "b"}}, '{.name = "encoder", .first = 4, .second = 42, .quarters = 2, .state = &encoder_states[0]}'),
+        ({"config": {}}, ".first = 42, .second = 4, .quarters = 4"),
+        ({"pins": {"a": 42, "b": {"via": "io", "bit": 6}}}, None),
+    )
+    wrong = []
+    for change, wanted in cases:
+        board = json.loads(json.dumps(source))
+        board["devices"]["encoder"].update(change)
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "board.json"
+            path.write_text(json.dumps(board))
+            glue = boards_gen.glue_of({**boards_gen.read_board(path), "description": "a case"})
+        if (wanted not in glue) if wanted else ("board_encoder_table" in glue):
+            wrong.append(f"a knob with {change}: the glue has {'no ' + wanted if wanted else 'a table'}")
+    with tempfile.TemporaryDirectory() as folder:
+        program = pathlib.Path(folder) / "turns"
+        includes = [f"-I{ROOT / path}" for path in ("test/fake", "include", "src")]
+        built = subprocess.run(["gcc", "-std=gnu11", "-Wall", "-Wextra", "-Werror", "-Wno-unused-parameter", *includes, str(ROOT / "test/encoder/turns.c"),
+                                str(ROOT / "src/board_encoder.c"), "-o", str(program)], capture_output=True, text=True)
+        ran = subprocess.run([str(program)], capture_output=True, text=True) if built.returncode == 0 else built
+        if ran.returncode:
+            wrong.append((ran.stdout + ran.stderr).strip())
+    print(f"knobs: {'0 wrong' if not wrong else '; '.join(wrong)}")
+    return wrong
+
+
 def dgx_calls_wrong():
     """The buses DGX sets up by its calls with options, from 0.13.0 on: the commands of an RGB panel, the mode of SPI, the high
     CS of an ST7920. Under the older versions the glue has the arguments those take."""
@@ -1480,6 +1511,7 @@ def main():
     failed += reports_refused()
     failed += goods_wrong()
     failed += len(expander_wrong())
+    failed += len(encoder_wrong())
     failed += len(dgx_calls_wrong())
     failed += presets_wrong()
     failed += cmake_wrong()

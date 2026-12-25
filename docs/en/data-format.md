@@ -302,6 +302,19 @@ name the sensor, and `chip_try` says the ones to try. The entry of a sensor says
 `provides.camera`: `width_max`, `height_max`, `formats`. The modes a library has are
 in its `supports.modes`. The glue does not start a camera yet: it is kept as data.
 
+### Knob
+
+A device of class `encoder`, a knob that turns, its two lines in `pins`:
+
+```json
+"encoder": { "class": "encoder", "pins": { "a": 42, "b": 4 }, "config": { "quarters": 2, "leads": "b" } }
+```
+
+`quarters` is how many changes of the lines make a step, a detent of the knob: 1, 2 or 4, where 4 is
+a whole period and the value when absent. `leads` is the line that changes first when the knob turns
+clockwise, `a` when absent. `board_encoder_steps()` gives the steps. A knob whose lines are not on
+GPIOs of the chip is kept as data. The press of a knob is a device of its own, of class `button`.
+
 ### SD
 
 A device of class `storage` on an SPI bus, with its `cs` in `on`. When no host is
@@ -990,5 +1003,5 @@ describe more than the generator sets up yet, and the error names the device and
 it lacks: `chip_try`, `config.timing`, an I2S format other than
 `std`, `sio`, a button on a ladder, a touch whose chip does not say its `fingers`, a
 step of `power` whose `line` is a rail of a PMIC, a line of a started part through an
-expander other than its reset, its interrupt or a button. Only displays, touch panels, sound and buttons are
+expander other than its reset, its interrupt or a button. Only displays, touch panels, sound, buttons and knobs are
 started; any other device is kept as data.

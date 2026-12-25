@@ -88,6 +88,8 @@ void app_main(void)
         if (board_button_at(i, &pressed)) printf("  %s: %s\n", board_button_name(i), pressed ? "held" : "free");
     }
 
+    printf("the knobs: %d\n", board_encoder_count());
+
     /* After the buttons: a button on a line of the Ethernet, as BOOT on the ESP32-P4-ETH, is gone once it starts. The link
      * and the address come later, by ETH_EVENT and IP_EVENT_ETH_GOT_IP. */
     printf("the ethernet: %s\n", board_ethernet_start(NULL) ? "started" : "none, or it could not be started");

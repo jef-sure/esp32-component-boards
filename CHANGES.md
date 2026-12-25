@@ -6,6 +6,10 @@
   knob that turns and presses, a CST826 touch and an ESP32-S3R8. The supply and the reset of the panel, the reset of the
   touch and the press of the knob go through its PCF8574. It needs DGX 0.13. Its pins are those of Elecrow's schematic
   of V1.0.
+- `board_encoder_steps()` gives the steps a knob of the board was turned since the last call, clockwise plus, and
+  `board_encoder_count()` how many knobs the board has. A step is a detent. An interrupt counts the turns, so a program
+  that is busy drawing loses none. In the data, `config` of an `encoder` has `quarters`, the changes of its lines in a
+  step, and `leads`, the line that changes first clockwise.
 - `hz` of an I2C bus is the speed of the devices on it that give none of their own. Before, only a
   display took it.
 - A project over a board whose RGB panel is not used is generated also when the commands of that panel have a bus of

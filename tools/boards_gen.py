@@ -42,6 +42,7 @@ The shape of the data:
              esp_lcd_touch_config_t takes one more, the number of coordinates
   sound      a codec on a bus (codec: an ES8311 or an ES8389), an amplifier on I2S (i2s) or the chip's own DAC on a pin (dac)
   button     its pin, active_low
+  encoder    a knob that turns: its two lines, the one that leads, and the changes of them that make a step
   sd         the slot, a device on a bus of the board, its cs its own
   module     true: not a board but a device any board's bus can carry (the 2004 backpack);
              no mcu, no buses, no button of its own
@@ -75,6 +76,7 @@ ROLES_HEADER = pathlib.Path("include/boards_roles.h")
 # alone for the program: SOC_SPI_PERIPH_NUM 2 counts SPI1 of the flash.
 I2C_HZ_DEFAULT = 400000
 RESET_US, AFTER_RESET_MS = 10000, 120  # the pulse of a reset on a port expander where the library's defaults name none: a panel takes commands 120 ms after it
+QUARTERS_DEFAULT = 4  # the changes of the two lines of a knob in a step, where its data gives none: a whole period
 INPUT_LINES = ("in", "int", "irq", "te", "busy")  # lines of a device that only come in
 STARTED_CLASSES = {"display", "touch", "audio", "button", "radio", "network"}  # the rest is kept as data
 # the window of the computer is a host screen of DGX, always; its mouse a finger of DGX-DI when the board it shows has a touch (src/board_host.c)
@@ -486,10 +488,23 @@ def expanders_of(resolved, lines):
     return expanders
 
 
+def turned_on_gpios(device):
+    """Whether a knob gives its two lines to GPIOs of the chip: one with a chip of its own does not."""
+    pins = device.get("pins") or {}
+    return "chip" not in device and all(isinstance(pins.get(line), dict) and "gpio" in pins[line] for line in ("a", "b"))
+
+
+def encoder_part(name, device):
+    """A knob, its lines in the order they change when it turns clockwise."""
+    config = device.get("config") or {}
+    first, second = ("b", "a") if config.get("leads") == "b" else ("a", "b")
+    return {"name": name, "first": device["pins"][first]["gpio"], "second": device["pins"][second]["gpio"], "quarters": config.get("quarters", QUARTERS_DEFAULT)}
+
+
 def parts_of(resolved):
-    """A resolved board with the devices the glue starts as lists: displays, touches, sounds, buttons; kept for the rest."""
+    """A resolved board with the devices the glue starts as lists: displays, touches, sounds, buttons, encoders; kept for the rest."""
     module = resolved["kind"] == "module"
-    board = {**resolved, "touches": [], "sounds": [], "buttons": [], "radios": [], "ethernets": [], "sensors": [], "resets": [], "expanders": [], "kept": {}, "kept_notes": []}
+    board = {**resolved, "touches": [], "sounds": [], "buttons": [], "encoders": [], "radios": [], "ethernets": [], "sensors": [], "resets": [], "expanders": [], "kept": {}, "kept_notes": []}
     if module:
         board["module"] = True
     board["buses"] = {kind: {own: {key: number(value) for key, value in bus.items()} for own, bus in named.items()} for kind, named in (resolved.get("buses") or {}).items()}
@@ -516,6 +531,9 @@ def parts_of(resolved):
         elif "button" in classes:
             line = device["pins"]["in"]
             board["buttons"].append({"name": name, "pin": line.get("gpio"), "through": through(line), "active_low": line.get("active") == "low"})
+        elif "encoder" in classes and not module and turned_on_gpios(device):
+            board["encoders"].append(encoder_part(name, device))
+            board["kept"][name] = kept_numbers(device)  # its lines stay in the table of numbers for the program
         elif "radio" in classes and device.get("library"):
             board["radios"].append(radio_part(name, device))
             board["kept"][name] = kept_numbers(device)  # its bus and lines stay in the table of numbers for the program
@@ -1124,7 +1142,7 @@ def derive_requires(board):
         requires.update(record["adapter"].get("requires", ()))
     for shown in board.get("displays") or ():
         requires.update(resolve.library(shown["library"])["transports"].get(bus_parts(shown["bus"]["bus"])[0], {}).get("requires", ()))
-    if board["buttons"]:
+    if board["buttons"] or board["encoders"]:
         requires.add("esp_driver_gpio")
     requires.update(board.get("extra_requires", []))
     return sorted(requires)
@@ -1494,6 +1512,14 @@ def glue_of(board):
         else:
             out("const struct board_button_table board_button_table = {.count = 0};")
         out("")
+        encoders = board["encoders"]
+        if encoders:
+            entries = ", ".join(f'{{.name = "{encoder["name"]}", .first = {encoder["first"]}, .second = {encoder["second"]}, .quarters = {encoder["quarters"]}, .state = &encoder_states[{i}]}}'
+                                for i, encoder in enumerate(encoders))
+            out(f"static struct board_encoder_state encoder_states[{len(encoders)}];")
+            out(f"static const struct board_encoder_entry encoder_entries[] = {{{entries}}};")
+            out(f"const struct board_encoder_table board_encoder_table = {{.entries = encoder_entries, .count = {len(encoders)}}};")
+            out("")
         radios = board["radios"]
         for radio in radios:
             keeper = "The flash step of the component keeps its firmware at the version of the build" if radio["firmware"] == "program" else \

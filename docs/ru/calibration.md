@@ -109,9 +109,13 @@ dgx_bus_protocols_t *bus = board_dgx_bus(&display);
 if (bus && bus->bus_type == DGX_BUS_DSI) {
     dgx_dsi_tuning_t tuning;
     /* read it from NVS; if there is none or dgx_dsi_tune() refuses it: */
-    if (dgx_dsi_bench(bus, &tuning) && dgx_dsi_tune(bus, &tuning)) { /* write it to NVS */ }
+    if (dgx_dsi_bench(bus, &tuning) == ESP_OK && dgx_dsi_tune(bus, &tuning) == ESP_OK) { /* write it to NVS */ }
 }
 ```
+
+Так пишут для DGX 0.13 и новее, где обе функции возвращают `esp_err_t`. В DGX 0.12 они возвращают `bool`, и условие
+там — `dgx_dsi_bench(bus, &tuning) && dgx_dsi_tune(bus, &tuning)`. С 0.13 оно тоже соберётся, но примет успех за
+ошибку: `ESP_OK` равен 0.
 
 В отличие от калибровки тача, это пока не хранится в данных платы: оно
 принадлежит конкретному чипу не меньше, чем плате. Будущая версия будет

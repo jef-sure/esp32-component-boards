@@ -109,9 +109,13 @@ dgx_bus_protocols_t *bus = board_dgx_bus(&display);
 if (bus && bus->bus_type == DGX_BUS_DSI) {
     dgx_dsi_tuning_t tuning;
     /* read it from NVS; if there is none or dgx_dsi_tune() refuses it: */
-    if (dgx_dsi_bench(bus, &tuning) && dgx_dsi_tune(bus, &tuning)) { /* write it to NVS */ }
+    if (dgx_dsi_bench(bus, &tuning) == ESP_OK && dgx_dsi_tune(bus, &tuning) == ESP_OK) { /* write it to NVS */ }
 }
 ```
+
+This is for DGX 0.13 and later, where both calls return `esp_err_t`. In DGX 0.12 they return `bool`: the condition there is
+`dgx_dsi_bench(bus, &tuning) && dgx_dsi_tune(bus, &tuning)`. With 0.13 that one still builds and takes success for
+failure, as `ESP_OK` is 0.
 
 Unlike the touch calibration, this is not kept in the board's data yet: it
 belongs to the chip at hand as much as to the board. A future version keeps

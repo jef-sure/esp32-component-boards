@@ -38,6 +38,9 @@
 #endif
 #include "board_version.h"
 #include "dgx_host_screen.h"
+#if BOARDS_VERSION_JEF_SURE__DGX >= BOARDS_VERSION(0, 12, 21)
+#include "dgx_host_input.h"
+#endif
 #include "drivers/dgx_panel.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"

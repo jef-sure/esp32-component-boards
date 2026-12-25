@@ -54,7 +54,11 @@ static dgx_bus_protocols_t *display0_bus(void)
 
 static dgx_screen_t *display0_screen(dgx_bus_protocols_t *bus)
 {
+#if BOARDS_VERSION_JEF_SURE__DGX >= BOARDS_VERSION(0, 13, 0)
+    return dgx_rgb_panel_init(bus, GPIO_NUM_NC, GPIO_NUM_52, 16, DgxScreenRGB, &dgx_rgb_panel_jd9165_1024x600, DgxRgbTwoFrames);
+#else
     return dgx_rgb_panel_init(bus, &dgx_rgb_panel_jc1060f570, GPIO_NUM_NC, GPIO_NUM_52, 16, DgxScreenRGB, DgxRgbTwoFrames);
+#endif
 }
 
 static const struct board_display_panel display_panels[] = {

@@ -12,7 +12,7 @@
         {"via": "registry"},
         {"via": "git", "url": "https://github.com/jef-sure/esp32-component-dgx.git", "ref": "{version}"}
     ],
-    "described": "0.12.24",
+    "described": "0.13.0",
     "description": "Graphics on displays of SPI, QSPI, 8-bit parallel, parallel RGB, MIPI-DSI and I2C, with its own panel drivers.",
     "values": {
         "color_order": {"rgb": "DgxScreenRGB", "bgr": "DgxScreenBGR"},
@@ -25,45 +25,96 @@
             "select": ["DGX_ENABLE_SPI"],
             "init": {
                 "call": "dgx_spi_init",
-                "args": ["{host}", "SPI_DMA_CH_AUTO", "{mosi}", "{miso}", "{sclk}", "{cs}", "{dc}", "{hz}", "{mode}"],
+                "args": ["{host}", "SPI_DMA_CH_AUTO", "{mosi}", "{miso}", "{sclk}", "{cs}", "{dc}", "{hz}"],
                 "returns": "bus",
                 "ok": {"not": "NULL"}
             },
             "shared": {
                 "call": "dgx_spi_init_on_bus",
-                "args": ["{host}", "{cs}", "{dc}", "{hz}", "{mode}"],
+                "args": ["{host}", "{cs}", "{dc}", "{hz}"],
                 "returns": "bus",
                 "ok": {"not": "NULL"}
             },
-            "defaults": {"hz": 40000000, "miso": "GPIO_NUM_NC", "dc": "GPIO_NUM_NC", "mode": 0}
+            "with": {
+                "when": ["mode", "cs_high"],
+                "init": {
+                    "call": "dgx_spi_init_with",
+                    "args": [
+                        "{host}",
+                        "SPI_DMA_CH_AUTO",
+                        "{mosi}",
+                        "{miso}",
+                        "{sclk}",
+                        "{cs}",
+                        "{dc}",
+                        "{hz}",
+                        "&(const dgx_spi_options_t){.spi_mode = {mode}, .cs_high = {cs_high}}"
+                    ],
+                    "returns": "bus",
+                    "ok": {"not": "NULL"}
+                },
+                "shared": {
+                    "call": "dgx_spi_init_on_bus_with",
+                    "args": [
+                        "{host}",
+                        "{cs}",
+                        "{dc}",
+                        "{hz}",
+                        "&(const dgx_spi_options_t){.spi_mode = {mode}, .cs_high = {cs_high}}"
+                    ],
+                    "returns": "bus",
+                    "ok": {"not": "NULL"}
+                }
+            },
+            "defaults": {"hz": 40000000, "miso": "GPIO_NUM_NC", "dc": "GPIO_NUM_NC", "mode": 0, "cs_high": "false"}
         },
         "qspi": {
             "header": "bus/dgx_qspi_esp32.h",
             "select": ["DGX_ENABLE_SPI"],
             "init": {
                 "call": "dgx_qspi_init",
-                "args": [
-                    "{host}",
-                    "SPI_DMA_CH_AUTO",
-                    "{d0}",
-                    "{d1}",
-                    "{d2}",
-                    "{d3}",
-                    "{sclk}",
-                    "{cs}",
-                    "{hz}",
-                    "{mode}"
-                ],
+                "args": ["{host}", "SPI_DMA_CH_AUTO", "{d0}", "{d1}", "{d2}", "{d3}", "{sclk}", "{cs}", "{hz}"],
                 "returns": "bus",
                 "ok": {"not": "NULL"}
             },
             "shared": {
                 "call": "dgx_qspi_init_on_bus",
-                "args": ["{host}", "{cs}", "{hz}", "{mode}"],
+                "args": ["{host}", "{cs}", "{hz}"],
                 "returns": "bus",
                 "ok": {"not": "NULL"}
             },
-            "defaults": {"hz": 40000000, "mode": 0}
+            "with": {
+                "when": ["mode", "cs_high"],
+                "init": {
+                    "call": "dgx_qspi_init_with",
+                    "args": [
+                        "{host}",
+                        "SPI_DMA_CH_AUTO",
+                        "{d0}",
+                        "{d1}",
+                        "{d2}",
+                        "{d3}",
+                        "{sclk}",
+                        "{cs}",
+                        "{hz}",
+                        "&(const dgx_spi_options_t){.spi_mode = {mode}, .cs_high = {cs_high}}"
+                    ],
+                    "returns": "bus",
+                    "ok": {"not": "NULL"}
+                },
+                "shared": {
+                    "call": "dgx_qspi_init_on_bus_with",
+                    "args": [
+                        "{host}",
+                        "{cs}",
+                        "{hz}",
+                        "&(const dgx_spi_options_t){.spi_mode = {mode}, .cs_high = {cs_high}}"
+                    ],
+                    "returns": "bus",
+                    "ok": {"not": "NULL"}
+                }
+            },
+            "defaults": {"hz": 40000000, "mode": 0, "cs_high": "false"}
         },
         "p8": {
             "header": "bus/dgx_p8_esp32.h",
@@ -116,6 +167,19 @@
                 }
             },
             "init": {"call": "dgx_rgb_init", "args": ["&{pins}", "{hz}"], "returns": "bus", "ok": {"not": "NULL"}},
+            "with": {
+                "when": ["command_sck"],
+                "init": {
+                    "call": "dgx_rgb_init_with",
+                    "args": [
+                        "&{pins}",
+                        "{hz}",
+                        "&(const dgx_rgb_options_t){.spi = &(const dgx_rgb_spi_pins_t){.cs = {command_cs}, .sck = {command_sck}, .sda = {command_sda}}}"
+                    ],
+                    "returns": "bus",
+                    "ok": {"not": "NULL"}
+                }
+            },
             "defaults": {"de": "GPIO_NUM_NC"},
             "notes": "The 16 data lines of RGB565, blue from its lowest bit. The pixel clock is the board's, measured on it: the glass allows a range, the board holds what its PSRAM brings. The frame buffer lies in PSRAM; docs/rgb-display-en.md of DGX says what a program sets: the display made on the core that draws, the other core kept off PSRAM at 33 MHz, CONFIG_SPIRAM_XIP_FROM_PSRAM for a program that writes to the flash, CONFIG_LCD_RGB_RESTART_IN_VSYNC off."
         },
@@ -156,7 +220,7 @@
             "init": [
                 {
                     "call": "dgx_rgb_panel_init",
-                    "args": ["{bus}", "{panel}", "{rst}", "{backlight}", "{depth}", "{color}", "DgxRgbTwoFrames"],
+                    "args": ["{bus}", "{rst}", "{backlight}", "{depth}", "{color}", "{panel}", "DgxRgbTwoFrames"],
                     "returns": "screen",
                     "ok": {"not": "NULL"}
                 }
@@ -175,7 +239,7 @@
                 {
                     "width": 800,
                     "height": 480,
-                    "value": "&dgx_rgb_panel_jc8048b070n",
+                    "value": "&dgx_rgb_panel_ek9716_800x480",
                     "notes": "the 7-inch JC8048B070N of the Sunton ESP32-8048S070, with the timing of the demo of its maker; its sheet allows a pixel clock of 29 to 38 MHz"
                 }
             ],
@@ -299,7 +363,7 @@
                 },
                 {
                     "call": "dgx_rgb_panel_init",
-                    "args": ["{bus}", "{panel}", "{rst}", "{backlight}", "{depth}", "{color}", "DgxRgbTwoFrames"],
+                    "args": ["{bus}", "{rst}", "{backlight}", "{depth}", "{color}", "{panel}", "DgxRgbTwoFrames"],
                     "returns": "screen",
                     "ok": {"not": "NULL"},
                     "for": "rgb",
@@ -322,7 +386,7 @@
                 {
                     "width": 1024,
                     "height": 600,
-                    "value": "&dgx_rgb_panel_jc1060f570",
+                    "value": "&dgx_rgb_panel_jd9165_1024x600",
                     "notes": "the 7-inch RGB panel of the Guition JC1060F570C, with the timing of the demo of its maker; its sheet asks for a pixel clock of 41.4 to 67.2 MHz. The init on MIPI-DSI takes no panel: its driver is for 1024x600"
                 }
             ]
@@ -548,7 +612,7 @@
         },
         "st7701": {
             "header": "drivers/st7701.h",
-            "on": ["dsi"],
+            "on": ["dsi", "rgb"],
             "select": ["DGX_ENABLE_ST7701"],
             "init": [
                 {
@@ -556,6 +620,29 @@
                     "args": ["{bus}", "{rst}", "{backlight}", "{depth}", "{color}", "DgxDsiTwoFrames"],
                     "returns": "screen",
                     "ok": {"not": "NULL"}
+                },
+                {
+                    "call": "dgx_rgb_panel_init",
+                    "args": ["{bus}", "{rst}", "{backlight}", "{depth}", "{color}", "{panel}", "DgxRgbTwoFrames"],
+                    "returns": "screen",
+                    "ok": {"not": "NULL"},
+                    "for": "rgb",
+                    "header": "drivers/rgb_panel.h",
+                    "select": ["DGX_ENABLE_RGB"],
+                    "supports": {"depth_bits": [16], "lines": ["command_cs", "command_sck", "command_sda"]}
+                }
+            ],
+            "panels": [
+                {
+                    "width": 480,
+                    "height": 800,
+                    "notes": "the 4.3-inch glass of the Guition JC4880P443C, the one its init on MIPI-DSI makes; that init takes no panel"
+                },
+                {
+                    "width": 480,
+                    "height": 480,
+                    "value": "&dgx_rgb_panel_st7701_480x480",
+                    "notes": "the round 2.1-inch RGB panel of the Elecrow CrowPanel 2.1 rotary display, 60 frames a second at a pixel clock of 16 MHz"
                 }
             ],
             "supports": {"depth_bits": [16, 24]},
@@ -652,11 +739,12 @@
             "init": [
                 {
                     "call": "dgx_st7920_init",
-                    "args": ["{bus}", "{rst}", "{backlight}", "{cs}"],
+                    "args": ["{bus}", "{rst}", "{backlight}"],
                     "returns": "screen",
                     "ok": {"not": "NULL"}
                 }
             ],
+            "defaults": {"cs_high": "true"},
             "supports": {"depth_bits": [1], "lines": ["cs"]},
             "controls": {
                 "orientation": {
@@ -910,10 +998,10 @@
         }
     },
     "adapter": {
-        "version": ">=0.10.12,<0.13.0",
+        "version": ">=0.10.12,<0.14.0",
         "symbol": "BOARD_DISPLAY_GRAPHICS",
         "requires": ["esp_driver_gpio"],
-        "notes": "0.10.0 is not in the registry. 0.10.8 is the first that builds for the linux target of ESP-IDF: the window of the board host; 0.10.9 turns its glass as the board is held, 0.10.10 gives its mouse, 0.10.11 its keys and a window on no bus. 0.10.12 turns the SSD1306, SSD1309 and SH1106. 0.10.13 draws straight segments by the pen, 0.10.14 a filled circle with a soft edge and gives a screen its user_data. 0.10.16 has the 1.14-inch glass of the ST7789 and the NV3041A at 18 bits, 0.10.17 the SSD1680 of e-paper, whose glue calls dgx_ssd1680_init. 0.11.0 takes the backlight line in the constructor of every display that has one and lights it once the display is set up; it has the 0.96-inch glass of the ST7735. The range starts at 0.10.12: src/ and adapters/ built with it, and with 0.10.17 and 0.11.0, in hello_board on cyd_s028r and jc8012p4a1c on 2026-11-14. 0.11.5 has the ST7701S of the 4.3-inch JC4880P443C, which turns only by dgx_screen_orientation(), the call of every display since 0.11.1. 0.11.6 has the parallel RGB bus and the 7-inch glass of the Sunton ESP32-8048S070. From 0.11.1 every display turns by dgx_screen_orientation() and the glass has a name with DGX_; the glue uses them from there, as 0.12.0 warns at the calls named after a driver and the names without DGX_. 0.12.0 takes the reset line before the resolution in the constructors of the SSD1306, SH1106, SSD1309, SSD1322 and SSD1680. 0.12.4 adds the CO5300, 0.12.7 the ST7796S and the AXS15231B, 0.12.9 the NV3007, 0.12.22 the GC9B72: a board with one of them needs that version.",
+        "notes": "0.10.0 is not in the registry. 0.10.8 is the first that builds for the linux target of ESP-IDF: the window of the board host; 0.10.9 turns its glass as the board is held, 0.10.10 gives its mouse, 0.10.11 its keys and a window on no bus. 0.10.12 turns the SSD1306, SSD1309 and SH1106. 0.10.13 draws straight segments by the pen, 0.10.14 a filled circle with a soft edge and gives a screen its user_data. 0.10.16 has the 1.14-inch glass of the ST7789 and the NV3041A at 18 bits, 0.10.17 the SSD1680 of e-paper, whose glue calls dgx_ssd1680_init. 0.11.0 takes the backlight line in the constructor of every display that has one and lights it once the display is set up; it has the 0.96-inch glass of the ST7735. The range starts at 0.10.12: src/ and adapters/ built with it, and with 0.10.17 and 0.11.0, in hello_board on cyd_s028r and jc8012p4a1c on 2026-11-14. 0.11.5 has the ST7701S of the 4.3-inch JC4880P443C, which turns only by dgx_screen_orientation(), the call of every display since 0.11.1. 0.11.6 has the parallel RGB bus and the 7-inch glass of the Sunton ESP32-8048S070. From 0.11.1 every display turns by dgx_screen_orientation() and the glass has a name with DGX_; the glue uses them from there, as 0.12.0 warns at the calls named after a driver and the names without DGX_. 0.12.0 takes the reset line before the resolution in the constructors of the SSD1306, SH1106, SSD1309, SSD1322 and SSD1680. 0.12.4 adds the CO5300, 0.12.7 the ST7796S and the AXS15231B, 0.12.9 the NV3007, 0.12.22 the GC9B72: a board with one of them needs that version. 0.13.0 has the names and forms DGX 1.0 keeps: an SPI mode other than 0 and the high CS of the ST7920 go to the calls with _with, an RGB panel comes after the color order, and the ST7701S of an RGB panel takes its commands on three wires.",
         "headers": ["board_display.h"],
         "public": "boards_dgx.h",
         "sources": {"BOARD_DISPLAY_GRAPHICS": ["board_display.c"]}
@@ -923,6 +1011,12 @@
             "level": "vendor-code",
             "source": "include/drivers/, include/bus/ and Kconfig of esp32-component-dgx 0.11.0: every constructor of a display with a backlight takes its line after the reset line, the ST7735 takes a panel and has the 0.96-inch glass of 80x160, reading a display back through its window is gone, which the glue never called; by git diff of the tags 0.10.17 and 0.11.0 on 2026-11-14",
             "date": "2026-11-14"
+        },
+        "api_0_13_0": {
+            "level": "vendor-code",
+            "covers": ["transports", "chips"],
+            "source": "headers of include/, CHANGES.md and docs/changes-1.0-en.md of esp32-component-dgx 0.13.0 (cae4a3f)",
+            "date": "2026-12-25"
         },
         "history": {
             "level": "vendor-code",
@@ -1145,6 +1239,150 @@
         }
     },
     "history": [
+        {
+            "before": "0.13.0",
+            "chips": {
+                "ek9716": {
+                    "init": [
+                        {
+                            "call": "dgx_rgb_panel_init",
+                            "args": [
+                                "{bus}",
+                                "{panel}",
+                                "{rst}",
+                                "{backlight}",
+                                "{depth}",
+                                "{color}",
+                                "DgxRgbTwoFrames"
+                            ],
+                            "returns": "screen",
+                            "ok": {"not": "NULL"}
+                        }
+                    ],
+                    "panels": [
+                        {
+                            "width": 800,
+                            "height": 480,
+                            "value": "&dgx_rgb_panel_jc8048b070n",
+                            "notes": "the 7-inch JC8048B070N of the Sunton ESP32-8048S070, with the timing of the demo of its maker; its sheet allows a pixel clock of 29 to 38 MHz"
+                        }
+                    ]
+                },
+                "jd9165": {
+                    "init": [
+                        {
+                            "call": "dgx_jd9165_init",
+                            "args": ["{bus}", "{rst}", "{backlight}", "{depth}", "{color}", "DgxDsiTwoFrames"],
+                            "returns": "screen",
+                            "ok": {"not": "NULL"}
+                        },
+                        {
+                            "call": "dgx_jd9165_init_with",
+                            "args": [
+                                "{bus}",
+                                "{rst}",
+                                "{backlight}",
+                                "{depth}",
+                                "{color}",
+                                "DgxDsiTwoFrames",
+                                "&(const dgx_jd9165_options_t){.upside_down = true}"
+                            ],
+                            "returns": "screen",
+                            "ok": {"not": "NULL"},
+                            "for": "upside_down"
+                        },
+                        {
+                            "call": "dgx_rgb_panel_init",
+                            "args": [
+                                "{bus}",
+                                "{panel}",
+                                "{rst}",
+                                "{backlight}",
+                                "{depth}",
+                                "{color}",
+                                "DgxRgbTwoFrames"
+                            ],
+                            "returns": "screen",
+                            "ok": {"not": "NULL"},
+                            "for": "rgb",
+                            "header": "drivers/rgb_panel.h",
+                            "select": ["DGX_ENABLE_RGB"],
+                            "supports": {"depth_bits": [16]}
+                        }
+                    ],
+                    "panels": [
+                        {
+                            "width": 1024,
+                            "height": 600,
+                            "value": "&dgx_rgb_panel_jc1060f570",
+                            "notes": "the 7-inch RGB panel of the Guition JC1060F570C, with the timing of the demo of its maker; its sheet asks for a pixel clock of 41.4 to 67.2 MHz. The init on MIPI-DSI takes no panel: its driver is for 1024x600"
+                        }
+                    ]
+                },
+                "st7701": {
+                    "on": ["dsi"],
+                    "init": [
+                        {
+                            "call": "dgx_st7701_init",
+                            "args": ["{bus}", "{rst}", "{backlight}", "{depth}", "{color}", "DgxDsiTwoFrames"],
+                            "returns": "screen",
+                            "ok": {"not": "NULL"}
+                        }
+                    ],
+                    "panels": null
+                },
+                "st7920": {
+                    "init": [
+                        {
+                            "call": "dgx_st7920_init",
+                            "args": ["{bus}", "{rst}", "{backlight}", "{cs}"],
+                            "returns": "screen",
+                            "ok": {"not": "NULL"}
+                        }
+                    ],
+                    "defaults": null
+                }
+            },
+            "transports": {
+                "spi": {
+                    "init": {
+                        "args": [
+                            "{host}",
+                            "SPI_DMA_CH_AUTO",
+                            "{mosi}",
+                            "{miso}",
+                            "{sclk}",
+                            "{cs}",
+                            "{dc}",
+                            "{hz}",
+                            "{mode}"
+                        ]
+                    },
+                    "shared": {"args": ["{host}", "{cs}", "{dc}", "{hz}", "{mode}"]},
+                    "with": null
+                },
+                "qspi": {
+                    "init": {
+                        "args": [
+                            "{host}",
+                            "SPI_DMA_CH_AUTO",
+                            "{d0}",
+                            "{d1}",
+                            "{d2}",
+                            "{d3}",
+                            "{sclk}",
+                            "{cs}",
+                            "{hz}",
+                            "{mode}"
+                        ]
+                    },
+                    "shared": {"args": ["{host}", "{cs}", "{hz}", "{mode}"]},
+                    "with": null
+                },
+                "rgb": {"with": null}
+            },
+            "notes": "The SPI and QSPI constructors took the SPI mode as their last argument, that of the ST7920 its CS line, and that of an RGB panel the panel after the bus; no RGB panel took commands, and the two there were had the name of their glass or board."
+        },
         {
             "before": "0.12.24",
             "chips": {
@@ -1709,6 +1947,8 @@
         {"before": "0.5.0", "chips": {"jd9165": null}, "transports": {"dsi": null}}
     ],
     "versions": {
+        "0.13.0": {"platforms": {"esp_idf": ">=5.2.0"}},
+        "0.12.25": {"platforms": {"esp_idf": ">=5.2.0"}},
         "0.12.24": {"platforms": {"esp_idf": ">=5.2.0"}},
         "0.12.23": {"platforms": {"esp_idf": ">=5.2.0"}},
         "0.12.22": {"platforms": {"esp_idf": ">=5.2.0"}},

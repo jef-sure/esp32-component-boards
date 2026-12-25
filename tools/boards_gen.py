@@ -125,6 +125,13 @@ def transport_of(display):
     return resolve.library(display["library"])["transports"][bus_parts(display["bus"]["bus"])[0]]
 
 
+def bus_step(transport, step, values):
+    """The call that sets a bus up: init or shared of the transport, or that of its `with` when a value it looks at is not the default."""
+    other = transport.get("with") or {"when": ()}
+    defaults = transport.get("defaults") or {}
+    return (other if any(values.get(name) != defaults.get(name) for name in other["when"]) else transport)[step]
+
+
 def idf_name(record):
     """A library as a component of the build: one that is downloaded has its owner in the name."""
     return record["name"] if record["install"][0]["via"] == "platform" else f"{record['owner']}__{record['name']}"
@@ -228,11 +235,15 @@ def lines_transport(library, pins):
 
 
 def display_part(name, device, module):
-    key, connection = next(iter(device["on"].items()), (None, {}))
+    commands = {key: connection for key, connection in device["on"].items() if connection.get("role") == "control"}
+    key, connection = next(((key, connection) for key, connection in device["on"].items() if key not in commands), (None, {}))
     pins, config = own_pins(device), device["config"]
     started = started_by(device)
     bus = (MODULE_BUS if module else key) if key else lines_transport(started["library"], pins)  # a part with no bus is wired by its lines
     part = {"name": name, "driver": device["chip"], "kind": config["kind"], "bus": {"bus": bus}, "primary": bool(config.get("primary")), **started}
+    if commands:
+        part["commands"] = next(iter(commands))
+        part["bus"]["command_cs"] = number(commands[part["commands"]].get("cs"))
     chosen = ((config.get("libraries") or {}).get(part["library"]) or {}).get("panel")
     if chosen:
         part["panel_choice"] = chosen
@@ -514,6 +525,10 @@ def parts_of(resolved):
     lost = [group["line"] for group in (resolved.get("shared_pins") or {}).values() if (group.get("only_while") or {}).get("device") in ethernets]
     for button in board["buttons"]:
         button["ethernet_line"] = any(same_line(resolved["devices"][button["name"]]["pins"]["in"], line) for line in lost)
+    for display in displays:
+        if "commands" in display:  # the wires of a bus made in software: the library of the display drives them itself
+            wires = bus_of(board, display["commands"]) or {}
+            display["bus"].update(command_sck=wires.get("sclk"), command_sda=wires.get("mosi"))
     if displays:
         board["displays"] = [d for d in displays if d["primary"]] + [d for d in displays if not d["primary"]]
         board["display"] = board["displays"][0]
@@ -697,10 +712,14 @@ def read_board(path):
     buses = data.get("buses") or {}
     if not isinstance(buses, dict):
         raise ValueError("buses is not a dictionary")
+    commands = {display["commands"] for display in data.get("displays") or () if "commands" in display}
+    for name in commands:
+        if not name.startswith("spi.soft"):
+            raise ValueError(f'the commands of a display go on a bus made in software, "spi.soft0", not on {name}')
     for kind, named in buses.items():
         for own, bus in (named or {}).items():
             if kind in ("spi", "qspi"):
-                if facts and own not in facts[0]:
+                if facts and own not in facts[0] and f"{kind}.{own}" not in commands:
                     raise ValueError(f'the chip {target} has no "{own}" to wire: {", ".join(facts[0])}')
                 signals = ("mosi", "sclk") if kind == "spi" else ("d0", "d1", "d2", "d3", "sclk")  # a display may have no miso
                 for signal in signals:
@@ -829,8 +848,8 @@ def read_board(path):
                     raise ValueError(f"the bus {bus_name} has {len(bus_of(data, bus_name)['data'])} data lines for {depth} bits a pixel: a pixel goes in one clock")
             if kind == "i2c" and i2c_address(display["bus"].get("address")) is None:
                 raise ValueError('a display on I2C needs its 7-bit address, e.g. "0x3C"')
-            for line in display["entry"]["supports"].get("lines") or {"spi": ("cs", "dc"), "qspi": ("cs",), "p8": ("cs",), "dsi": (), "rgb": (), "i2c": ()}[kind]:
-                if line not in display["bus"]:
+            for line in display["init"].get("supports", {}).get("lines") or display["entry"]["supports"].get("lines") or {"spi": ("cs", "dc"), "qspi": ("cs",), "p8": ("cs",), "dsi": (), "rgb": (), "i2c": ()}[kind]:
+                if line not in display["bus"] or line.startswith("command_") and display["bus"][line] is None:
                     raise ValueError(f'the display lacks its "{line}" line')
         else:
             raise ValueError(f'panel driver not known: "{driver}"')
@@ -1150,7 +1169,8 @@ def glue_of(board):
     beside = [key for part, device in board["devices"].items() if part not in {shown["name"] for shown in displays} and device.get("used") is not False for key in device.get("on") or ()]
     beside += [name for name in display_buses if sum(shown["bus"]["bus"] == name for shown in displays) > 1]
     shared = {name for name in display_buses if bus_parts(name)[0] == "spi" and name in beside}
-    plain_spi = {own: bus for own, bus in (buses.get("spi") or {}).items() if f"spi.{own}" in shared or f"spi.{own}" not in display_buses}
+    soft = {bus_parts(shown["commands"])[1] for shown in displays if "commands" in shown}
+    plain_spi = {own: bus for own, bus in (buses.get("spi") or {}).items() if own not in soft and (f"spi.{own}" in shared or f"spi.{own}" not in display_buses)}
     L = []
     out = L.append
     out("/*")
@@ -1232,7 +1252,7 @@ def glue_of(board):
         out("")
 
         # ---- the shared buses as the program sees them ----
-        spi_hosts = sorted(set(list(buses.get("spi") or {}) + list(buses.get("qspi") or {})))
+        spi_hosts = sorted({*(buses.get("spi") or {}), *(buses.get("qspi") or {})} - soft)
         fields = []
         if plain_spi:
             entries = ", ".join(f"&board_spi_{own}" for own in sorted(plain_spi))
@@ -1310,11 +1330,12 @@ def glue_of(board):
                 out(f"    return {fill_call(transport['shared'], values)};")
                 bus_field = f".i2c_port = I2C_NUM_{port_of(own, 'i2c')}, .on_i2c = display{i}_bus"
             else:
-                values = {**transport.get("defaults", {}), **{key: value if key in resolve.NOT_LINES - {"data"} else c_lines(value) for key, value in bus.items()}, "host": f"{(own or '').upper()}_HOST"}
+                values = {**transport.get("defaults", {}), **(entry.get("defaults") or {}), **{key: value if key in resolve.NOT_LINES - {"data"} else c_lines(value) for key, value in bus.items()}, "host": f"{(own or '').upper()}_HOST"}
                 own_select = "{cs}" in entry["init"][0]["args"]  # the driver of such a chip holds its select itself, so the bus has none
                 values.update({"dc": "GPIO_NUM_NC", **{line: c_gpio(db[line]) for line in ("cs", "dc") if line in db and not (own_select and line == "cs")}})
                 values.update({"hz": db["hz"]} if "hz" in db else {})  # the speed of a device goes before that of its bus
                 values.update({"mode": db["mode"]} if "mode" in db else {})
+                values.update({line: c_gpio(db[line]) for line in db if line.startswith("command_")})
                 values.setdefault("cs", "GPIO_NUM_NC")
                 if "pins" in transport:
                     # an init that takes its lines in a structure: a constant of it beside the function
@@ -1323,7 +1344,7 @@ def glue_of(board):
                     values["pins"] = f"display{i}_pins"
                 out(f"static dgx_bus_protocols_t *display{i}_bus(void)")
                 out("{")
-                out(f"    return {fill_call(transport['shared' if bus_name in shared else 'init'], values)};")
+                out(f"    return {fill_call(bus_step(transport, 'shared' if bus_name in shared else 'init', values), values)};")
                 bus_field = f".bus = display{i}_bus"
             out("}")
             out("")

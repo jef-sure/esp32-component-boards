@@ -4,5 +4,5 @@
         "display": "graphics",
         "touch": true
     },
-    "says": "the board starts: jef-sure/dgx >=0.10.12,<0.13.0 (this kit from 0.12.7); espressif/esp_lcd_axs15231b ^2.1.1"
+    "says": "the board starts: jef-sure/dgx >=0.10.12,<0.14.0 (this kit from 0.12.7); espressif/esp_lcd_axs15231b ^2.1.1"
 }

@@ -49,7 +49,11 @@ const struct board_i2c_table board_i2c_table = {.buses = board_i2c_buses, .count
 /* lcd: a 480x272 nv3041a on qspi.spi2. */
 static dgx_bus_protocols_t *display0_bus(void)
 {
+#if BOARDS_VERSION_JEF_SURE__DGX >= BOARDS_VERSION(0, 13, 0)
+    return dgx_qspi_init(SPI2_HOST, SPI_DMA_CH_AUTO, GPIO_NUM_21, GPIO_NUM_48, GPIO_NUM_40, GPIO_NUM_39, GPIO_NUM_47, GPIO_NUM_45, 40000000);
+#else
     return dgx_qspi_init(SPI2_HOST, SPI_DMA_CH_AUTO, GPIO_NUM_21, GPIO_NUM_48, GPIO_NUM_40, GPIO_NUM_39, GPIO_NUM_47, GPIO_NUM_45, 40000000, 0);
+#endif
 }
 
 static dgx_screen_t *display0_screen(dgx_bus_protocols_t *bus)

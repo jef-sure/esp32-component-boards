@@ -241,7 +241,7 @@ device of the program would wait for the bus forever.
 When the board's data puts a touch panel or an SD card on the display's bus, the
 component sets the bus up and the display joins it with `dgx_spi_init_on_bus()`.
 The display then holds the bus only while it draws. The program's device can be
-used between drawings, but not inside a `dgx_screen_progress_up()` batch in the
+used between drawings, but not inside a `dgx_screen_batch_begin()` batch in the
 same task: the display holds the bus until the batch ends.
 
 `board_spi_taken` says whether a host is claimed by any bus of the board, SPI or

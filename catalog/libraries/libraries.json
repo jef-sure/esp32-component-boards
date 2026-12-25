@@ -8814,7 +8814,7 @@
         },
         "esp-idf/jef-sure/dgx": {
             "title": "DGX",
-            "version": "0.12.24",
+            "version": "0.13.0",
             "repository": "https://github.com/jef-sure/esp32-component-dgx",
             "platforms": ["esp_idf"],
             "chips": [
@@ -8849,7 +8849,7 @@
         },
         "esp-idf/jef-sure/dgx-di": {
             "title": "DGX-DI",
-            "version": "0.2.2",
+            "version": "0.3.0",
             "repository": "https://github.com/jef-sure/esp32-component-dgx-di",
             "platforms": ["esp_idf"],
             "chips": ["gsl3680"],

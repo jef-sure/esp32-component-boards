@@ -137,6 +137,15 @@ an SPI, I2C or I2S bus is a host or port of the chip: `spi.spi2` is its SPI2,
 Any other kind (`sdio`, `sdspi`) is kept as data. The program reads it with
 `board_bus_get("sdio.sdio0", "clk", &pin)`.
 
+An RGB panel whose controller takes its settings on three wires, as the ST7701S does, is on two buses: the picture goes on
+`rgb`, the commands on an SPI made in software, with `role` `control`. DGX 0.13 and later drives these wires; the glue
+gives them to `dgx_rgb_init_with`.
+
+```json
+"buses": { "rgb": { "rgb0": { "pclk": 41, ... } }, "spi": { "soft0": { "mosi": 1, "miso": "nc", "sclk": 2 } } },
+"devices": { "lcd": { "chip": "st7701", "on": { "rgb.rgb0": { "role": "data" }, "spi.soft0": { "role": "control", "cs": 16 } } } }
+```
+
 ## Devices
 
 `devices` holds named devices. A device with `chip` has the entry of
@@ -504,7 +513,8 @@ backlight lit by a low level the glue lights too, as a driver
 that takes `{backlight}` lights it by a high one. `transports` says how the library sets a bus up:
 `init` creates it, `shared` joins one set up before. An `init` that takes its lines in a structure, as
 `dgx_rgb_init` does, names it in `pins`, its type and its fields: the glue makes a constant of it, `{pins}`
-in `args`.
+in `args`. `with` has other calls, taken when a display gives one of the values named in `when`, or another than
+`defaults` has: `dgx_spi_init` of DGX 0.13 takes no SPI mode, and `dgx_spi_init_with` does.
 
 An operation not listed in `supports` is one the library does not do:
 `"mifare_classic": ["uid", "ndef_read"]` says it reads NDEF from such a card and does not write

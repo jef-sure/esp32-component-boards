@@ -1508,6 +1508,17 @@
         "requires": { "type": "array", "uniqueItems": true, "items": { "type": "string" } },
         "init": { "$ref": "#/$defs/libraryStep" },
         "shared": { "$ref": "#/$defs/libraryStep", "description": "On a bus set up before." },
+        "with": {
+          "description": "The calls in place of init and shared when a display gives one of the values of when, or gives another than defaults has: the mode of SPI, the wires of the commands of an RGB panel.",
+          "type": "object",
+          "required": ["when", "init"],
+          "additionalProperties": false,
+          "properties": {
+            "when": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+            "init": { "$ref": "#/$defs/libraryStep" },
+            "shared": { "$ref": "#/$defs/libraryStep" }
+          }
+        },
         "pins": {
           "description": "The init takes the lines in a structure: the glue makes a constant of this type with these fields, a list of lines as an array, and {pins} in the args is its name.",
           "type": "object",

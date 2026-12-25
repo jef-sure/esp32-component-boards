@@ -338,6 +338,44 @@ def expander_wrong():
     return wrong
 
 
+def dgx_calls_wrong():
+    """The buses DGX sets up by its calls with options, from 0.13.0 on: the commands of an RGB panel, the mode of SPI, the high
+    CS of an ST7920. Under the older versions the glue has the arguments those take."""
+    kit = lambda module, **use: {"format": "jef-sure/boards", "format_version": 2, "kind": "project", "name": "kit", "extends": "esp32_devkit", "title": "A kit",
+                                 "description": "a case", "buses": {"spi": {"spi2": {"mosi": 23, "miso": 19, "sclk": 18}}},
+                                 "modules": {"display": {"module": module, **use, "supply": {"VCC": "3V3"}}}}
+    lines = "SPI2_HOST, SPI_DMA_CH_AUTO, GPIO_NUM_23, GPIO_NUM_19, GPIO_NUM_18"
+    rgb = json.loads((TESTS / "good" / "rgb_with_commands.json").read_text())
+    hosted = json.loads(json.dumps(rgb).replace("soft0", "spi2"))
+    bare = json.loads(json.dumps(rgb))
+    del bare["devices"]["lcd"]["on"]["spi.soft0"]
+    del bare["buses"]["spi"]
+    cases = (
+        (rgb, ("rgb_with_commands needs jef-sure/dgx 0.13.0 or later", ".spi = &(const dgx_rgb_spi_pins_t){.cs = GPIO_NUM_16, .sck = GPIO_NUM_2, .sda = GPIO_NUM_1}",
+               "&dgx_rgb_panel_st7701_480x480, DgxRgbTwoFrames", "board_spi_table = {.count = 0}")),
+        (kit("lcd12864_st7920", on={"spi.spi2": {"cs": 27}}, pins={"rst": 32}),
+         (f"dgx_spi_init_with({lines}, GPIO_NUM_27, GPIO_NUM_NC, 1000000, &(const dgx_spi_options_t){{.spi_mode = 0, .cs_high = true}})", "dgx_st7920_init(bus, GPIO_NUM_32, GPIO_NUM_NC);",
+          f"dgx_spi_init({lines}, GPIO_NUM_NC, GPIO_NUM_NC, 1000000, 0)", "dgx_st7920_init(bus, GPIO_NUM_32, GPIO_NUM_NC, GPIO_NUM_27)")),
+        (kit("tft13_st7789", on={"spi.spi2": {}}, pins={"rst": 32, "dc": 33, "backlight": 25}),
+         (f"dgx_spi_init_with({lines}, GPIO_NUM_NC, GPIO_NUM_33, 40000000, &(const dgx_spi_options_t){{.spi_mode = 3, .cs_high = false}})",
+          f"dgx_spi_init({lines}, GPIO_NUM_NC, GPIO_NUM_33, 40000000, 3)")),
+        (hosted, ('refused: the commands of a display go on a bus made in software, "spi.soft0", not on spi.spi2',)),
+        (bare, ('refused: the display lacks its "command_cs" line',)),
+    )
+    wrong = []
+    for board, parts in cases:
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "board.json"
+            path.write_text(json.dumps(board))
+            try:
+                text = boards_gen.gen_c(boards_gen.read_board(path))
+            except ValueError as error:
+                text = f"refused: {error}"
+        wrong += [f"{board['title']}: no {part} in {text[:200] if text.startswith('refused') else 'the glue'}" for part in parts if part not in text]
+    print(f"calls of DGX with options: {'0 wrong' if not wrong else '; '.join(wrong)}")
+    return wrong
+
+
 def presets_wrong():
     """board_select.py writes for one board what it writes for several, a preset for each in the order named, and leaves a
     CMakePresets.json or a file of defaults of another alone."""
@@ -1436,6 +1474,7 @@ def main():
     failed += reports_refused()
     failed += goods_wrong()
     failed += len(expander_wrong())
+    failed += len(dgx_calls_wrong())
     failed += presets_wrong()
     failed += cmake_wrong()
     failed += carried_wrong()

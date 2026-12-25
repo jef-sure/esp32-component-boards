@@ -17,6 +17,13 @@
   Ethernet PHY, a button. The glue switches the supply and pulses the reset before the library of the part starts; a reset
   that two parts share is given once. The first expander is the PCF8574, on the I2C driver of ESP-IDF at the 100 kHz of
   its datasheet. A line through an expander that the glue cannot set, such as a backlight, is refused with its name.
+- DGX 0.13 and DGX-DI 0.3 are taken beside DGX 0.12 and DGX-DI 0.2: the glue has the calls of both, and the version of
+  the build chooses. A program that calls DGX itself changes what the CHANGES of DGX 0.13 names. The compiler
+  does not catch one of these changes: calls that returned `bool` return `esp_err_t`, among them `dgx_dsi_bench()` and
+  `dgx_dsi_tune()`, see [docs/en/calibration.md](docs/en/calibration.md).
+- An RGB panel that takes its settings on three wires, as those on the ST7701S do: the board puts the commands on
+  `spi.soft0` with the role `control`, and the display starts with DGX 0.13 or later. With an older DGX the build stops
+  and names the version needed.
 - The wait after a line of supply is not shorter than `delay_ms` at any tick rate of FreeRTOS. Before, 5 ms at 100 Hz was
   no wait.
 

@@ -10,6 +10,8 @@
   `board_encoder_count()` how many knobs the board has. A step is a detent. An interrupt counts the turns, so a program
   that is busy drawing loses none. In the data, `config` of an `encoder` has `quarters`, the changes of its lines in a
   step, and `leads`, the line that changes first clockwise.
+- The examples `hello_lvgl` and `hello_ui` take DGX-LVGL 0.2 and dgx-ui 0.2, which are on DGX 0.13, so they build for the
+  CrowPanel 2.1 too. A program with DGX-LVGL 0.1 or dgx-ui 0.1 gets DGX 0.12, and the build for that board stops.
 - `hz` of an I2C bus is the speed of the devices on it that give none of their own. Before, only a
   display took it.
 - A project over a board whose RGB panel is not used is generated also when the commands of that panel have a bus of

@@ -141,7 +141,7 @@ def skeleton_files(fill):
 # the examples the registry hands out as a new project: the libraries each takes beside the component, and the files of
 # main/ that are its own, not the skeleton's
 EXAMPLES = {EXAMPLE: {"dependencies": "", "own": ()},
-            EXAMPLE.parent / "hello_ui": {"dependencies": '\n  jef-sure/dgx-ui: "^0.1.13"', "own": ("main/CMakeLists.txt", "main/main.c")}}
+            EXAMPLE.parent / "hello_ui": {"dependencies": '\n  jef-sure/dgx-ui: "^0.2.0"', "own": ("main/CMakeLists.txt", "main/main.c")}}
 
 
 def example_files(example=EXAMPLE):

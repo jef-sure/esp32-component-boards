@@ -80,6 +80,14 @@
             "by": "Anton, with dgx_di_calibrate_measure",
             "date": "2026-12-22",
             "notes": "Three rounds of nine targets: the touch reports both axes turned half round against the picture."
+        },
+        "touch_picture": {
+            "level": "hardware",
+            "covers": ["devices.touch", "devices.lcd"],
+            "by": "Anton, a program of the bench through this component, ESP-IDF 6.1, DGX 0.13.0, DGX-DI 0.3.0",
+            "date": "2026-12-25",
+            "result": "confirmed",
+            "notes": "The picture is right, and a finger at the four corners and in the middle is marked where it is."
         }
     },
     "buses": {

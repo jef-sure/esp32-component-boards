@@ -1,0 +1,23 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "device",
+    "name": "cst826",
+    "title": "Hynitron CST826",
+    "maker": "hynitron",
+    "part": "CST826",
+    "class": "touch",
+    "on": {"i2c": {"required": true, "address": "0x15"}},
+    "config": {"fingers": 1},
+    "notes": [
+        "The chip reports two points; the driver of the CST816S reads the first.",
+        "The reset is active low: 5 ms of pulse, then 100 ms until the chip has started."
+    ],
+    "checked": {
+        "facts": {
+            "level": "datasheet",
+            "source": "CST826 CST836U V1.02, in Datasheet/ of github.com/Elecrow-RD/CrowPanel-2.1inch-HMI-ESP32-Rotary-Display-480-480-IPS-Round-Touch-Knob-Screen",
+            "date": "2026-12-25"
+        }
+    }
+}

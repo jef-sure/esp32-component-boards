@@ -8676,7 +8676,7 @@
             "title": "esp_lcd_touch",
             "repository": "https://components.espressif.com/components/espressif/esp_lcd_touch",
             "platforms": ["esp_idf"],
-            "chips": ["axs15231b", "cst816s", "cst820", "gt911", "xpt2046"],
+            "chips": ["axs15231b", "cst816s", "cst820", "cst826", "gt911", "xpt2046"],
             "version": "1.2.1"
         },
         "esp-idf/espressif/esp_lcd_touch_cst816s": {
@@ -8684,7 +8684,7 @@
             "version": "1.1.2",
             "repository": "https://components.espressif.com/components/espressif/esp_lcd_touch_cst816s",
             "platforms": ["esp_idf"],
-            "chips": ["cst816s", "cst820"],
+            "chips": ["cst816s", "cst820", "cst826"],
             "requires": ["esp-idf/espressif/esp_lcd_touch"]
         },
         "esp-idf/espressif/esp_lcd_touch_ft5x06": {

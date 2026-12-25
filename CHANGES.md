@@ -1,5 +1,16 @@
 # CHANGES
 
+## Unreleased
+
+- New board: the Elecrow CrowPanel 2.1 rotary display, `crowpanel_rotary_2_1`: a round 480x480 ST7701S on RGB inside a
+  knob that turns and presses, a CST826 touch and an ESP32-S3R8. The supply and the reset of the panel, the reset of the
+  touch and the press of the knob go through its PCF8574. It needs DGX 0.13. Its pins are those of Elecrow's schematic
+  of V1.0.
+- `hz` of an I2C bus is the speed of the devices on it that give none of their own. Before, only a
+  display took it.
+- A project over a board whose RGB panel is not used is generated also when the commands of that panel have a bus of
+  their own. Before, it was refused.
+
 ## 0.2.11 (2026-12-25)
 
 - `board_select.py` carries what menuconfig set before a board was chosen, in `sdkconfig` of the project, into

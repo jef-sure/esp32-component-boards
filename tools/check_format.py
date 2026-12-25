@@ -321,6 +321,9 @@ def expander_wrong():
                  ".rst = GPIO_NUM_NC, .irq = GPIO_NUM_NC", '.name = "boot", .pin = 0'):
         if part not in texts[0]:
             wrong.append(f"lines_on_expander: the glue has no {part}")
+    refused(lambda board: board["buses"]["i2c"]["i2c0"].update(hz=100000))
+    if ".i2c_hz = 100000" not in texts[1]:
+        wrong.append("lines_on_expander: the touch does not take the speed of its bus")
     line = lambda bit, **more: {"via": "io", "bit": bit, **more}
     cases = (
         ("its backlight through io", lambda board: board["devices"]["lcd"]["pins"].update(backlight=line(6))),
@@ -350,6 +353,8 @@ def dgx_calls_wrong():
     bare = json.loads(json.dumps(rgb))
     del bare["devices"]["lcd"]["on"]["spi.soft0"]
     del bare["buses"]["spi"]
+    unused = json.loads(json.dumps(rgb))
+    unused["devices"]["lcd"]["used"] = False
     cases = (
         (rgb, ("rgb_with_commands needs jef-sure/dgx 0.13.0 or later", ".spi = &(const dgx_rgb_spi_pins_t){.cs = GPIO_NUM_16, .sck = GPIO_NUM_2, .sda = GPIO_NUM_1}",
                "&dgx_rgb_panel_st7701_480x480, DgxRgbTwoFrames", "board_spi_table = {.count = 0}")),
@@ -360,6 +365,7 @@ def dgx_calls_wrong():
          (f"dgx_spi_init_with({lines}, GPIO_NUM_NC, GPIO_NUM_33, 40000000, &(const dgx_spi_options_t){{.spi_mode = 3, .cs_high = false}})",
           f"dgx_spi_init({lines}, GPIO_NUM_NC, GPIO_NUM_33, 40000000, 3)")),
         (hosted, ('refused: the commands of a display go on a bus made in software, "spi.soft0", not on spi.spi2',)),
+        (unused, ("board_spi_table = {.count = 0}",)),
         (bare, ('refused: the display lacks its "command_cs" line',)),
     )
     wrong = []

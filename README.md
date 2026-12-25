@@ -159,6 +159,7 @@ version of each range and the newest of each older line, see [versions](docs/en/
 <!-- boards:table -->
 | board | chip | display | touch | sound | button | tried on the board |
 |---|---|---|---|---|---|---|
+| Elecrow CrowPanel 2.1 rotary display | ESP32-S3 | 480x480 ST7701, RGB, 53.28x53.28 mm | CST826 | none | yes | display, touch, button |
 | CYD (ESP32-2432S028R) | ESP32 | 320x240 ILI9341, SPI, 58x43 mm | XPT2046 (resistive) | DAC, GPIO26 | yes | display, touch; only started: sound |
 | Sunton ESP32-8048S070C | ESP32-S3 | 800x480 EK9716, RGB, 154x86 mm | GT911; calibration a placeholder | I2S amplifier | yes | display |
 | ESP32-C3 with a 0.42-inch OLED | ESP32-C3 | 72x40 SSD1306, I2C, 9.196x5.18 mm | none | none | yes | display |

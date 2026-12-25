@@ -154,6 +154,7 @@ python3 managed_components/jef-sure__boards/tools/boards_mcp.py --install
 <!-- boards:table -->
 | плата | чип | дисплей | тач | звук | кнопка | проверено на плате |
 |---|---|---|---|---|---|---|
+| Elecrow CrowPanel 2.1 rotary display | ESP32-S3 | 480x480 ST7701, RGB, 53.28x53.28 mm | CST826 | нет | да | дисплей, тач, кнопка |
 | CYD (ESP32-2432S028R) | ESP32 | 320x240 ILI9341, SPI, 58x43 mm | XPT2046 (резистивный) | DAC, GPIO26 | да | дисплей, тач; только запуск: звук |
 | Sunton ESP32-8048S070C | ESP32-S3 | 800x480 EK9716, RGB, 154x86 mm | GT911; калибровка-заглушка | усилитель I2S | да | дисплей |
 | ESP32-C3 with a 0.42-inch OLED | ESP32-C3 | 72x40 SSD1306, I2C, 9.196x5.18 mm | нет | нет | да | дисплей |

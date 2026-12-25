@@ -1,0 +1,246 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "board",
+    "name": "crowpanel_rotary_2_1",
+    "title": "Elecrow CrowPanel 2.1 rotary display",
+    "maker": "elecrow",
+    "part": "CrowPanel 2.1inch-HMI ESP32 Rotary Display 480*480",
+    "revision": "V1.0",
+    "description": "A round 2.1-inch 480x480 ST7701S on 16-bit RGB inside a knob that turns and presses, CST826 touch; an ESP32-S3R8 with 16 MB flash and 8 MB octal PSRAM",
+    "notes": [
+        "A round board at the back is on the cable of J10: it carries the connectors UART, I2C and USB-5V-IN, a spare 12-pin FPC and the buttons BOOT and RESET. Its schematic is not published.",
+        "Elecrow lists a hardware V1.1 with the same programming; the schematic it publishes, and this data, are of V1.0.",
+        "The supply and the reset of the panel, the reset of the touch and the press of the knob are on a PCF8574, U3. Its INT goes to no GPIO, so the press is read over I2C. The PCF8574 takes 100 kHz, so the bus runs at that.",
+        "The knob lies over the edge of the glass: the touch is not accurate near the rim, so keep small buttons away from it.",
+        "The frame buffers of the display lie in PSRAM, and the interrupt that copies them to the panel runs on the core that made the display: call board_display_init from the task that draws. docs/rgb-display-en.md of DGX has the frames a second counted on this board.",
+        "GPIO 0, 3, 45 and 46 set how the chip starts, and three of them carry the picture: B2 is on 45, R1 on 46, R2 on 3."
+    ],
+    "mcu": {
+        "target": "esp32s3",
+        "part": "ESP32-S3R8",
+        "flash_mb": 16,
+        "psram_mb": 8,
+        "psram_mhz": 80,
+        "revision": "0.2",
+        "antenna": {"kind": "on_board", "form": "trace"}
+    },
+    "checked": {
+        "pins": {
+            "level": "schematic",
+            "source": "ESP32_Display_2.1(K)_Main_V1.0.sch and .pdf, Eagle_SCH&PCB of github.com/Elecrow-RD/CrowPanel-2.1inch-HMI-ESP32-Rotary-Display-480-480-IPS-Round-Touch-Knob-Screen at 57c05b4",
+            "date": "2026-12-25"
+        },
+        "pins_vendor": {
+            "level": "vendor-code",
+            "covers": ["devices.lcd", "devices.touch", "devices.knob", "devices.encoder", "buses"],
+            "source": "example/Arduino/RotaryScreen_2_1 of github.com/Elecrow-RD/CrowPanel-2.1inch-HMI-ESP32-Rotary-Display-480-480-IPS-Round-Touch-Knob-Screen at 57c05b4",
+            "date": "2026-12-25",
+            "result": "confirmed",
+            "notes": "The same pins. The text \"ADD:0X3C\" of the schematic beside U3 is not its address: A0 is high, A1 and A2 are low, which gives 0x21."
+        },
+        "back": {
+            "level": "vendor-docs",
+            "covers": ["connectors.UART", "connectors.I2C", "connectors.USB-5V-IN"],
+            "source": "the print on the round board at the back, \"ESP32 Display 2.1 V1.0\"; readme.md of the same repository names the connectors ZX-MX 1.25-4P",
+            "date": "2026-12-25",
+            "notes": "The names of the contacts are printed; the GPIOs are of the lines with the same names on J10."
+        },
+        "chip": {
+            "level": "hardware",
+            "covers": ["mcu"],
+            "by": "the boot log",
+            "unit": "MAC 14:c1:9f:26:64:f0",
+            "date": "2026-12-25",
+            "notes": "ESP32-S3 revision v0.2, 16 MB flash, 8 MB PSRAM at 80 MHz."
+        },
+        "i2c": {
+            "level": "hardware",
+            "covers": ["buses.i2c.i2c0", "devices.io", "devices.touch"],
+            "by": "a program of the bench",
+            "unit": "MAC 14:c1:9f:26:64:f0",
+            "date": "2026-12-25",
+            "notes": "0x21 the PCF8574, 0x15 the touch. With P0 low the touch is held in reset and is not found."
+        },
+        "glass": {
+            "level": "hardware",
+            "covers": ["devices.lcd", "buses.rgb", "buses.spi"],
+            "by": "the author of DGX, on this board",
+            "source": "CHANGES.md and docs/rgb-display-en.md of DGX 0.13.0",
+            "date": "2026-12-25",
+            "notes": "60 frames a second at 16 MHz; the panel takes 30 MHz too, which leaves less for drawing."
+        },
+        "size": {
+            "level": "vendor-docs",
+            "covers": ["devices.lcd.config.panel"],
+            "source": "2.1Inches Circular_P021B002-IPS(3.3V).pdf, Datasheet of github.com/Elecrow-RD/CrowPanel-2.1inch-HMI-ESP32-Rotary-Display-480-480-IPS-Round-Touch-Knob-Screen at 57c05b4: display area 53.28 x 53.28 mm",
+            "date": "2026-12-25"
+        },
+        "knob": {
+            "level": "hardware",
+            "covers": ["devices.knob", "devices.encoder"],
+            "by": "Anton, a program of the bench",
+            "unit": "MAC 14:c1:9f:26:64:f0",
+            "date": "2026-12-25",
+            "notes": "P5 is low while the knob is pressed. Two quarters of the encoder a detent; clockwise, B changes before A."
+        },
+        "touch": {
+            "level": "hardware",
+            "covers": ["devices.touch"],
+            "by": "dgx_di_calibrate_measure_round of DGX-DI 0.3.0, ten rounds by Anton, then 17 other places",
+            "unit": "MAC 14:c1:9f:26:64:f0",
+            "date": "2026-12-25",
+            "notes": "The axes of the touch run as those of the display. At 17 places the calibration was not measured at, touches are 16 pixels off on average and 26 at worst without it, 13 and 24 with it; a pixel is 0.11 mm. Near the lower edge the touch gives Y 480 and X some 50 pixels to the left; the calibration does not correct this."
+        },
+        "picture": {
+            "level": "hardware",
+            "covers": ["devices.lcd"],
+            "by": "Anton, a program of the bench through this component",
+            "unit": "MAC 14:c1:9f:26:64:f0",
+            "date": "2026-12-25",
+            "notes": "The colors and the orientation are right."
+        },
+        "start": {
+            "level": "hardware",
+            "covers": ["devices.lcd", "devices.io", "devices.knob", "power"],
+            "by": "a program of the bench through this component, ESP-IDF 6.1, DGX 0.13.0",
+            "unit": "MAC 14:c1:9f:26:64:f0",
+            "date": "2026-12-25",
+            "notes": "The supply and the resets through the PCF8574, the display, the touch and the press of the knob start and work."
+        }
+    },
+    "buses": {
+        "rgb": {
+            "rgb0": {
+                "pclk": 41,
+                "hsync": 15,
+                "vsync": 7,
+                "de": 40,
+                "data": [5, 45, 48, 47, 21, 14, 13, 12, 11, 10, 9, 46, 3, 8, 18, 17],
+                "hz": 16000000
+            }
+        },
+        "spi": {"soft0": {"mosi": 1, "miso": "nc", "sclk": 2}},
+        "i2c": {"i2c0": {"sda": 38, "scl": 39, "hz": 100000}},
+        "uart": {"uart0": {"tx": 43, "rx": 44}}
+    },
+    "power": [
+        {"name": "VCC_5V", "source": "usb", "mv": 5000, "why": "Contacts 1 and 2 of J10."},
+        {
+            "name": "VDD_3.3V",
+            "from": "VCC_5V",
+            "through": "reg_3v3",
+            "regulator": "buck",
+            "mv": 3300,
+            "feeds": ["mcu", "io", "touch"],
+            "why": "The backlight takes its anode from here through R23, 3.9 ohm."
+        },
+        {
+            "name": "VDD_LCD",
+            "from": "VDD_3.3V",
+            "through": "q_lcd",
+            "line": {"via": "io", "bit": 3},
+            "level": 0,
+            "delay_ms": 20,
+            "feeds": ["lcd"],
+            "why": "P3 is the gate of Q1, a P-MOSFET: low is on, and R1 holds it off."
+        }
+    ],
+    "connectors": {
+        "J10": {
+            "type": "FPC, 12 pins",
+            "of": "fpc_0_5",
+            "pins": ["VCC_5V", "VCC_5V", 44, 43, 39, 38, 19, 20, "RESET", 0, "GND", "GND"]
+        },
+        "UART": {"type": "4 pins", "aka": ["ZX-MX 1.25-4P"], "of": "mx_1_25", "pins": [44, 43, "VCC_5V", "GND"]},
+        "I2C": {"type": "4 pins", "aka": ["ZX-MX 1.25-4P"], "of": "mx_1_25", "pins": [39, 38, "VCC_5V", "GND"]},
+        "USB-5V-IN": {"type": "4 pins", "aka": ["ZX-MX 1.25-4P"], "of": "mx_1_25", "pins": ["GND", 20, 19, "VCC_5V"]}
+    },
+    "devices": {
+        "io": {
+            "chip": "pcf8574",
+            "ref": "U3",
+            "on": {"i2c.i2c0": {"address": "0x21"}},
+            "notes": "P1 (RW) and P6 (ENCODER_A) go nowhere. P7 is not wired."
+        },
+        "lcd": {
+            "chip": "st7701",
+            "part": "P021B002",
+            "on": {"rgb.rgb0": {"role": "data"}, "spi.soft0": {"role": "control", "cs": 16}},
+            "pins": {"rst": {"via": "io", "bit": 4}, "backlight": {"gpio": 6, "active": "high"}},
+            "config": {
+                "primary": true,
+                "panel": {"width": 480, "height": 480, "mm_w": 53.28, "mm_h": 53.28, "round": true},
+                "depth_bits": 16
+            },
+            "controls": {"orientation": {"start": {"x": "left-right", "y": "top-bottom", "swap": false}}},
+            "notes": "16 lines of RGB565: blue and red have five, green six."
+        },
+        "touch": {
+            "chip": "cst826",
+            "on": {"i2c.i2c0": {}},
+            "pins": {"rst": {"via": "io", "bit": 0}, "int": {"via": "io", "bit": 2}},
+            "config": {
+                "over": "lcd",
+                "x_max": 479,
+                "y_max": 479,
+                "calibrations": [
+                    {
+                        "rule": "the newest",
+                        "measured_with": {
+                            "esp-idf/jef-sure/dgx-di": "0.3.0",
+                            "esp-idf/jef-sure/dgx": "0.13.0",
+                            "esp-idf/espressif/esp_lcd_touch_cst816s": "1.1.2"
+                        },
+                        "notes": "dgx_di_calibrate_measure_round, two runs by Anton, three rounds and seven; the places are the medians of the ten touches in the logs. The lower place, 240,449, is left out: the touch gave Y 480 there every time and X 35 to 72 to the left, and with it the calibration moved the corners by up to 24 pixels. The numbers of how far off are of the eight places kept.",
+                        "x_max": 479,
+                        "y_max": 479,
+                        "width": 480,
+                        "height": 480,
+                        "left_up": {"meant": [92, 92], "device": [108, 115]},
+                        "right_up": {"meant": [387, 92], "device": [375, 115]},
+                        "left_down": {"meant": [92, 387], "device": [114, 399]},
+                        "right_down": {"meant": [387, 387], "device": [380, 400]},
+                        "up": {"meant": [240, 30], "device": [256, 34]},
+                        "left": {"meant": [30, 240], "device": [56, 259]},
+                        "right": {"meant": [449, 240], "device": [427, 255]},
+                        "middle": {"meant": [240, 240], "device": [244, 258]},
+                        "libraries": {
+                            "esp-idf/jef-sure/dgx-di": {
+                                "rounds": 10,
+                                "blink_ms": 100,
+                                "gap_ms": 0,
+                                "off_tenths": 204,
+                                "worst_tenths": 260,
+                                "left_tenths": 39,
+                                "left_worst_tenths": 60
+                            }
+                        }
+                    }
+                ]
+            },
+            "notes": "On the cable of the panel."
+        },
+        "knob": {
+            "class": "button",
+            "ref": "K112",
+            "pins": {"in": {"via": "io", "bit": 5, "active": "low"}},
+            "notes": "The press of the knob. R21, 10K, pulls it up."
+        },
+        "encoder": {
+            "class": "encoder",
+            "ref": "J1",
+            "part": "EC28A-C15H15P3",
+            "pins": {"a": 42, "b": 4},
+            "notes": "Pulled up by R19 and R20, 10K. 15 periods a turn, two detents a period."
+        },
+        "boot": {"class": "button", "pins": {"in": {"gpio": 0, "active": "low"}}, "notes": "On contact 10 of J10."},
+        "usb": {
+            "class": "usb",
+            "pins": {"d_minus": 19, "d_plus": 20},
+            "notes": "The USB Serial/JTAG of the chip, through R43 and R44, 10 ohm."
+        },
+        "reg_3v3": {"class": "other", "ref": "U2", "part": "RY3420"},
+        "q_lcd": {"class": "other", "ref": "Q1", "part": "PMOS-3401-4A"}
+    }
+}

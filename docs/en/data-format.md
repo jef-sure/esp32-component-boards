@@ -125,7 +125,7 @@ an SPI, I2C or I2S bus is a host or port of the chip: `spi.spi2` is its SPI2,
 |---|---|
 | `spi` | `mosi`, `miso`, `sclk`; `hz` optional |
 | `qspi` | `d0`..`d3`, `sclk`; `hz` optional |
-| `i2c` | `sda`, `scl`; `hz` optional |
+| `i2c` | `sda`, `scl`; `hz` optional: the speed of the devices that give none of their own, for a bus with a slow chip on it |
 | `i2s` | `bclk` and `ws`, or `clk` for PDM (`"nc"` for a PDM output with no clock line, into a filter); `mclk`, `dout`, `din` optional; `dout2`, `din2`..`din4` for more PDM lines |
 | `dsi` | `lanes`, `lane_mbps`, `phy_ldo_chan`, `phy_ldo_mv` |
 | `p8` | `d0`..`d7`, `wr`, `dc`, `hz`; `rd` optional |

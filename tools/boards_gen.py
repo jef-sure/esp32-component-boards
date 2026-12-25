@@ -125,6 +125,21 @@ def transport_of(display):
     return resolve.library(display["library"])["transports"][bus_parts(display["bus"]["bus"])[0]]
 
 
+def on_bus_pace(device, buses):
+    """A device whose connections to I2C run at the speed of the bus, where it has one and they name none."""
+    paced = {key: {"hz": hz, **connection} for key, connection in (device.get("on") or {}).items()
+             if bus_parts(key)[0] == "i2c" and (hz := (buses.get("i2c", {}).get(bus_parts(key)[1]) or {}).get("hz"))}
+    return {**device, "on": {**device["on"], **paced}} if paced else device
+
+
+def soft_left_alone(board):
+    """The SPI buses made in software the glue does not set up: that of the commands of a display, which its library drives,
+    and one whose devices are all unused."""
+    taken = {key for device in board["devices"].values() if device.get("used") is not False for key in device.get("on") or ()}
+    idle = {f"spi.{own}" for own in (board.get("buses") or {}).get("spi") or () if own.startswith("soft")} - taken
+    return {display["commands"] for display in board.get("displays") or () if "commands" in display} | idle
+
+
 def bus_step(transport, step, values):
     """The call that sets a bus up: init or shared of the transport, or that of its `with` when a value it looks at is not the default."""
     other = transport.get("with") or {"when": ()}
@@ -478,8 +493,9 @@ def parts_of(resolved):
     if module:
         board["module"] = True
     board["buses"] = {kind: {own: {key: number(value) for key, value in bus.items()} for own, bus in named.items()} for kind, named in (resolved.get("buses") or {}).items()}
+    board["devices"] = {name: on_bus_pace(device, board["buses"]) for name, device in resolved["devices"].items()}
     displays = []
-    for name, device in resolved["devices"].items():
+    for name, device in board["devices"].items():
         classes = device["classes"]
         if device.get("used") is False:
             board["kept"][name] = kept_numbers(device)
@@ -712,14 +728,14 @@ def read_board(path):
     buses = data.get("buses") or {}
     if not isinstance(buses, dict):
         raise ValueError("buses is not a dictionary")
-    commands = {display["commands"] for display in data.get("displays") or () if "commands" in display}
-    for name in commands:
+    left_alone = soft_left_alone(data)
+    for name in left_alone:
         if not name.startswith("spi.soft"):
             raise ValueError(f'the commands of a display go on a bus made in software, "spi.soft0", not on {name}')
     for kind, named in buses.items():
         for own, bus in (named or {}).items():
             if kind in ("spi", "qspi"):
-                if facts and own not in facts[0] and f"{kind}.{own}" not in commands:
+                if facts and own not in facts[0] and f"{kind}.{own}" not in left_alone:
                     raise ValueError(f'the chip {target} has no "{own}" to wire: {", ".join(facts[0])}')
                 signals = ("mosi", "sclk") if kind == "spi" else ("d0", "d1", "d2", "d3", "sclk")  # a display may have no miso
                 for signal in signals:
@@ -1169,7 +1185,7 @@ def glue_of(board):
     beside = [key for part, device in board["devices"].items() if part not in {shown["name"] for shown in displays} and device.get("used") is not False for key in device.get("on") or ()]
     beside += [name for name in display_buses if sum(shown["bus"]["bus"] == name for shown in displays) > 1]
     shared = {name for name in display_buses if bus_parts(name)[0] == "spi" and name in beside}
-    soft = {bus_parts(shown["commands"])[1] for shown in displays if "commands" in shown}
+    soft = {bus_parts(name)[1] for name in soft_left_alone(board)}
     plain_spi = {own: bus for own, bus in (buses.get("spi") or {}).items() if own not in soft and (f"spi.{own}" in shared or f"spi.{own}" not in display_buses)}
     L = []
     out = L.append
@@ -1401,7 +1417,7 @@ def glue_of(board):
             if kind == "gt911":
                 addresses = [f"{i2c_address(a):#04x}" for a in (touch.get("address_try") or ["0x5d"])]
                 out(f"static const uint8_t touch{i}_addresses[] = {{{', '.join(addresses)}}};")
-                out(f"static const struct board_touch_gt911 touch{i}_driver = {{{common}, .addresses = touch{i}_addresses, .address_count = {len(addresses)}, .i2c_hz = {I2C_HZ_DEFAULT}}};")
+                out(f"static const struct board_touch_gt911 touch{i}_driver = {{{common}, .addresses = touch{i}_addresses, .address_count = {len(addresses)}, .i2c_hz = {touch.get('hz', I2C_HZ_DEFAULT)}}};")
             elif kind == "esp_lcd_touch":
                 own = bus_parts(touch["bus"])[1]
                 numbered = "false" if touch.get("resistive") else "true"
@@ -1409,7 +1425,7 @@ def glue_of(board):
                     f".numbered = {numbered}, .create = {touch['entry']['init'][0]['call']}}};")
             elif kind == "esp_lcd_touch_i2c":
                 out(f"static const struct board_touch_i2c touch{i}_driver = {{{common}, .io = {touch['io']}, .address = {i2c_address(touch['address']):#04x}, "
-                    f".hz = {I2C_HZ_DEFAULT}, .create = {touch['entry']['init'][0]['call']}}};")
+                    f".hz = {touch.get('hz', I2C_HZ_DEFAULT)}, .create = {touch['entry']['init'][0]['call']}}};")
             else:
                 out(f"static const struct board_touch_gsl3680 touch{i}_driver = {{{common}}};")
             out("")

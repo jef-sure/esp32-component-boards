@@ -56,6 +56,26 @@
                 "headers": ["board_touch_lcd.h"]
             },
             "notes": "The driver of the CST816S reads the CST820: the number of points at 0x02 and one point at 0x03 to 0x06, as the code of Waveshare for its CST820 boards does."
+        },
+        "cst826": {
+            "header": "esp_lcd_touch_cst816s.h",
+            "on": ["i2c"],
+            "interface": "esp_lcd_touch",
+            "defaults": {"io": "ESP_LCD_TOUCH_IO_I2C_CST816S_CONFIG()"},
+            "init": [
+                {
+                    "call": "esp_lcd_touch_new_i2c_cst816s",
+                    "args": ["{io}", "{config}", "{handle}"],
+                    "ok": {"equals": "ESP_OK"}
+                }
+            ],
+            "adapter": {
+                "kind": "esp_lcd_touch_i2c",
+                "function": "board_glue_touch_i2c_start",
+                "symbols": ["BOARD_TOUCH_I2C"],
+                "headers": ["board_touch_lcd.h"]
+            },
+            "notes": "The driver of the CST816S reads the CST826: the number of points at 0x02 and one point at 0x03 to 0x06. The product id it prints is 0."
         }
     },
     "adapter": {
@@ -68,6 +88,13 @@
             "level": "vendor-code",
             "source": "esp_lcd_touch_cst816s.c and include/esp_lcd_touch_cst816s.h of 1.1.2",
             "date": "2026-11-27"
+        },
+        "cst826": {
+            "level": "hardware",
+            "covers": ["chips.cst826"],
+            "by": "a program of the bench",
+            "source": "the Elecrow CrowPanel 2.1 rotary display, 1.1.2 at 100 kHz, read with no interrupt",
+            "date": "2026-12-25"
         }
     },
     "versions": {

@@ -1,6 +1,6 @@
 # CHANGES
 
-## Unreleased
+## 0.2.12 (2026-12-25)
 
 - New board: the Elecrow CrowPanel 2.1 rotary display, `crowpanel_rotary_2_1`: a round 480x480 ST7701S on RGB inside a
   knob that turns and presses, a CST826 touch and an ESP32-S3R8. The supply and the reset of the panel, the reset of the

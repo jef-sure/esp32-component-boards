@@ -643,7 +643,8 @@
             "arduino/msz98/pcf8574",
             "arduino/pu2clr/pu2clr-pcf8574",
             "arduino/robtillaart/pcf8574",
-            "arduino/xreef/pcf8574-library"
+            "arduino/xreef/pcf8574-library",
+            "esp-idf/espressif/esp_driver_i2c"
         ],
         "pcf8575": ["arduino/feanor-anglin/pcf8575-lib", "arduino/robtillaart/pcf8575", "arduino/xreef/pcf8575-library"],
         "pcf8591": ["arduino/adafruit/adafruit-pcf8591", "arduino/robtillaart/pcf8591", "arduino/xreef/pcf8591-library"],

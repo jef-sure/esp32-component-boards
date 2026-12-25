@@ -96,6 +96,12 @@ A wire is written the same way everywhere:
 | `{ "via": "pmu", "rail": "dldo1" }` | a rail of a PMIC |
 | `{ "via": "adc", "channel": 2 }` | a channel of an ADC chip |
 
+Of a bit of an expander the glue makes a line of supply, the reset of a display, of a touch panel or of an Ethernet PHY,
+and a button. It sets the reset itself, before the library of the part starts: active for 10 ms, then 120 ms of waiting,
+or the `reset_us` and `after_reset_ms` of the `defaults` of the library's entry for the chip. A reset that several parts
+share is given once. The interrupt of a touch panel on an expander does not reach the chip, so the panel is read without
+it. The expander that the glue can start is the PCF8574; its address is in the data of the board.
+
 Buttons on a resistor ladder share a GPIO. Each is a device with its own window,
 and windows may touch but not overlap.
 
@@ -366,7 +372,8 @@ and `why` says so: on the JC1060P470C the boost converter of the backlight is en
 by the backlight line of the display. The glue turns a line of supply on once, before the first part it feeds starts,
 and with it the lines before it in the list that feed the same part, each followed by its `delay_ms`: on the VIEWE
 UEP4S070 GPIO 4 turns on the 1.8 V of the panel and, 30 ms later, GPIO 5 its 3.3 V. A part the component does not
-start gets no line turned on; its program sets it.
+start gets no line turned on; its program sets it. The `line` may be a bit of an expander; the supply of the expander
+itself cannot be switched through it.
 
 The list is one array, so a layer replaces it whole. A layer that removes a device
 with `null` needs no new list: the device goes from `feeds` by itself. The steps of a
@@ -970,7 +977,8 @@ contacts do not match its entry.
 
 `tools/boards_gen.py` also refuses what it cannot make glue for. The format can
 describe more than the generator sets up yet, and the error names the device and what
-it lacks: `chip_try`, `config.timing`, a `clock` of `bclk`, an I2S format other than
+it lacks: `chip_try`, `config.timing`, an I2S format other than
 `std`, `sio`, a button on a ladder, a touch whose chip does not say its `fingers`, a
-step of `power` with a `line`. Only displays, touch panels, sound and buttons are
+step of `power` whose `line` is a rail of a PMIC, a line of a started part through an
+expander other than its reset, its interrupt or a button. Only displays, touch panels, sound and buttons are
 started; any other device is kept as data.

@@ -1,0 +1,27 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "library",
+    "ecosystem": "esp-idf",
+    "owner": "espressif",
+    "name": "esp_driver_i2c",
+    "title": "I2C master driver of ESP-IDF",
+    "url": "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2c.html",
+    "license": "Apache-2.0",
+    "install": [{"via": "platform"}],
+    "described": "6.1",
+    "chips": {
+        "pcf8574": {
+            "header": "driver/i2c_master.h",
+            "on": ["i2c"],
+            "limits": {"bits": 8},
+            "adapter": {
+                "kind": "pcf8574",
+                "function": "board_glue_expander_pcf8574_start",
+                "headers": ["board_expander_pcf8574.h"]
+            },
+            "notes": "The chip has no registers: one byte written sets its eight lines, one byte read gives their levels."
+        }
+    },
+    "adapter": {"symbol": "BOARD_EXPANDER_PCF8574", "sources": {"BOARD_EXPANDER_PCF8574": ["board_expander_pcf8574.c"]}}
+}

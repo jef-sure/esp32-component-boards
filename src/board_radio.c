@@ -14,7 +14,7 @@ bool board_radio_start(void)
     }
     for (int i = 0; i < board_radio_table.count; ++i) {
         const struct board_radio_entry *entry = &board_radio_table.entries[i];
-        if (board_glue_power_for(entry->name) && entry->start(entry)) {
+        if (board_glue_ready_for(entry->name) && entry->start(entry)) {
             started = true;
             return true;
         }

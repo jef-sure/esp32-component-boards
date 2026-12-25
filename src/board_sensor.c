@@ -38,7 +38,7 @@ bool board_sensor_start_at(int index, board_sensor_t *out)
             else ESP_LOGW(TAG, "%s: a part without a chip; board_bus_get gives its wiring", entry->name);
             return false;
         }
-        if (!board_glue_power_for(entry->name) || !entry->start(index, entry)) return false;
+        if (!board_glue_ready_for(entry->name) || !entry->start(index, entry)) return false;
         board_sensor_table.started[index] = true;
     }
     if (out) *out = (board_sensor_t){.name = entry->name, .chip = entry->chip, .index = index};

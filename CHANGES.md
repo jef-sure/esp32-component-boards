@@ -13,6 +13,12 @@
   until then the builds used that one.
 - An option changed in `sdkconfig.<board>` after a configuration that failed reaches `sdkconfig.defaults` on ESP-IDF 6.
   Before, it stayed on that board alone.
+- A line of a board may be a bit of a port expander: a step of `power`, the reset of a display, a touch panel or an
+  Ethernet PHY, a button. The glue switches the supply and pulses the reset before the library of the part starts; a reset
+  that two parts share is given once. The first expander is the PCF8574, on the I2C driver of ESP-IDF at the 100 kHz of
+  its datasheet. A line through an expander that the glue cannot set, such as a backlight, is refused with its name.
+- The wait after a line of supply is not shorter than `delay_ms` at any tick rate of FreeRTOS. Before, 5 ms at 100 Hz was
+  no wait.
 
 ## 0.2.10 (2026-12-23)
 

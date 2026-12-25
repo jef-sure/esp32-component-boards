@@ -8524,6 +8524,13 @@
             "platforms": [],
             "chips": ["esp32_dac"]
         },
+        "esp-idf/espressif/esp_driver_i2c": {
+            "title": "I2C master driver of ESP-IDF",
+            "version": "6.1",
+            "repository": "https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/i2c.html",
+            "platforms": [],
+            "chips": ["pcf8574"]
+        },
         "esp-idf/espressif/esp_driver_i2s": {
             "title": "I2S driver of ESP-IDF",
             "version": "6.1",

@@ -84,12 +84,47 @@ struct board_touch_table {
 };
 extern const struct board_touch_table board_touch_table;
 
+/*
+ * The port expanders of the board: the glue gives the table, src/board_expander.c starts each on demand. start is the
+ * function of the adapter of the expander's chip: it returns the calls that set and read a line, NULL when it failed.
+ */
+struct board_expander_entry;
+struct board_expander_calls {
+    esp_err_t (*set)(const struct board_expander_entry *entry, int bit, int level);
+    esp_err_t (*get)(const struct board_expander_entry *entry, int bit, int *level);
+};
+struct board_expander_pcf8574; /* what the adapter of a PCF8574 keeps of one it started */
+struct board_expander_entry {
+    const char *name;
+    int         i2c_port;
+    uint16_t    address;
+    uint32_t    hz;
+    const struct board_expander_calls *(*start)(const struct board_expander_entry *entry);
+    struct board_expander_pcf8574 *pcf8574;
+};
+struct board_expander_table {
+    const struct board_expander_entry  *entries;
+    const struct board_expander_calls **calls; /* one for each, NULL until started */
+    int                                 count;
+};
+/* Empty and weak in src/board_expander.c: the glue of a board with no line through an expander has none. */
+extern const struct board_expander_table board_expander_table;
+
+/* A line through a port expander: the expander's place in the table and the bit. */
+struct board_expander_line {
+    int expander, bit;
+};
+/* Each starts the expander if it is not, and logs its error. */
+esp_err_t board_glue_expander_set(const struct board_expander_line *line, int level);
+esp_err_t board_glue_expander_get(const struct board_expander_line *line, int *level);
+
 /* The buttons of the board. */
 struct board_button_entry {
-    const char *name;
-    int         pin;
-    bool        active_low;
-    bool        ethernet_line; /* a line of the Ethernet too: the button is there only while the Ethernet is off */
+    const char                       *name;
+    int                               pin;
+    bool                              active_low;
+    bool                              ethernet_line; /* a line of the Ethernet too: the button is there only while the Ethernet is off */
+    const struct board_expander_line *through;       /* the button is on a port expander, and pin is not used; NULL: on a GPIO */
 };
 struct board_button_table {
     const struct board_button_entry *entries;
@@ -118,6 +153,7 @@ struct board_power_line {
     int                delay_ms; /* the wait after it is on */
     const char *const *feeds;    /* the parts it feeds, through the lines that take from it as well */
     int                feeds_count;
+    const struct board_expander_line *through; /* the line is on a port expander, and gpio is not used; NULL: on a GPIO */
 };
 struct board_power_table {
     const struct board_power_line *lines;
@@ -126,8 +162,27 @@ struct board_power_table {
 };
 /* Empty and weak in src/board_power.c: the glue of a board with no line of supply to switch has none. */
 extern const struct board_power_table board_power_table;
-/* Turns on, once, the lines of supply that feed the part; false when a line could not be set. */
-bool board_glue_power_for(const char *part);
+
+/* A reset line on a port expander, which the library of a part cannot pulse itself. A line of several parts is pulsed once,
+ * when all of them have their supply. */
+struct board_reset_line {
+    struct board_expander_line through;
+    int                        level;   /* the level of the reset */
+    int                        hold_ms;
+    int                        after_ms; /* the wait before the first command */
+    const char *const         *parts;
+    int                        parts_count;
+};
+struct board_reset_table {
+    const struct board_reset_line *lines;
+    int                            count;
+    bool                          *done;
+};
+/* Empty and weak in src/board_power.c, as board_power_table. */
+extern const struct board_reset_table board_reset_table;
+
+/* Turns on the lines of supply that feed the part and pulses its reset, each once; false when a line could not be set. */
+bool board_glue_ready_for(const char *part);
 
 /* The Ethernet of the board: the adapter of its library starts the PHY and makes its interface of esp_netif. */
 struct board_ethernet_emac; /* the data of the kind emac, defined by its adapter */

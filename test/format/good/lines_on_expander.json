@@ -1,0 +1,201 @@
+{
+    "format": "jef-sure/boards",
+    "format_version": 2,
+    "kind": "board",
+    "name": "lines_on_expander",
+    "title": "Supply, resets, an interrupt and a button on a port expander",
+    "description": "A display, a touch panel and a button with lines on a PCF8574",
+    "mcu": {
+        "target": "esp32s3"
+    },
+    "checked": {
+        "pins": {
+            "level": "unchecked",
+            "source": "shape only"
+        }
+    },
+    "buses": {
+        "spi": {
+            "spi2": {
+                "hz": 40000000,
+                "mosi": 11,
+                "miso": "nc",
+                "sclk": 12
+            }
+        },
+        "i2c": {
+            "i2c0": {
+                "sda": 8,
+                "scl": 9
+            }
+        }
+    },
+    "power": [
+        {
+            "name": "3V3",
+            "source": "usb",
+            "mv": 3300,
+            "feeds": [
+                "io"
+            ]
+        },
+        {
+            "name": "PANEL",
+            "from": "3V3",
+            "line": {
+                "via": "io",
+                "bit": 3
+            },
+            "level": 0,
+            "delay_ms": 20,
+            "feeds": [
+                "lcd",
+                "touch"
+            ]
+        }
+    ],
+    "devices": {
+        "io": {
+            "chip": "pcf8574",
+            "on": {
+                "i2c.i2c0": {
+                    "address": "0x21"
+                }
+            }
+        },
+        "lcd": {
+            "chip": "st7789",
+            "on": {
+                "spi.spi2": {
+                    "cs": 10
+                }
+            },
+            "pins": {
+                "dc": 13,
+                "rst": {
+                    "via": "io",
+                    "bit": 4
+                }
+            },
+            "config": {
+                "primary": true,
+                "panel": {
+                    "width": 240,
+                    "height": 320
+                }
+            },
+            "controls": {
+                "orientation": {
+                    "start": {
+                        "x": "left-right",
+                        "y": "top-bottom",
+                        "swap": false
+                    }
+                }
+            }
+        },
+        "touch": {
+            "chip": "gt911",
+            "on": {
+                "i2c.i2c0": {
+                    "address": "0x5d"
+                }
+            },
+            "pins": {
+                "rst": {
+                    "via": "io",
+                    "bit": 4
+                },
+                "int": {
+                    "via": "io",
+                    "bit": 2
+                }
+            },
+            "config": {
+                "over": "lcd",
+                "x_max": 239,
+                "y_max": 319,
+                "calibrations": [
+                    {
+                        "x_max": 239,
+                        "y_max": 319,
+                        "width": 240,
+                        "height": 320,
+                        "left_up": {
+                            "meant": [
+                                30,
+                                30
+                            ],
+                            "device": [
+                                30,
+                                30
+                            ]
+                        },
+                        "right_up": {
+                            "meant": [
+                                209,
+                                30
+                            ],
+                            "device": [
+                                209,
+                                30
+                            ]
+                        },
+                        "left_down": {
+                            "meant": [
+                                30,
+                                289
+                            ],
+                            "device": [
+                                30,
+                                289
+                            ]
+                        },
+                        "right_down": {
+                            "meant": [
+                                209,
+                                289
+                            ],
+                            "device": [
+                                209,
+                                289
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        "knob": {
+            "class": "button",
+            "pins": {
+                "in": {
+                    "via": "io",
+                    "bit": 5,
+                    "active": "low"
+                }
+            }
+        },
+        "boot": {
+            "class": "button",
+            "pins": {
+                "in": {
+                    "gpio": 0,
+                    "active": "low",
+                    "pull": "up"
+                }
+            }
+        }
+    },
+    "shared_pins": {
+        "rst": {
+            "line": {
+                "via": "io",
+                "bit": 4
+            },
+            "devices": [
+                "lcd",
+                "touch"
+            ]
+        }
+    }
+}

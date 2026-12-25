@@ -4,6 +4,7 @@ SemaphoreHandle_t xSemaphoreCreateRecursiveMutex(void);
 int xSemaphoreTakeRecursive(SemaphoreHandle_t mutex, int ticks);
 int xSemaphoreGiveRecursive(SemaphoreHandle_t mutex);
 #define pdMS_TO_TICKS(ms) (ms)
+#define portTICK_PERIOD_MS 1
 #define pdPASS 1
 #define portMAX_DELAY 0x7fffffff
 int vTaskDelay(int ticks);

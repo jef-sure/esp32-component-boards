@@ -84,7 +84,8 @@ def tree(board):
         if sound["kind"] == "dac":
             lines.append(f"  sound: the chip's DAC on GPIO {sound['out']}" + (f", pa {sound['pa']}" if sound.get("pa") is not None else ""))
     for button in board["buttons"]:
-        lines.append(f"  button {button['name']}: GPIO {button['pin']}, {'low' if button['active_low'] else 'high'} when pressed")
+        where = f"bit {button['through'][1]} of {button['through'][0]}" if button["through"] else f"GPIO {button['pin']}"
+        lines.append(f"  button {button['name']}: {where}, {'low' if button['active_low'] else 'high'} when pressed")
     return "\n".join(lines)
 
 

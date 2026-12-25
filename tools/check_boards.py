@@ -203,6 +203,11 @@ def main():
             source = pathlib.Path(folder) / f"{spoiled['name']}.c"
             source.write_text(boards_gen.glue_of(spoiled))
             errors += host_syntax(source, f"the glue of {spoiled['name']} with a spoiled title")
+            # no board of the catalog has a line on a port expander, so a board of the tests is compiled for its tables
+            path = ROOT / "test" / "format" / "good" / "lines_on_expander.json"
+            source = pathlib.Path(folder) / "lines_on_expander.c"
+            source.write_text(boards_gen.glue_of({**boards_gen.read_board(path), "description": "a board of the tests"}))
+            errors += host_syntax(source, "the glue of lines_on_expander")
         prompt = boards_gen.kconfig_board(spoiled)[1]
         if not re.fullmatch(r'    bool "(?:[^"\\]|\\.)*"', prompt):
             errors += error(f"the Kconfig prompt of a spoiled title is not one string: {prompt}")

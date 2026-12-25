@@ -74,6 +74,7 @@ ROLES_HEADER = pathlib.Path("include/boards_roles.h")
 # the host, and a chip that has fewer refuses more names. A C-series chip has SPI2
 # alone for the program: SOC_SPI_PERIPH_NUM 2 counts SPI1 of the flash.
 I2C_HZ_DEFAULT = 400000
+RESET_US, AFTER_RESET_MS = 10000, 120  # the pulse of a reset on a port expander where the library's defaults name none: a panel takes commands 120 ms after it
 INPUT_LINES = ("in", "int", "irq", "te", "busy")  # lines of a device that only come in
 STARTED_CLASSES = {"display", "touch", "audio", "button", "radio", "network"}  # the rest is kept as data
 # the window of the computer is a host screen of DGX, always; its mouse a finger of DGX-DI when the board it shows has a touch (src/board_host.c)
@@ -137,7 +138,7 @@ def adapter_dir(record):
 def started_devices(board):
     """What the glue starts, device by device: the device, its library and the libraries that come with it."""
     sensors = [sensor for sensor in board.get("sensors") or () if sensor["start"]]
-    for device in (*(board.get("displays") or ()), *board["touches"], *board["sounds"], *board["radios"], *board["ethernets"], *sensors):
+    for device in (*(board.get("displays") or ()), *board["touches"], *board["sounds"], *board["radios"], *board["ethernets"], *sensors, *board["expanders"]):
         record = resolve.library(device["library"])
         yield device, record, [resolve.library(name) for name in (record.get("adapter") or {}).get("with", ())]
 
@@ -180,11 +181,32 @@ def is_pixel(display):
 MODULE_BUS = "i2c.i2c0"  # a module leaves its bus to the board it is on; the glue names this one
 
 
+def through(line):
+    """The device a line goes through and its bit there, for a line on a port expander; None for any other."""
+    return (line["via"], line["bit"]) if isinstance(line, dict) and "bit" in line else None
+
+
 def number(value):
     """A line as the number of its GPIO, None when it is not wired."""
     if value == "nc":
         return None
     return value["gpio"] if isinstance(value, dict) and "gpio" in value else value
+
+
+def own_pins(device):
+    """The lines of a device for its library, which takes GPIOs only. A reset on a port expander is pulsed by src/board_power.c
+    before the library starts, and an interrupt there does not reach the chip: for the library neither is wired."""
+    return {line: "nc" if line in ("rst", "int") and through(value) else value for line, value in (device.get("pins") or {}).items()}
+
+
+def reset_of(name, device, entry):
+    """The reset of a part when it is on a port expander: its line, the level that resets, and the times the entry of its library gives."""
+    line = (device.get("pins") or {}).get("rst")
+    if not through(line):
+        return None
+    defaults = entry.get("defaults") or {}
+    return {"part": name, "through": through(line), "level": 1 if line.get("active") == "high" else 0,
+            "hold_ms": -(-defaults.get("reset_us", RESET_US) // 1000), "after_ms": defaults.get("after_reset_ms", AFTER_RESET_MS)}
 
 
 def started_by(device):
@@ -207,7 +229,7 @@ def lines_transport(library, pins):
 
 def display_part(name, device, module):
     key, connection = next(iter(device["on"].items()), (None, {}))
-    pins, config = device.get("pins", {}), device["config"]
+    pins, config = own_pins(device), device["config"]
     started = started_by(device)
     bus = (MODULE_BUS if module else key) if key else lines_transport(started["library"], pins)  # a part with no bus is wired by its lines
     part = {"name": name, "driver": device["chip"], "kind": config["kind"], "bus": {"bus": bus}, "primary": bool(config.get("primary")), **started}
@@ -241,7 +263,7 @@ def display_part(name, device, module):
 
 def touch_part(name, device):
     key, connection = next(iter(device["on"].items()))
-    pins, config = device.get("pins", {}), device["config"]
+    pins, config = own_pins(device), device["config"]
     started = started_by(device)
     entry = started["entry"]
     part = {"name": name, "kind": entry["adapter"]["kind"], "chip": device["chip"], "bus": key, "firmware": device.get("firmware") or {}, **started}
@@ -311,7 +333,7 @@ def ethernet_part(name, device, buses):
         raise ValueError(f'{name}: ref_clk "{config.get("ref_clk")}": one of {", ".join(REF_CLK)}')
     defaults = started["entry"].get("defaults") or {}
     return {"name": name, "chip": device["chip"], "kind": started["entry"]["adapter"]["kind"], "bus": key, "lines": {line: lines[line] for line in RMII_LINES},
-            "address": config["phy_address"], "rst": number((device.get("pins") or {}).get("rst", "nc")), "clock_out": REF_CLK[config["ref_clk"]],
+            "address": config["phy_address"], "rst": number(own_pins(device).get("rst", "nc")), "clock_out": REF_CLK[config["ref_clk"]],
             "reset_us": defaults.get("reset_us", 0), "after_reset_ms": defaults.get("after_reset_ms", 0), **started}
 
 
@@ -384,10 +406,64 @@ def kept_numbers(device):
     return numbers
 
 
+def same_line(one, other):
+    """Whether two lines are one wire: a GPIO, or a bit of a port expander, whatever their active levels say."""
+    return through(one) == through(other) if through(one) or through(other) else number(one) == number(other)
+
+
+def add_reset(resets, reset):
+    """The reset of a part among those of the board: a line several parts share is one, with the longest times of them."""
+    line = next((line for line in resets if line["through"] == reset["through"]), None)
+    if not line:
+        resets.append({**{field: value for field, value in reset.items() if field != "part"}, "parts": [reset["part"]]})
+        return
+    if line["level"] != reset["level"]:
+        raise ValueError(f"{' and '.join((*line['parts'], reset['part']))} share a reset line, and its active level differs")
+    line["parts"].append(reset["part"])
+    for field in ("hold_ms", "after_ms"):
+        line[field] = max(line[field], reset[field])
+
+
+def expander_part(name, device):
+    """A port expander the glue sets or reads lines of: its library and where it is on I2C."""
+    try:
+        started = started_by(device)
+    except ValueError as err:
+        raise ValueError(f"{name}: a line goes through it, and the glue cannot start it: {err}") from err
+    if own_pins(device).get("rst", "nc") != "nc" or through((device.get("pins") or {}).get("rst")):
+        raise ValueError(f"{name}: the glue does not drive the reset of a port expander yet")
+    key, connection = next(iter(device["on"].items()))
+    address = i2c_address(connection.get("address"))
+    if bus_parts(key)[0] != "i2c" or address is None:
+        raise ValueError(f"{name}: a port expander on I2C needs its address in the data of the board")
+    return {"name": name, "chip": device["chip"], "bus": key, "address": address, "hz": connection.get("hz", I2C_HZ_DEFAULT), "kind": started["entry"]["adapter"]["kind"], **started}
+
+
+def expanders_of(resolved, lines):
+    """The port expanders these lines go through, each once, in the order of the data. The supply of an expander cannot wait
+    for the expander itself."""
+    used = {line["through"][0] for line in lines if line["through"]}
+    needs = {name: {line["through"][0] for line in lines if line["through"] and name in line.get("feeds", ())} for name in used}
+    for name in used:
+        reached, ahead = set(), set(needs[name])
+        while ahead:
+            reached |= ahead
+            ahead = set().union(*(needs[other] for other in ahead)) - reached
+        if name in reached:
+            raise ValueError(f"{name}: its supply is switched through itself")
+    expanders = [expander_part(name, device) for name, device in resolved["devices"].items() if name in used]
+    for expander in expanders:
+        bits = expander["entry"]["limits"]["bits"]
+        beyond = sorted({line["through"][1] for line in lines if line["through"] and line["through"][0] == expander["name"] and line["through"][1] >= bits})
+        if beyond:
+            raise ValueError(f"{expander['name']}: a {expander['chip']} has bits 0 to {bits - 1}, not {beyond[0]}")
+    return expanders
+
+
 def parts_of(resolved):
     """A resolved board with the devices the glue starts as lists: displays, touches, sounds, buttons; kept for the rest."""
     module = resolved["kind"] == "module"
-    board = {**resolved, "touches": [], "sounds": [], "buttons": [], "radios": [], "ethernets": [], "sensors": [], "kept": {}, "kept_notes": []}
+    board = {**resolved, "touches": [], "sounds": [], "buttons": [], "radios": [], "ethernets": [], "sensors": [], "resets": [], "expanders": [], "kept": {}, "kept_notes": []}
     if module:
         board["module"] = True
     board["buses"] = {kind: {own: {key: number(value) for key, value in bus.items()} for own, bus in named.items()} for kind, named in (resolved.get("buses") or {}).items()}
@@ -412,7 +488,7 @@ def parts_of(resolved):
             board["sounds"].append(sound_part(name, device))
         elif "button" in classes:
             line = device["pins"]["in"]
-            board["buttons"].append({"name": name, "pin": line["gpio"], "active_low": line.get("active") == "low"})
+            board["buttons"].append({"name": name, "pin": line.get("gpio"), "through": through(line), "active_low": line.get("active") == "low"})
         elif "radio" in classes and device.get("library"):
             board["radios"].append(radio_part(name, device))
             board["kept"][name] = kept_numbers(device)  # its bus and lines stay in the table of numbers for the program
@@ -429,11 +505,15 @@ def parts_of(resolved):
         board["kept_notes"].append(f"{touch['name']} is kept as data: the display it covers, {touch['over']}, is")
         board["touches"].remove(touch)
         board["kept"][touch["name"]] = kept_numbers(resolved["devices"][touch["name"]])
+    for part in (*displays, *board["touches"], *board["ethernets"]):
+        reset = reset_of(part["name"], resolved["devices"][part["name"]], part["entry"])
+        if reset:
+            add_reset(board["resets"], reset)
     # a button on a line a started Ethernet takes is there only while the Ethernet is off
     ethernets = {ethernet["name"] for ethernet in board["ethernets"]}
-    lost = {number(group["line"]) for group in (resolved.get("shared_pins") or {}).values() if (group.get("only_while") or {}).get("device") in ethernets}
+    lost = [group["line"] for group in (resolved.get("shared_pins") or {}).values() if (group.get("only_while") or {}).get("device") in ethernets]
     for button in board["buttons"]:
-        button["ethernet_line"] = button["pin"] in lost
+        button["ethernet_line"] = any(same_line(resolved["devices"][button["name"]]["pins"]["in"], line) for line in lost)
     if displays:
         board["displays"] = [d for d in displays if d["primary"]] + [d for d in displays if not d["primary"]]
         board["display"] = board["displays"][0]
@@ -479,6 +559,9 @@ def primary_depth(board):
     return board["display"]["depth_bits"]
 
 
+THROUGH_EXPANDER = ("rst", "int", "in")  # the lines of a started part that may be on a port expander: its reset, its interrupt, a button
+
+
 def not_started(device):
     """What the data of a device says and the glue cannot do yet."""
     config = device.get("config") or {}
@@ -494,6 +577,11 @@ def not_started(device):
         found.append("SPI with one data line")
     if any(isinstance(line, dict) and "analog" in line for line in (device.get("pins") or {}).values()):
         found.append("a button on a resistor ladder")
+    if "button" in device["classes"] or startable(device):
+        lines = {**(device.get("pins") or {}), **{"cs": connection["cs"] for connection in connections if "cs" in connection}}
+        for line, value in lines.items():
+            if isinstance(value, dict) and "gpio" not in value and not (through(value) and line in THROUGH_EXPANDER):
+                found.append(f"its {line} through {value['via']}")
     if "touch" in device["classes"] and "fingers" not in config:
         found.append("a touch whose chip does not say its fingers")
     return found
@@ -535,8 +623,8 @@ def line_gpio(line):
 
 
 def power_lines_of(path, resolved):
-    """The steps of power a GPIO switches, in the order of the start, each with the parts it feeds, through the steps
-    that take from it as well."""
+    """The steps of power a GPIO or a port expander switches, in the order of the start, each with the parts it feeds, through
+    the steps that take from it as well."""
     steps = resolved.get("power") or []
 
     def sources(step):
@@ -548,8 +636,8 @@ def power_lines_of(path, resolved):
         if "line" not in step:
             continue
         gpio = line_gpio(step["line"])
-        if not step.get("name") or not isinstance(gpio, int):
-            raise ValueError(f"{path}: the glue sets only a line of supply on a GPIO yet: {step.get('name', f'step {at}')}")
+        if not step.get("name") or not (isinstance(gpio, int) or through(step["line"])):
+            raise ValueError(f"{path}: the glue sets only a line of supply on a GPIO or a port expander yet: {step.get('name', f'step {at}')}")
         if step.get("level") not in (0, 1):
             raise ValueError(f"{path}: {step['name']}: the level that turns it on is not given")
         names, fed = {step["name"]}, set(step.get("feeds") or ())
@@ -558,7 +646,7 @@ def power_lines_of(path, resolved):
                 names.add(later["name"])
                 fed.update(later.get("feeds") or ())
         parts = sorted(part for part in fed if part in resolved["devices"])
-        lines.append({"name": step["name"], "gpio": gpio, "level": step["level"], "delay_ms": step.get("delay_ms", 0), "feeds": parts})
+        lines.append({"name": step["name"], "gpio": gpio, "through": through(step["line"]), "level": step["level"], "delay_ms": step.get("delay_ms", 0), "feeds": parts})
     return lines
 
 
@@ -585,6 +673,10 @@ def read_board(path):
         if "touch" in device["classes"] and (device.get("config") or {}).get("over") == "none":
             raise ValueError(f"{path}: {name}: a touch with no display: DGX-DI has no pointer for it yet")
     data = parts_of(resolved)
+    try:
+        data["expanders"] = expanders_of(resolved, [*power_lines, *data["resets"], *data["buttons"]])
+    except ValueError as err:
+        raise ValueError(f"{path}: {err}") from err
     kinds = [sound["kind"] for sound in data["sounds"]]
     if len(set(kinds)) != len(kinds):
         raise ValueError(f"{path}: the adapter of a kind of sound drives one output yet: {', '.join(kinds)}")
@@ -1340,9 +1432,26 @@ def glue_of(board):
         else:
             out("const struct board_sound_table board_sound_table = {.count = 0};")
         out("")
+        expanders = board["expanders"]
+        place = {expander["name"]: i for i, expander in enumerate(expanders)}
+        c_through = lambda line: f"{{.expander = {place[line[0]]}, .bit = {line[1]}}}"
+        if expanders:
+            entries = []
+            for i, expander in enumerate(expanders):
+                out(f"/* {expander['name']}: a {expander['chip']} on {expander['bus']}. */")
+                out(f"static struct board_expander_{expander['kind']} expander{i}_{expander['kind']};")
+                entries.append(f'{{.name = "{expander["name"]}", .i2c_port = {port_of(bus_parts(expander["bus"])[1], "i2c")}, .address = {expander["address"]:#04x}, .hz = {expander["hz"]}, '
+                               f'.start = {expander["entry"]["adapter"]["function"]}, .{expander["kind"]} = &expander{i}_{expander["kind"]}}}')
+            out(f"static const struct board_expander_entry expander_entries[] = {{{', '.join(entries)}}};")
+            out(f"static const struct board_expander_calls *expander_calls[{len(expanders)}];")
+            out(f"const struct board_expander_table board_expander_table = {{.entries = expander_entries, .calls = expander_calls, .count = {len(expanders)}}};")
+            out("")
+        for i, button in enumerate(buttons):
+            if button["through"]:
+                out(f"static const struct board_expander_line button{i}_line = {c_through(button['through'])};")
         if buttons:
-            entries = ", ".join(f'{{.name = "{button["name"]}", .pin = {button["pin"]}, .active_low = {"true" if button["active_low"] else "false"}'
-                                f'{", .ethernet_line = true" if button.get("ethernet_line") else ""}}}' for button in buttons)
+            entries = ", ".join(f'{{.name = "{button["name"]}", {f".through = &button{i}_line" if button["through"] else f".pin = {button["pin"]}"}, .active_low = {"true" if button["active_low"] else "false"}'
+                                f'{", .ethernet_line = true" if button.get("ethernet_line") else ""}}}' for i, button in enumerate(buttons))
             out(f"static const struct board_button_entry button_entries[] = {{{entries}}};")
             out(f"const struct board_button_table board_button_table = {{.entries = button_entries, .count = {len(buttons)}}};")
         else:
@@ -1370,13 +1479,26 @@ def glue_of(board):
             for i, line in enumerate(lines):
                 if line["feeds"]:
                     out(f"static const char *const power_feeds{i}[] = {{{', '.join(chr(34) + part + chr(34) for part in line['feeds'])}}};")
+                if line["through"]:
+                    out(f"static const struct board_expander_line power_line{i} = {c_through(line['through'])};")
             entries = ", ".join(
-                f'{{.gpio = {line["gpio"]}, .level = {line["level"]}, .delay_ms = {line["delay_ms"]}, '
+                f'{{{f".through = &power_line{i}" if line["through"] else f".gpio = {line["gpio"]}"}, .level = {line["level"]}, .delay_ms = {line["delay_ms"]}, '
                 f'.feeds = {f"power_feeds{i}" if line["feeds"] else "NULL"}, .feeds_count = {len(line["feeds"])}}}'
                 for i, line in enumerate(lines))
             out(f"static const struct board_power_line power_lines[] = {{{entries}}};")
             out(f"static bool power_on[{len(lines)}];")
             out(f"const struct board_power_table board_power_table = {{.lines = power_lines, .count = {len(lines)}, .on = power_on}};")
+            out("")
+        resets = board["resets"]
+        if resets:
+            out("/* The resets on a port expander, each pulsed before the first of its parts starts. */")
+            for i, line in enumerate(resets):
+                out(f"static const char *const reset_parts{i}[] = {{{', '.join(chr(34) + part + chr(34) for part in line['parts'])}}};")
+            entries = ", ".join(f'{{.through = {c_through(line["through"])}, .level = {line["level"]}, .hold_ms = {line["hold_ms"]}, .after_ms = {line["after_ms"]}, '
+                                f'.parts = reset_parts{i}, .parts_count = {len(line["parts"])}}}' for i, line in enumerate(resets))
+            out(f"static const struct board_reset_line reset_lines[] = {{{entries}}};")
+            out(f"static bool resets_done[{len(resets)}];")
+            out(f"const struct board_reset_table board_reset_table = {{.lines = reset_lines, .count = {len(resets)}, .done = resets_done}};")
             out("")
         ethernets = board["ethernets"]
         for i, ethernet in enumerate(ethernets):

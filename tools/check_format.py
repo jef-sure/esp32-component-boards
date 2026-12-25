@@ -291,6 +291,53 @@ def host_sizes_wrong():
     return len(wrong)
 
 
+def expander_wrong():
+    """A board with its supply, a reset two parts share, an interrupt and a button on a port expander: the glue has a table for
+    each, and the generator refuses what the glue cannot do through an expander."""
+    source = json.loads((TESTS / "good" / "lines_on_expander.json").read_text())
+    wrong = []
+
+    def refused(change):
+        """What the generator says of the board with this change, None when it takes it."""
+        board = json.loads(json.dumps(source))
+        change(board)
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "board.json"
+            path.write_text(json.dumps(board))
+            try:
+                read = boards_gen.read_board(path)
+            except ValueError as error:
+                return str(error)
+        texts.append(boards_gen.glue_of({**read, "description": "a case"}))
+        return None
+
+    texts = []
+    said = refused(lambda board: None)
+    if said:
+        print(f"lines_on_expander: refused: {said}")
+        return [said]
+    for part in (".address = 0x21, .hz = 100000", ".through = &button0_line, .active_low = true", ".through = &power_line0, .level = 0, .delay_ms = 20",
+                 ".through = {.expander = 0, .bit = 4}, .level = 0, .hold_ms = 10, .after_ms = 120, .parts = reset_parts0, .parts_count = 2",
+                 ".rst = GPIO_NUM_NC, .irq = GPIO_NUM_NC", '.name = "boot", .pin = 0'):
+        if part not in texts[0]:
+            wrong.append(f"lines_on_expander: the glue has no {part}")
+    line = lambda bit, **more: {"via": "io", "bit": bit, **more}
+    cases = (
+        ("its backlight through io", lambda board: board["devices"]["lcd"]["pins"].update(backlight=line(6))),
+        ("its supply is switched through itself", lambda board: board["power"][1]["feeds"].append("io")),
+        ("share a reset line, and its active level differs", lambda board: board["devices"]["lcd"]["pins"].update(rst=line(4, active="high"))),
+        ("has bits 0 to 7, not 8", lambda board: board["devices"]["knob"]["pins"].update({"in": line(8, active="low")})),
+        ("needs its address in the data of the board", lambda board: board["devices"]["io"]["on"]["i2c.i2c0"].pop("address")),
+        ("a line goes through it, and the glue cannot start it", lambda board: board["devices"].update(io={"class": "io_expander", "on": {"i2c.i2c0": {"address": "0x21"}}})),
+    )
+    for says, change in cases:
+        said = refused(change)
+        if says not in (said or ""):
+            wrong.append(f"lines_on_expander: not refused with \"{says}\": {said}")
+    print(f"lines on a port expander: {'0 wrong' if not wrong else '; '.join(wrong)}")
+    return wrong
+
+
 def presets_wrong():
     """board_select.py writes for one board what it writes for several, a preset for each in the order named, and leaves a
     CMakePresets.json or a file of defaults of another alone."""
@@ -1344,7 +1391,7 @@ def main():
         failed += 1
     except ValueError as error:
         # the named step on GPIO 14 the glue switches; the strobe on GPIO 10 it does not yet
-        if "sets only a line of supply on a GPIO yet: step 2" not in str(error):
+        if "sets only a line of supply on a GPIO or a port expander yet: step 2" not in str(error):
             print(f"the generator refused for another reason: {error}")
             failed += 1
 
@@ -1388,6 +1435,7 @@ def main():
     problems += audit_changes_wrong()
     failed += reports_refused()
     failed += goods_wrong()
+    failed += len(expander_wrong())
     failed += presets_wrong()
     failed += cmake_wrong()
     failed += carried_wrong()

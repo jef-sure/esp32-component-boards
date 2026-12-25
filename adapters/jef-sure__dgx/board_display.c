@@ -35,7 +35,7 @@ static void keep_orientation(const struct board_display_panel *panel, struct boa
 
 static bool start_panel(const struct board_display_panel *panel, struct board_display_started *d)
 {
-    if (!board_glue_power_for(panel->name)) return false;
+    if (!board_glue_ready_for(panel->name)) return false;
     if (panel->host && !board_glue_spi_host(panel->host)) return false;
     dgx_bus_protocols_t *bus;
     if (panel->on_i2c) {

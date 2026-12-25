@@ -1,6 +1,6 @@
 # CHANGES
 
-## Unreleased
+## 0.2.11 (2026-12-25)
 
 - `board_select.py` carries what menuconfig set before a board was chosen, in `sdkconfig` of the project, into
   `sdkconfig.defaults`, when a board is chosen and by `--again`, and prints it; an option of the board is named and stays
